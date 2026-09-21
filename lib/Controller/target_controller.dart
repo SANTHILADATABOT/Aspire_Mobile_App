@@ -2,6 +2,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:azpire_new/View/Dashboard_screen.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:azpire_new/root/root.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -26,6 +27,15 @@ class TargetController {
     required String targetweight,
     required String targetBmi,
   }) async {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showCustomToast("Please check your Wi-Fi or mobile data connection");
+      return;
+    }
+
+
     try {
       final response = await http.post(
         Uri.parse(_apiUrl),
@@ -64,7 +74,7 @@ class TargetController {
         print("Decoded response: $data");
 
         if (data["status"] == "SUCCESS") {
-          Get.to(()=>DashboardScreen(deviceID: ''));
+          Get.back();
           showToast("Saved Your target settings have been updated!",);
         } else {
           showToast("Error,Failed to save target settings. Try again.",);

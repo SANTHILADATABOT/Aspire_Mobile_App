@@ -3,6 +3,7 @@ import 'package:azpire_new/Controller/AdminController.dart';
 import 'package:azpire_new/Controller/ToggleController.dart';
 import 'package:azpire_new/View/Dashboard_screen.dart';
 import 'package:azpire_new/View/Dashboard_screen.dart';
+import 'package:azpire_new/utils/app_color.dart';
 import 'package:azpire_new/utils/appimages.dart';
 import 'package:azpire_new/utils/apptext.dart';
 import 'package:azpire_new/widgets/custom_button/My_Button.dart';
@@ -138,24 +139,31 @@ class _AdminscreenState extends State<Adminscreen> {
     required bool value,
     required Function(bool) onChanged,
   }) {
-    return ListTile(
-      title: Text(title),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            value ? "ON" : "OFF",
-            style: TextStyle(
-              color: value ? Colors.green : Colors.red,
-              // fontWeight: FontWeight.bold,
-            ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      child: Container(
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: Colors.white,),
+
+        child: ListTile(
+          title: Text(title),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                value ? "ON" : "OFF",
+                style: TextStyle(
+                  color: value ? Colors.green : Colors.red,
+                  // fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Switch(
+                value: value,
+                onChanged: _submitting ? null : onChanged, // Disable during submission
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
-          Switch(
-            value: value,
-            onChanged: _submitting ? null : onChanged, // Disable during submission
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -164,17 +172,34 @@ class _AdminscreenState extends State<Adminscreen> {
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: Color(0xFFffffff),
+      backgroundColor: AppColors.updatedcolor,
       appBar: AppBar(
-        title: const Text("Admin Settings"),
+
+        title: Text("Admin Settings",style: TextStyle(
+            fontFamily: "Inter",
+            fontSize: 18,
+            color: AppColors.White,
+        ),),
         leading: IconButton(
           onPressed: () => Get.back(),
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: const Icon(Icons.arrow_back_ios, color: AppColors.White),
         ),
-        backgroundColor: Color(0xFFffffff),
+        backgroundColor: AppColors.updatedcolor,
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? Center(
+        child: Container(
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: Colors.white,),
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Image.asset(
+              Appimages.applogo,
+              height: size.height * 0.07,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+      )
           : Column(
         children: [
           Expanded(
@@ -219,10 +244,16 @@ class _AdminscreenState extends State<Adminscreen> {
                 SizedBox(height: 20),
                 _submitting
                     ? Center(
-                  child: Image.asset(
-                    Appimages.applogo,
-                    height: size.height * 0.07,
-                    fit: BoxFit.contain,
+                  child: Container(
+                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: Colors.white,),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4.0),
+                      child: Image.asset(
+                        Appimages.applogo,
+                        height: size.height * 0.07,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 )
                     : Padding(

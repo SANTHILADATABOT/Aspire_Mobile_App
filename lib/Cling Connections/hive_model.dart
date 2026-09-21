@@ -10,3 +10,11 @@ class MinuteData extends HiveObject {
 
   MinuteData({required this.data});
 }
+
+@HiveType(typeId: 1)
+class DailyData extends HiveObject {
+  @HiveField(0)
+  final Map<String, dynamic> data;
+
+  DailyData({required this.data});
+}

@@ -1,6 +1,8 @@
 
 import 'dart:convert';
+import 'dart:io';
 import 'package:azpire_new/View/edit_profile.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
@@ -19,6 +21,13 @@ class EditPhoneController {
     required String mobnum,
     required CountdownController controller,
   }) async {
+
+    // final bool hasInternet = await checkInternetConnection();
+    //
+    // if (!hasInternet) {
+    //   showCustomToast("Please check your Wi-Fi or mobile data connection");
+    //   return false;
+    // }
 
 
     final prefs = await SharedPreferences.getInstance();
@@ -150,11 +159,26 @@ class EditPhoneController {
     required bool verify,
   }) async {
 
+    // final bool hasInternet = await checkInternetConnection();
+    //
+    //
+    // if (!hasInternet) {
+    //   showCustomToast(
+    //     "Please check your Wi-Fi or mobile data connection",
+    //   );
+    //   return;
+    // }
+
 
     print(completePhoneNumber.toString());
     print(enteredOtp.toString());
 
-    if (enteredOtp == null || enteredOtp.trim().isEmpty) {
+    // if (enteredOtp == null || enteredOtp.trim().isEmpty) {
+    //   showToast("Please enter OTP");
+    //   return;
+    // }
+
+    if (enteredOtp.trim().isEmpty) {
       showToast("Please enter OTP");
       return;
     }
@@ -210,8 +234,10 @@ class EditPhoneController {
       } else {
         showToast("Request failed with status: ${response.statusCode}.");
       }
-    } catch (e) {
-      showToast("Error:2 $e");
+    }
+    catch (e) {
+      print("error: $e");
+      //showToast("Error:2 $e");
     } finally {
       setState(() {
         isLoading = false;

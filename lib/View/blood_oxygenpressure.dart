@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:ui';
 import 'package:azpire_new/Controller/spo2_controller.dart';
@@ -25,78 +26,125 @@ import 'package:azpire_new/widgets/disclaimers.dart';
 import 'Dashboard_screen.dart';
 
 
+
+
 class BloodoxygenPressureChartPage extends StatefulWidget {
   var name;
+  var email;
+  var profile;
+  var noti_count;
 
-  var email, profile, noti_count;
+  BloodoxygenPressureChartPage({
+    Key? key,
+    required this.name,
+    required this.email,
+    required this.profile,
+    required this.noti_count,
+  }) : super(key: key);
 
-  BloodoxygenPressureChartPage({Key? key, required this.name, required this.email, required this.profile, required this.noti_count,}) : super(key: key);
   @override
-  State<BloodoxygenPressureChartPage> createState() => _BloodoxygenPressureChartPageState();
+  State createState() => _BloodoxygenPressureChartPageState();
 }
 
-class _BloodoxygenPressureChartPageState extends State<BloodoxygenPressureChartPage>
+class _BloodoxygenPressureChartPageState
+    extends State<BloodoxygenPressureChartPage>
     with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<Color?> _colorAnimation;
-  late Animation<double> _opacityAnimation;
+  late Animation _opacityAnimation;
+
   var datetime;
+
   String currentTitle = 'Daily Blood Oxygen Average';
   String Reports = 'Day';
+
+  //List chartData = [];
   List<BloodOxygenData> chartData = [];
+  List<BloodOxygenData> chartData1 = [];
+
   final spo2Controller _spo2controller = Get.put(spo2Controller());
   final _advancedDrawerController = AdvancedDrawerController();
+
   int? recentSpo2;
   int? targetNormal;
   int? targetHigh;
+
   String? recentTime;
+  String? _tappedDay;
+  String? mainDate;
+  String? mainDate1;
+
   bool _isTextVisibleblue = false;
   bool _isTextVisibleorange = false;
   bool _isTextVisiblegreen = false;
   bool _isTextVisibleaccent = false;
+
   bool ismmHg220 = false;
   bool ismmhg80 = false;
+
   bool isLoading = false;
-  String? _tappedDay;
-  String? mainDate; // Variable to store the fetched date
+
   DateTime? selectedDate;
+
   TextEditingController syscontroller = TextEditingController();
   TextEditingController diacontroller = TextEditingController();
+
   bool is_heart_rate = false;
   bool is_oxygen = false;
+
   late TooltipBehavior _tooltipBehavior;
+
   int? fromYear;
   int? toYear;
+
   String yearPickerLabel = "Pick Years";
   String? Upto;
+
   String? username;
+
   var name;
   var email;
   var pofileimage;
   var noti_count;
+  String? hasdata; // Variable to store the fetched date
+  String? nodatamessage;
+  int _chartRequestId = 0;
+  // ------------------------------------------------------------
+  // USERNAME
+  // ------------------------------------------------------------
 
-  Future<void> loadUsername() async {
+  Timer? _tooltipTimer;
+  Future loadUsername() async {
     final prefs = await SharedPreferences.getInstance();
+
     if (mounted) {
       setState(() {
-        username = prefs.getString("name"); // or "username"
+        username = prefs.getString("name");
       });
     }
   }
 
+  // ------------------------------------------------------------
+  // DATE FORMAT
+  // ------------------------------------------------------------
 
   String formatDateTime(String input) {
     try {
-      input = input.trim().replaceAll('--', '-'); // Clean up if necessary
-      DateTime dateTime = DateFormat("yyyy-MM-dd hh:mm a").parse(input);
-      return DateFormat("MMM dd, yyyy HH:mm").format(
-          dateTime); // "May 12, 2025 8.58 AM"
+      input = input.trim().replaceAll('--', '-');
+
+      DateTime dateTime =
+      DateFormat("yyyy-MM-dd hh:mm a").parse(input);
+
+      return DateFormat("MMM dd, yyyy HH:mm").format(dateTime);
     } catch (e) {
       print("Error formatting date: $e");
-      return input; // Fallback to raw input if parsing fails
+      return input;
     }
   }
 
+  // ------------------------------------------------------------
+  // TEXT VISIBILITY
+  // ------------------------------------------------------------
 
   void _toggleTextVisibility({
     bool isBlue = false,
@@ -105,17 +153,16 @@ class _BloodoxygenPressureChartPageState extends State<BloodoxygenPressureChartP
     bool isAccent = false,
   }) {
     setState(() {
-      // Toggle visibility while ensuring only one is visible at a time
       if (isBlue) {
         _isTextVisibleblue = !_isTextVisibleblue;
         _isTextVisibleorange = false;
-        _isTextVisiblegreen= false;
+        _isTextVisiblegreen = false;
         _isTextVisibleaccent = false;
       } else if (isOrange) {
         _isTextVisibleorange = !_isTextVisibleorange;
         _isTextVisibleblue = false;
         _isTextVisiblegreen = false;
-        //_isTextVisibleaccent = false;
+        _isTextVisibleaccent = false;
       } else if (isRed) {
         _isTextVisiblegreen = !_isTextVisiblegreen;
         _isTextVisibleblue = false;
@@ -128,7 +175,6 @@ class _BloodoxygenPressureChartPageState extends State<BloodoxygenPressureChartP
         _isTextVisiblegreen = false;
       }
 
-      // Update the main text visibility based on any active state
       is_oxygen = _isTextVisibleblue ||
           _isTextVisibleorange ||
           _isTextVisiblegreen ||
@@ -136,20 +182,33 @@ class _BloodoxygenPressureChartPageState extends State<BloodoxygenPressureChartP
     });
   }
 
+  // ------------------------------------------------------------
+  // LOADING
+  // ------------------------------------------------------------
 
-  void simulateLoading(Future<void> Function() chartFunction) async {
-    if (mounted) setState(() {
+  Future<void> simulateLoading(
+      Future Function() chartFunction) async {
+    if (!mounted) return;
+
+    setState(() {
       isLoading = true;
     });
 
-    await Future.delayed(Duration(seconds: 2)); // Optional delay
-    await chartFunction();
-
-    if (mounted) setState(() {
-      isLoading = false;
-
-    });
+    try {
+      await Future.delayed(const Duration(milliseconds: 300));
+      await chartFunction();
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
   }
+
+  // ------------------------------------------------------------
+  // INFO
+  // ------------------------------------------------------------
 
   void _toggletextinfo() {
     setState(() {
@@ -158,1241 +217,2640 @@ class _BloodoxygenPressureChartPageState extends State<BloodoxygenPressureChartP
     });
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
+  // ------------------------------------------------------------
+  // DATE PERIOD HELPERS
+  // ------------------------------------------------------------
+
+  DateTime _dateOnly(DateTime date) {
+    return DateTime(date.year, date.month, date.day);
+  }
+
+  DateTime _startOfWeek(DateTime date) {
+    final d = _dateOnly(date);
+
+    // Monday = 1
+    final difference = d.weekday - DateTime.monday;
+
+    return d.subtract(Duration(days: difference));
+  }
+
+  DateTime _endOfWeek(DateTime date) {
+    return _startOfWeek(date).add(const Duration(days: 6));
+  }
+  bool _isCurrentPeriod() {
+    final now = DateTime.now();
+    final selected = selectedDate ?? now;
+
+    switch (Reports) {
+      case 'Day':
+        return _dateOnly(selected) == _dateOnly(now);
+
+      case 'Week':
+        return _startOfWeek(selected) == _startOfWeek(now);
+
+      case 'Month':
+        return selected.year == now.year &&
+            selected.month == now.month;
+
+      case 'Year':
+        return selected.year == now.year;
+
+      case 'Multi-Year':
+        return (toYear ?? now.year) >= now.year;
+
+      default:
+        return true;
+    }
+  }
+
+  bool get _canGoNext {
+    if (Reports == 'Multi-Year') {
+      final now = DateTime.now();
+      return (toYear ?? now.year) < now.year;
+    }
+
+    return !_isCurrentPeriod();
   }
 
 
+  String _selectedPeriodLabel() {
+    final date = selectedDate ?? DateTime.now();
 
+    switch (Reports) {
+      case 'Day':
+        return DateFormat(
+          'MMMM dd, yyyy',
+        ).format(date);
+
+    // case 'Week':
+    //   final start = _startOfWeek(date);
+    //   final end = _endOfWeek(date);
+    //
+    //   if (start.year == end.year &&
+    //       start.month == end.month) {
+    //     return '${DateFormat('MMM dd').format(start)} - '
+    //         '${DateFormat('dd, yyyy').format(end)}';
+    //   }
+    //
+    //   return '${DateFormat('MMM dd, yyyy').format(start)} - '
+    //       '${DateFormat('MMM dd, yyyy').format(end)}';
+
+      case 'Week':
+        return DateFormat(
+          'MMM dd, yyyy',
+        ).format(date);
+
+      case 'Month':
+        return DateFormat(
+          'MMMM-yyyy',
+        ).format(date);
+
+      case 'Year':
+        return DateFormat(
+          'MMMM-yyyy',
+        ).format(date);
+
+      case 'Multi-Year':
+        return yearPickerLabel;
+
+      default:
+        return DateFormat(
+          'MMMM dd, yyyy',
+        ).format(date);
+    }
+  }
+  // ------------------------------------------------------------
+  // UPDATE TITLE
+  // ------------------------------------------------------------
+
+  void _updateReportTitle() {
+    switch (Reports) {
+      case 'Day':
+        currentTitle = 'Daily Blood oxygen Average';
+        break;
+
+      case 'Week':
+        currentTitle = 'Weekly Blood oxygen Average';
+        break;
+
+      case 'Month':
+        currentTitle = 'Monthly Blood oxygen Average';
+        break;
+
+      case 'Year':
+        currentTitle = 'Yearly Blood oxygen Average';
+        break;
+
+      case 'Multi-Year':
+        currentTitle = 'Multi-Year Blood oxygen Average';
+        break;
+    }
+  }
+
+  Future<void> _navigatePeriod(int direction) async {
+    final now = DateTime.now();
+
+    // ============================================================
+    // MULTI-YEAR
+    // ============================================================
+
+    if (Reports == 'Multi-Year') {
+      final currentYear = toYear ?? now.year;
+      final newYear = currentYear + direction;
+
+      // Never allow future year
+      if (newYear > now.year) {
+        return;
+      }
+
+      // Minimum supported year
+      if (newYear < 1960) {
+        return;
+      }
+
+      setState(() {
+        toYear = newYear;
+        Upto = newYear.toString();
+        yearPickerLabel = newYear.toString();
+        mainDate = yearPickerLabel;
+      });
+
+      await MultiYear_Chart();
+      return;
+    }
+
+    // ============================================================
+    // NORMAL PERIODS
+    // ============================================================
+
+    final currentDate = selectedDate ?? now;
+
+    DateTime newDate;
+
+    switch (Reports) {
+    // ----------------------------------------------------------
+    // DAY
+    // ----------------------------------------------------------
+
+      case 'Day':
+        newDate = currentDate.add(
+          Duration(days: direction),
+        );
+        break;
+
+    // ----------------------------------------------------------
+    // WEEK
+    // ----------------------------------------------------------
+
+      case 'Week':
+        newDate = currentDate.add(
+          Duration(days: direction * 7),
+        );
+        break;
+
+    // ----------------------------------------------------------
+    // MONTH
+    // ----------------------------------------------------------
+
+      case 'Month':
+        newDate = DateTime(
+          currentDate.year,
+          currentDate.month + direction,
+          1,
+        );
+        break;
+
+    // ----------------------------------------------------------
+    // YEAR
+    // ----------------------------------------------------------
+
+      case 'Year':
+        newDate = DateTime(
+          currentDate.year + direction,
+          1,
+          1,
+        );
+        break;
+
+      default:
+        return;
+    }
+
+    // ============================================================
+    // PREVENT FUTURE NAVIGATION
+    // ============================================================
+
+    if (direction > 0) {
+      switch (Reports) {
+        case 'Day':
+          if (_dateOnly(newDate).isAfter(
+            _dateOnly(now),
+          )) {
+            return;
+          }
+          break;
+
+        case 'Week':
+          if (_startOfWeek(newDate).isAfter(
+            _startOfWeek(now),
+          )) {
+            return;
+          }
+          break;
+
+        case 'Month':
+          final currentMonth = DateTime(
+            now.year,
+            now.month,
+            1,
+          );
+
+          final requestedMonth = DateTime(
+            newDate.year,
+            newDate.month,
+            1,
+          );
+
+          if (requestedMonth.isAfter(
+            currentMonth,
+          )) {
+            return;
+          }
+          break;
+
+        case 'Year':
+          if (newDate.year > now.year) {
+            return;
+          }
+          break;
+      }
+    }
+
+    // ============================================================
+    // UPDATE SELECTED PERIOD
+    // ============================================================
+
+    setState(() {
+      selectedDate = newDate;
+      mainDate = _selectedPeriodLabel();
+      _updateReportTitle();
+    });
+
+    // ============================================================
+    // LOAD NEW CHART DATA
+    // ============================================================
+
+    await _loadCurrentReport();
+  }
+  // ------------------------------------------------------------
+  // LOAD CURRENT REPORT
+  // ------------------------------------------------------------
+
+  Future<void> _loadCurrentReport() async {
+    switch (Reports) {
+      case 'Day':
+        await Day_Chart();
+        break;
+
+      case 'Week':
+        await Week_Chart();
+        break;
+
+      case 'Month':
+        await Month_Chart();
+        break;
+
+      case 'Year':
+        await Year_Chart();
+        break;
+
+      case 'Multi-Year':
+        await MultiYear_Chart();
+        break;
+    }
+  }
+
+  // ------------------------------------------------------------
+  // DAY CHART
+  // ------------------------------------------------------------
+
+  Future<void> Day_Chart() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final user_id = prefs.getString('user_id') ?? "";
+
+    try {
+      final result = await _spo2controller.fetchDayChart(
+        userId: user_id,
+        date: DateFormat('yyyy-MM-dd').format(
+          selectedDate ?? DateTime.now(),
+        ),
+        type: 'daily',
+      );
+
+      final String? recentRaw =
+      result['recentDatetime'];
+
+      final String rawDate =
+      (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate']?.toString() ?? '';
+
+      final String formattedDate =
+      rawDate.isNotEmpty ? formatDateTime(rawDate) : '';
+
+      final double rawSpo2 =
+          double.tryParse(
+            result['recentSpo2'].toString(),
+          ) ??
+              0;
+
+      final double finalSpo2 =
+      rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+      if (mounted) {
+        setState(() {
+          //mainDate = formattedDate;
+          targetNormal = result['targetNormal'];
+          targetHigh = result['targetHigh'];
+          recentSpo2 = finalSpo2.toInt();
+          chartData1 = result['chartData'] ?? [];
+          chartData = result['reversetable'] ?? [];
+          hasdata=result["has_data"];
+          nodatamessage=result["no_data_message"];
+        });
+        // Show tooltip automatically
+        _showAutomaticTooltip();
+      }
+    } catch (e) {
+      print('Error fetching SPO2 day data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // WEEK CHART
+  // ------------------------------------------------------------
+
+  Future<void> Week_Chart() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final user_id = prefs.getString('user_id') ?? "";
+
+    try {
+      final result = await _spo2controller.Week_Chart(
+        userId: user_id,
+        date: DateFormat('yyyy-MM-dd').format(
+          selectedDate ?? DateTime.now(),
+        ),
+      );
+
+      final String? recentRaw =
+      result['recent_datetime'];
+
+      final String rawDate =
+      (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate']?.toString() ?? '';
+
+      final String formattedDate =
+      rawDate.isNotEmpty ? formatDateTime(rawDate) : '';
+
+      final double rawSpo2 =
+          double.tryParse(
+            result['weekspo2'].toString(),
+          ) ??
+              0;
+
+      final double finalSpo2 =
+      rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+      if (mounted) {
+        setState(() {
+          // mainDate = formattedDate;
+          targetNormal = result['target_spo2_normal'];
+          targetHigh = result['target_spo2_high'];
+          recentSpo2 = finalSpo2.toInt();
+          chartData1 = result['chartData'] ?? [];
+          chartData = result['reversetable'] ?? [];
+          //chartData = result['chartData'] ?? [];
+          hasdata=result["has_data"];
+          nodatamessage=result["no_data_message"];
+        });
+        // Show tooltip automatically
+        _showAutomaticTooltip();
+      }
+    } catch (e) {
+      print('Error fetching Weekly SPO2 data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // MONTH CHART
+  // ------------------------------------------------------------
+
+  Future<void> Month_Chart() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final user_id = prefs.getString('user_id') ?? "";
+
+    try {
+      final result = await _spo2controller.Month_Chart(
+        userId: user_id,
+        date: DateFormat('yyyy-MM').format(
+          selectedDate ?? DateTime.now(),
+        ),
+      );
+
+      final String? recentRaw =
+      result['recent_datetime'];
+
+      final String rawDate =
+      (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate']?.toString() ?? '';
+
+      final String formattedDate =
+      rawDate.isNotEmpty ? formatDateTime(rawDate) : '';
+
+      final double rawSpo2 =
+          double.tryParse(
+            result['weekspo2'].toString(),
+          ) ??
+              0;
+
+      final double finalSpo2 =
+      rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+      if (mounted) {
+        setState(() {
+          // mainDate = formattedDate;
+          targetNormal = result['target_spo2_normal'];
+          targetHigh = result['target_spo2_high'];
+          recentSpo2 = finalSpo2.toInt();
+          chartData1 = result['chartData'] ?? [];
+          chartData = result['reversetable'] ?? [];
+          hasdata=result["has_data"];
+          nodatamessage=result["no_data_message"];
+        });
+        // Show tooltip automatically
+        _showAutomaticTooltip();
+      }
+    } catch (e) {
+      print('Error fetching Monthly SPO2 data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // YEAR CHART
+  // ------------------------------------------------------------
+
+  Future<void> Year_Chart() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final user_id = prefs.getString('user_id') ?? "";
+
+    try {
+      final result = await _spo2controller.Year_Chart(
+        userId: user_id,
+        date: DateFormat('yyyy-MM').format(
+          selectedDate ?? DateTime.now(),
+        ),
+      );
+
+      final String? recentRaw =
+      result['recent_datetime'];
+
+      final String rawDate =
+      (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate']?.toString() ?? '';
+
+      final String formattedDate =
+      rawDate.isNotEmpty ? formatDateTime(rawDate) : '';
+
+      final double rawSpo2 =
+          double.tryParse(
+            result['weekspo2'].toString(),
+          ) ??
+              0;
+
+      final double finalSpo2 =
+      rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+      if (mounted) {
+        setState(() {
+          //mainDate = formattedDate;
+          targetNormal = result['target_spo2_normal'];
+          targetHigh = result['target_spo2_high'];
+          recentSpo2 = finalSpo2.toInt();
+          chartData1 = result['chartData'] ?? [];
+          chartData = result['reversetable'] ?? [];
+          hasdata=result["has_data"];
+          nodatamessage=result["no_data_message"];
+        });
+        // Show tooltip automatically
+        _showAutomaticTooltip();
+      }
+    } catch (e) {
+      print('Error fetching yearly SPO2 data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+
+  // ------------------------------------------------------------
+  // MULTI YEAR
+  // ------------------------------------------------------------
+
+  Future<void> MultiYear_Chart() async {
+    if (mounted) {
+      setState(() {
+        isLoading = true;
+      });
+    }
+
+    final prefs = await SharedPreferences.getInstance();
+    final user_id = prefs.getString('user_id') ?? "";
+
+    try {
+      final result = await _spo2controller.MultiYear_Chart(
+        user_id,
+        toYear!,
+      );
+
+      final String? recentRaw =
+      result['recent_datetime'];
+
+      final String rawDate =
+      (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate']?.toString() ?? '';
+
+      final String formattedDate =
+      rawDate.isNotEmpty ? formatDateTime(rawDate) : '';
+
+      final double rawSpo2 =
+          double.tryParse(
+            result['weekspo2'].toString(),
+          ) ??
+              0;
+
+      final double finalSpo2 =
+      rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+      if (mounted) {
+        setState(() {
+          //mainDate = formattedDate;
+          targetNormal = result['target_spo2_normal'];
+          targetHigh = result['target_spo2_high'];
+          recentSpo2 = finalSpo2.toInt();
+          chartData1 = result['chartData'] ?? [];
+          chartData = result['reversetable'] ?? [];
+          hasdata=result["has_data"];
+          nodatamessage=result["no_data_message"];
+        });
+        // Show tooltip automatically
+        _showAutomaticTooltip();
+      }
+    } catch (e) {
+      print('Error fetching Multiyear SPO2 data: $e');
+    } finally {
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+        });
+      }
+    }
+  }
+  // ------------------------------------------------------------
+  // POSSESSIVE
+  // ------------------------------------------------------------
+  Future<void> _openPeriodPicker() async {
+    // ============================================================
+    // MULTI-YEAR
+    // ============================================================
+
+    if (Reports == 'Multi-Year') {
+      final picked =
+      await DatePicker.showSimpleDatePicker(
+        context,
+        initialDate: toYear != null
+            ? DateTime(toYear!)
+            : DateTime.now(),
+        firstDate: DateTime(1960),
+        lastDate: DateTime.now(),
+        dateFormat: "yyyy",
+        locale: DateTimePickerLocale.en_us,
+        looping: false,
+        titleText: 'Select End Year',
+      );
+
+      if (picked == null) {
+        return;
+      }
+
+      setState(() {
+        toYear = picked.year;
+        Upto = picked.year.toString();
+        yearPickerLabel = picked.year.toString();
+        mainDate = yearPickerLabel;
+      });
+
+      await MultiYear_Chart();
+      return;
+    }
+
+    // ============================================================
+    // DATE FORMAT
+    // ============================================================
+
+    String dateFormatString;
+
+    switch (Reports) {
+      case 'Day':
+      case 'Week':
+        dateFormatString = "MMMM dd, yyyy";
+        break;
+
+      case 'Month':
+        dateFormatString = "MMMM-yyyy";
+        break;
+
+      case 'Year':
+        dateFormatString = "MMMM-yyyy";
+        break;
+
+      default:
+        dateFormatString = "MMMM dd, yyyy";
+    }
+
+    final datePicked =
+    await DatePicker.showSimpleDatePicker(
+      context,
+      initialDate:
+      selectedDate ?? DateTime.now(),
+      firstDate: DateTime(1960),
+      lastDate: DateTime.now(),
+      dateFormat: dateFormatString,
+      locale: DateTimePickerLocale.en_us,
+      looping: false,
+    );
+
+    if (datePicked == null) {
+      return;
+    }
+
+    // ============================================================
+    // NORMALIZE SELECTED DATE
+    // ============================================================
+
+    DateTime normalizedDate;
+
+    switch (Reports) {
+      case 'Day':
+        normalizedDate = DateTime(
+          datePicked.year,
+          datePicked.month,
+          datePicked.day,
+        );
+        break;
+
+      case 'Week':
+      // Keep the picked date so the API can determine
+      // the corresponding week.
+        normalizedDate = DateTime(
+          datePicked.year,
+          datePicked.month,
+          datePicked.day,
+        );
+        break;
+
+      case 'Month':
+        normalizedDate = DateTime(
+          datePicked.year,
+          datePicked.month,
+          1,
+        );
+        break;
+
+      case 'Year':
+        normalizedDate = DateTime(
+          datePicked.year,
+          datePicked.month,
+          1,
+          1,
+        );
+        break;
+
+      default:
+        normalizedDate = datePicked;
+    }
+
+    setState(() {
+      selectedDate = normalizedDate;
+      mainDate = _selectedPeriodLabel();
+      _updateReportTitle();
+    });
+
+    await _loadCurrentReport();
+  }
+  String makePossessive(String? name) {
+    if (name == null || name.trim().isEmpty) return '';
+
+    name = name.trim();
+
+    if (name.endsWith('s') || name.endsWith('S')) {
+      return "$name'";
+    } else {
+      return "$name's";
+    }
+  }
+
+  // ------------------------------------------------------------
+  // INIT STATE
+  // ------------------------------------------------------------
+
+  @override
+  // void initState() {
+  //   super.initState();
+  //
+  //   loadUsername();
+  //
+  //   selectedDate = DateTime.now();
+  //
+  //   mainDate = DateFormat(
+  //     'MMMM dd, yyyy',
+  //   ).format(DateTime.now());
+  //   mainDate1 = DateFormat(
+  //     'MMMM dd, yyyy',
+  //   ).format(DateTime.now());
+  //   _controller = AnimationController(
+  //     vsync: this,
+  //     duration: const Duration(milliseconds: 500),
+  //   )..repeat(reverse: true);
+  //
+  //   _opacityAnimation = Tween(
+  //     begin: 1.0,
+  //     end: 0.5,
+  //   ).animate(_controller);
+  //
+  //   _tooltipBehavior = TooltipBehavior(
+  //     enable: true,
+  //     activationMode: ActivationMode.singleTap,
+  //   );
+  //
+  //   Day_Chart();
+  // }
   @override
   void initState() {
     super.initState();
+
     loadUsername();
+
+    selectedDate = DateTime.now();
+
+    mainDate = DateFormat(
+      'MMMM dd, yyyy',
+    ).format(DateTime.now());
+
+    mainDate1 = DateFormat(
+      'MMMM dd, yyyy',
+    ).format(DateTime.now());
+
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 500),
     )..repeat(reverse: true);
-    _opacityAnimation = Tween<double>(
+
+    _opacityAnimation = Tween(
       begin: 1.0,
       end: 0.5,
     ).animate(_controller);
-    Day_Chart(); // Fixed typo here
-    mainDate = DateFormat('MMMM dd, yyyy').format(DateTime.now());
-    selectedDate = DateTime.now();
+
     _tooltipBehavior = TooltipBehavior(
       enable: true,
       activationMode: ActivationMode.singleTap,
+      shouldAlwaysShow: false,
+      textStyle: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+      ),
+      format: 'point.x : point.y %',
     );
+
+    Day_Chart();
   }
+  // ------------------------------------------------------------
+  // DISPOSE
+  // ------------------------------------------------------------
 
-  Future<void> Day_Chart() async {
-    if (mounted) setState(() => isLoading = true);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var user_id = prefs.getString('user_id') ?? "";
-    try {
-      final result = await _spo2controller.fetchDayChart(
-        userId: user_id,
-        date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
-        type: 'daily',
-      );
+  @override
+  void dispose() {
+    _tooltipTimer?.cancel();
 
-      final String? recentRaw = result['recentDatetime']; // Note the correct key: recentDatetime
-      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-          ? recentRaw
-          : result['mainDate'];
+    _controller.dispose();
+    syscontroller.dispose();
+    diacontroller.dispose();
+    super.dispose();
+  }
+// ------------------------------------------------------------
+// AUTOMATIC TOOLTIP
+// ------------------------------------------------------------
 
-      final String formattedDate = formatDateTime(rawDate);
+  void _showAutomaticTooltip() {
+    // Cancel previous tooltip timer
+    _tooltipTimer?.cancel();
 
+    if (!mounted) {
+      return;
+    }
 
+    // No chart data
+    if (chartData1.isEmpty) {
+      return;
+    }
 
-      if (mounted) {
-        setState(() {
-          mainDate = formattedDate;
-          targetNormal = result['targetNormal'];
-          targetHigh = result['targetHigh'];
-          //recentSpo2 = result['recentSpo2'];
-          double rawSpo2 =
-              double.tryParse(result['recentSpo2'].toString()) ?? 0;
+    // Find first valid SpO2 value
+    final int validIndex = chartData1.indexWhere(
+          (data) => data.spo2 > 0,
+    );
 
-          double finalSpo2 =
-          rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+    // No valid SpO2 data
+    if (validIndex == -1) {
+      return;
+    }
 
-          recentSpo2 = finalSpo2.toInt(); // ✅
-          chartData = result['chartData'];
-        });
+    // Wait until chart is rendered
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
       }
-    } catch (e) {
-      print('Error fetching SPO2 data: $e');
-    }
-    finally {
-    if (mounted) setState(() => isLoading = false);
-    }
-  }
 
-  Future<void> Week_Chart() async {
-    if (mounted) setState(() => isLoading = true);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var user_id = prefs.getString('user_id') ?? "";
-    try {
-      final result = await _spo2controller.Week_Chart(
-        userId: user_id,
-        date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
+      // Show tooltip automatically
+      _tooltipBehavior.showByIndex(
+        0,
+        validIndex,
       );
 
-      final String? recentRaw = result['recent_datetime']; // Note the correct key: recentDatetime
-      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-          ? recentRaw
-          : result['mainDate'];
+      // Keep tooltip visible for 5 seconds
+      _tooltipTimer = Timer(
+        const Duration(seconds: 3),
+            () {
+          if (!mounted) {
+            return;
+          }
 
-      final String formattedDate = formatDateTime(rawDate);
+          _tooltipBehavior.hide();
+
+          _tooltipTimer = null;
+        },
+      );
+    });
+  }
+  // ------------------------------------------------------------
+  // PERIOD PICKER
+  // ------------------------------------------------------------
 
 
-      if (mounted) {
-        setState(() {
-          mainDate = formattedDate;
-          targetNormal = result['target_spo2_normal'];
-          targetHigh = result['target_spo2_high'];
-          //recentSpo2 = result['weekspo2'];
-          double rawSpo2 =
-              double.tryParse(result['weekspo2'].toString()) ?? 0;
+  // ------------------------------------------------------------
+  // REPORT TAB
+  // ------------------------------------------------------------
 
-          double finalSpo2 =
-          rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+  Future<void> _changeReport(String report) async {
+    setState(() {
+      Reports = report;
 
-          recentSpo2 = finalSpo2.toInt();
-          chartData = result['chartData'];
-        });
+      if (report == 'Day') {
+        currentTitle = 'Daily Blood oxygen Average';
+      } else if (report == 'Week') {
+        currentTitle = 'Weekly Blood oxygen Average';
+      } else if (report == 'Month') {
+        currentTitle = 'Monthly Blood oxygen Average';
+      } else if (report == 'Year') {
+        currentTitle = 'Yearly Blood oxygen Average';
+      } else if (report == 'Multi-Year') {
+        currentTitle = 'Multi-Year Blood oxygen Average';
       }
-    } catch (e) {
-      print('Error fetching Weekly SPO2 data: $e');
-    }
-    finally {
-      if (mounted) setState(() => isLoading = false);
-    }
+
+      mainDate = _selectedPeriodLabel();
+    });
+
+    await _loadCurrentReport();
   }
 
-  Future<void> Month_Chart() async {
-    setState(() => isLoading = true);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var user_id = prefs.getString('user_id') ?? "";
-    try {
-      final result = await _spo2controller.Month_Chart(
-        userId: user_id,
-        date: DateFormat('yyyy-MM').format(selectedDate ?? DateTime.now()),
-      );
-
-      final String? recentRaw = result['recent_datetime']; // Note the correct key: recentDatetime
-      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-          ? recentRaw
-          : result['mainDate'];
-
-      final String formattedDate = formatDateTime(rawDate);
-
-
-      setState(() {
-        mainDate = formattedDate;
-        targetNormal = result['target_spo2_normal'];
-        targetHigh = result['target_spo2_high'];
-        //recentSpo2 = result['weekspo2'];
-        double rawSpo2 =
-            double.tryParse(result['weekspo2'].toString()) ?? 0;
-
-        double finalSpo2 =
-        rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
-
-        recentSpo2 = finalSpo2.toInt();
-        chartData = result['chartData'];
-      });
-    } catch (e) {
-      print('Error fetching Monthly SPO2 data: $e');
-    }
-    finally {
-      setState(() => isLoading = false);
-    }
-  }
-
-  Future<void> Year_Chart() async {
-    setState(() => isLoading = true);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var user_id = prefs.getString('user_id') ?? "";
-    try {
-      final result = await _spo2controller.Year_Chart(
-        userId: user_id,
-        date: DateFormat('yyyy-MM').format(selectedDate ?? DateTime.now()),
-      );
-
-      final String? recentRaw = result['recent_datetime']; // Note the correct key: recentDatetime
-      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-          ? recentRaw
-          : result['mainDate'];
-
-      final String formattedDate = formatDateTime(rawDate);
-
-
-      setState(() {
-        mainDate = formattedDate;
-        targetNormal = result['target_spo2_normal'];
-        targetHigh = result['target_spo2_high'];
-        //recentSpo2 = result['weekspo2'];
-        double rawSpo2 =
-            double.tryParse(result['weekspo2'].toString()) ?? 0;
-
-        double finalSpo2 =
-        rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
-
-        recentSpo2 = finalSpo2.toInt();
-        chartData = result['chartData'];
-      });
-    } catch (e) {
-      print('Error fetching yearly SPO2 data: $e');
-    }
-    finally {
-      setState(() => isLoading = false);
-    }
-  }
-
-
-  Future<void> MultiYear_Chart() async {
-
-    setState(() => isLoading = true);
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    var user_id = prefs.getString('user_id') ?? "";
-    try {
-      final result = await _spo2controller.MultiYear_Chart(
-         user_id,
-        //fromYear!,
-        toYear!,
-      );
-
-      final String? recentRaw = result['recent_datetime']; // Note the correct key: recentDatetime
-      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-          ? recentRaw
-          : result['mainDate'];
-
-      final String formattedDate = formatDateTime(rawDate);
-
-
-      setState(() {
-        mainDate = formattedDate;
-        targetNormal = result['target_spo2_normal'];
-        targetHigh = result['target_spo2_high'];
-        //recentSpo2 = result['weekspo2'];
-        double rawSpo2 =
-            double.tryParse(result['weekspo2'].toString()) ?? 0;
-
-        double finalSpo2 =
-        rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
-
-        recentSpo2 = finalSpo2.toInt();
-        chartData = result['chartData'];
-      });
-    } catch (e) {
-      print('Error fetching Multiyear SPO2 data: $e');
-    }
-    finally {
-      setState(() => isLoading = false);
-    }
-  }
-
-  String makePossessive(String? name) {
-    if (name == null || name.trim().isEmpty) return '';
-    name = name.trim();
-    if (name.endsWith('s') || name.endsWith('S')) {
-      return "$name'";  // Chris → Chris'
-    } else {
-      return "$name's"; // Amelia → Amelia's
-    }
-  }
+  // ------------------------------------------------------------
+  // BUILD
+  // ------------------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
-    Size size = MediaQuery.of(context).size;
+    final Size size = MediaQuery.of(context).size;
+
+
+
     return WillPopScope(
-        // onWillPop: () async {
-        //   ExitAppDialog();
-        //   return true;
-        // },
-        onWillPop: () async {
-          if (_advancedDrawerController.value.visible) {
-            _advancedDrawerController.hideDrawer();
-            return false; // stop navigation
-          }
-          // if drawer is closed, allow normal back
-          return true;
-        },
-        child:AdvancedDrawer(
-            controller: _advancedDrawerController,
-            backdropColor: Colors.grey.shade100,
-            drawer: NavMenu(name: widget.name, email : widget.email, profile:widget.profile, noti_count: widget.noti_count, ),
-    child:  Scaffold(
-        backgroundColor: Color(0xFFffffff),
-        appBar: AppBar(
-          centerTitle: true,
-          title: widget.profile == null ? ShimmerLoadingItem() : Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              GestureDetector(
-                onTap: (){
-                  Get.to(()=>Profile());
-                },
-                child: CircleAvatar(
-                  backgroundImage: NetworkImage(widget.profile),
-                  radius: 20,
-                ),
-              ),
-              SizedBox(width: 20),
-              TextTitle1(
-                title: "Hi, ${username.toString().capitalizeFirst}",
-                color: Colors.black,
-              ),
-              Spacer(),
-              IconButton(
-                onPressed: () {
-                  _advancedDrawerController.showDrawer();
-                },
-                icon: Icon(
-                  Icons.menu,
-                  color: Colors.black,
-                ),
-              ),
-            ],
-          ),
-          leading: IconButton(
-            onPressed: () {
-              if (_advancedDrawerController.value.visible) {
-                _advancedDrawerController.hideDrawer();
-              } else {
-                Get.back();
-                // Get.offAll(() => DashboardScreen(
-                //  deviceID: '', // pass params if needed
-                // ));
-              }
-            },
-            icon: Icon(Icons.arrow_back_ios),
-          ),
-          backgroundColor: Color(0xFFffffff),
+      onWillPop: () async {
+        if (_advancedDrawerController.value.visible) {
+          _advancedDrawerController.hideDrawer();
+          return false;
+        }
+
+        return true;
+      },
+      child: AdvancedDrawer(
+        controller: _advancedDrawerController,
+        backdropColor: Colors.grey.shade100,
+
+        drawer: NavMenu(
+          name: widget.name,
+          email: widget.email,
+          profile: widget.profile,
+          noti_count: widget.noti_count,
         ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-              child:
-              Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(
-                  AppText.blood_oxygen,
-                  textAlign: TextAlign.center,
-                  style: Apptextstyle.s18wbap,
+
+        child: Scaffold(
+          backgroundColor: AppColors.updatedcolor,
+          appBar: AppBar(
+            centerTitle: true,
+            title: widget.profile == null ? ShimmerLoadingItem() : Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                GestureDetector(
+                  onTap: (){
+                    Get.to(()=>Profile());
+                  },
+                  child: CircleAvatar(
+                    backgroundImage: NetworkImage(widget.profile),
+                    radius: 20,
+                  ),
                 ),
-                SizedBox(
-                  height: 10,
+                SizedBox(width: 20),
+                TextTitle1(
+                  title: "Hi, ${username.toString().capitalizeFirst}",
+                  color: AppColors.White,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Container(
-                    width: double.infinity,
-                    // height: 50, // give it a fixed height
+                Spacer(),
+                IconButton(
+                  onPressed: () {
+                    _advancedDrawerController.showDrawer();
+                  },
+                  icon: Icon(
+                    Icons.menu,
+                    color: AppColors.White,
+                  ),
+                ),
+              ],
+            ),
+            leading: IconButton(
+              onPressed: () {
+                if (_advancedDrawerController.value.visible) {
+                  _advancedDrawerController.hideDrawer();
+                }
+                else {
+                  Get.back();
+                  // Get.offAll(() => DashboardScreen(
+                  //   deviceID: '', // pass params if needed
+                  // ));
+                }
+              },
+              icon: Icon(Icons.arrow_back_ios, color: AppColors.White,),
+            ),
+            backgroundColor: AppColors.updatedcolor,
+          ),
+
+          // ------------------------------------------------------
+          // BODY
+          // ------------------------------------------------------
+
+          body: SafeArea(
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisAlignment:
+                MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 10),
+
+                  Text(
+                    AppText.blood_oxygen,
+                    textAlign: TextAlign.center,
+                    style: Apptextstyle.s18wbap.copyWith(color: AppColors.White),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  // ------------------------------------------------
+                  // REPORT TABS
+                  // ------------------------------------------------
+
+                  Padding(
+                    padding:
+                    const EdgeInsets.symmetric(
+                      horizontal: 10,
+                    ),
                     child: Column(
                       children: [
-                        SizedBox(height: 10,),
-                        Align(
-                          alignment: Alignment.center,
-                          child: Container(
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                GestureDetector(
-                                  child: Text(
-                                    AppText.day,
-                                    style: Reports == 'Day'
-                                        ? Apptextstyle.s16wncR
-                                        : Apptextstyle.s16wncG,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      Reports = 'Day';
-                                      currentTitle = 'Daily Blood oxygen Average';
-                                    });
-                                    simulateLoading(Day_Chart);
-                                  },
-                                ),
-                                SizedBox(width: 20),
-                                GestureDetector(
-                                  child: Text(
-                                    AppText.week,
-                                    style: Reports == 'Week'
-                                        ? Apptextstyle.s16wncR
-                                        : Apptextstyle.s16wncG,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      Reports = 'Week';
-                                      currentTitle = 'Weekly Blood oxygen Average';
-                                    });
-                                    simulateLoading(Week_Chart);
-                                  },
-                                ),
-                                SizedBox(width: 20),
-                                GestureDetector(
-                                  child: Text(
-                                    AppText.month,
-                                    style: Reports == 'Month'
-                                        ? Apptextstyle.s16wncR
-                                        : Apptextstyle.s16wncG,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      Reports = 'Month';
-                                      currentTitle = 'Monthly Blood oxygen Average';
-                                    });
-                                    simulateLoading(Month_Chart);
-                                  },
-                                ),
-                                SizedBox(width: 20),
-                                GestureDetector(
-                                  child: Text(
-                                    AppText.year,
-                                    style: Reports == 'Year'
-                                        ? Apptextstyle.s16wncR
-                                        : Apptextstyle.s16wncG,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      currentTitle = 'Yearly Blood oxygen Average';
-                                      Reports = 'Year';
-          
-                                    });
-                                    simulateLoading(Year_Chart);
-                                  },
-                                ),
-                                SizedBox(width: 20),
-                                GestureDetector(
-                                  child: Text(
-                                    AppText.multiyear,
-                                    style: Reports == 'Multi-Year'
-                                        ? Apptextstyle.s16wncR
-                                        : Apptextstyle.s16wncG,
-                                  ),
-                                  onTap: () {
-                                    setState(() {
-                                      currentTitle = 'Multi-Year Blood oxygen Average';
-                                      Reports = 'Multi-Year';
-          
-                                      final now = DateTime.now();
-                                      //fromYear = now.year;
-                                      toYear = now.year;
-          
-                                      yearPickerLabel =
-                                          "${DateFormat('yyyy').format(DateTime(toYear!))}";
-          
-                                    });
-          
-                                    simulateLoading(MultiYear_Chart);
-          
-                                  },
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
                         const SizedBox(height: 10),
-                        // Space between filter and date picker
-                        // DATE PICKER BELOW THE FILTER ROW
+
                         Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment:
+                          MainAxisAlignment.center,
                           children: [
                             GestureDetector(
+                              onTap: () =>
+                                  _changeReport('Day'),
+                              child: Text(
+                                AppText.day,
+                                style: Reports == 'Day'
+                                    ? Apptextstyle.s16wncR
+                                    : Apptextstyle.s16wncG,
+                              ),
+                            ),
+
+                            const SizedBox(width: 20),
+
+                            GestureDetector(
+                              onTap: () =>
+                                  _changeReport('Week'),
+                              child: Text(
+                                AppText.week,
+                                style: Reports == 'Week'
+                                    ? Apptextstyle.s16wncR
+                                    : Apptextstyle.s16wncG,
+                              ),
+                            ),
+
+                            const SizedBox(width: 20),
+
+                            GestureDetector(
+                              onTap: () =>
+                                  _changeReport('Month'),
+                              child: Text(
+                                AppText.month,
+                                style: Reports == 'Month'
+                                    ? Apptextstyle.s16wncR
+                                    : Apptextstyle.s16wncG,
+                              ),
+                            ),
+
+                            const SizedBox(width: 20),
+
+                            GestureDetector(
+                              onTap: () =>
+                                  _changeReport('Year'),
+                              child: Text(
+                                AppText.year,
+                                style: Reports == 'Year'
+                                    ? Apptextstyle.s16wncR
+                                    : Apptextstyle.s16wncG,
+                              ),
+                            ),
+
+                            const SizedBox(width: 20),
+
+                            GestureDetector(
                               onTap: () async {
-          
-                                if (Reports == 'Multi-Year') {
-                                  // Pick FROM Date (Year + Month)
-                                  var toDatePicked = await DatePicker.showSimpleDatePicker(
-                                    context,
-                                    initialDate: Upto != null
-                                        ? DateTime(int.parse(Upto!))
-                                        : DateTime.now(),
-                                    firstDate: DateTime(1960),
-                                    lastDate: DateTime.now(),
-                                    dateFormat: "yyyy",
-                                    locale: DateTimePickerLocale.en_us,
-                                    looping: false,
-                                      titleText: 'Select End Year'
-                                  );
-          
-                                  if (toDatePicked != null) {
-                                    toYear = toDatePicked.year;
-          
-                                    setState(() {
-                                      Upto = toYear.toString();
-                                      yearPickerLabel = "$Upto";
-                                    });
-          
-                                    await MultiYear_Chart();
-                                  }
-                                }
-                                else {
-                                  String dateFormatString =
-                                  (Reports == 'Day' || Reports == 'Week')
-                                      ? "MMMM dd, yyyy"
-                                      : "MMMM-yyyy";
-          
-                                  var datePicked = await DatePicker
-                                      .showSimpleDatePicker(
-                                    context,
-                                    initialDate: selectedDate ?? DateTime.now(),
-                                    firstDate: DateTime(1960),
-                                    lastDate: DateTime.now(),
-                                    dateFormat: dateFormatString,
-                                    locale: DateTimePickerLocale.en_us,
-                                    looping: false,
-                                  );
-          
-                                  if (datePicked != null) {
-                                    setState(() {
-                                      selectedDate = datePicked;
-          
-                                      if (Reports == 'Week') {
-                                        // From Week to Day
-                                        Reports = 'Day';
-                                        currentTitle =
-                                        'Daily Blood oxygen Average';
-                                        mainDate =
-                                            DateFormat('MMMM dd, yyyy').format(
-                                                datePicked);
-                                        simulateLoading(Day_Chart);
-                                      } else if (Reports == 'Year') {
-                                        // From Year to Month
-                                        Reports = 'Month';
-                                        currentTitle =
-                                        'Monthly Blood oxygen Average';
-                                        mainDate = DateFormat('MMMM-yyyy').format(
-                                            datePicked);
-                                        simulateLoading(Month_Chart);
-                                      } else {
-                                        // Stay in current report type
-                                        switch (Reports) {
-                                          case 'Day':
-                                            currentTitle =
-                                            'Daily Blood oxygen Average';
-                                            mainDate = DateFormat('MMMM dd, yyyy')
-                                                .format(datePicked);
-                                            simulateLoading(Day_Chart);
-                                            break;
-                                          case 'Month':
-                                            currentTitle =
-                                            'Monthly Blood oxygen Average';
-                                            mainDate =
-                                                DateFormat('MMMM-yyyy').format(
-                                                    datePicked);
-                                            simulateLoading(Month_Chart);
-                                            break;
-                                        }
-                                      }
-                                    });
-                                  }
-                                }
+                                final now =
+                                DateTime.now();
+
+                                setState(() {
+                                  Reports = 'Multi-Year';
+                                  currentTitle =
+                                  'Multi-Year Blood oxygen Average';
+                                  toYear = now.year;
+                                  yearPickerLabel =
+                                      now.year.toString();
+                                });
+
+                                await MultiYear_Chart();
                               },
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.othersT,
-                                  borderRadius: BorderRadius.all(Radius.circular(8)),
-                                ),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      Reports == 'Multi-Year'
-                                          ? yearPickerLabel
-                                          : selectedDate != null
-                                          ? ((Reports == 'Day' || Reports == 'Week')
-                                          ? DateFormat('MMMM dd, yyyy').format(selectedDate!)
-                                          : DateFormat('MMMM-yyyy').format(selectedDate!))
-                                          : "",
-                                      style: TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 4),
-                                    Icon(Icons.arrow_drop_down, color: Colors.white),
-                                  ],
-                                ),
+                              child: Text(
+                                AppText.multiyear,
+                                style:
+                                Reports == 'Multi-Year'
+                                    ? Apptextstyle.s16wncR
+                                    : Apptextstyle.s16wncG,
                               ),
                             ),
                           ],
                         ),
-          
+                        const SizedBox(height: 12),
+                        // ------------------------------------------------
+                        // DATE PICKER
+                        // ------------------------------------------------
+                        Row( mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [ // LEFT
+                            GestureDetector(
+                              onTap: isLoading
+                                  ? null
+                                  : () async {
+                                await _navigatePeriod(-1);
+                              },
+                              child: const Icon( Icons.chevron_left, size: 34,
+                                color: Colors.black, ), ), const SizedBox(width: 15),
+                            // DATE PICKER
+                            GestureDetector( onTap: isLoading ? null : _openPeriodPicker, child: Container( decoration: BoxDecoration( color: AppColors.othersT, borderRadius: BorderRadius.circular(8), ), padding: const EdgeInsets.symmetric( horizontal: 14, vertical: 9, ), child: Row( mainAxisSize: MainAxisSize.min, children: [ Text( _selectedPeriodLabel(), style: const TextStyle( color: Colors.white, fontWeight: FontWeight.bold, ), ), const SizedBox(width: 4), const Icon( Icons.arrow_drop_down, color: Colors.white, ), ], ), ), ), const SizedBox(width: 15), // RIGHT//
+
+                            GestureDetector(
+                              onTap: (!_isCurrentPeriod() && !isLoading)
+                                  ? () async {
+                                await _navigatePeriod(1);
+                              }
+                                  : null,
+                              child: Icon(
+                                Icons.chevron_right,
+                                size: 34,
+                                color: _isCurrentPeriod()
+                                    ? Colors.grey
+                                    : Colors.black,
+                              ),
+                            ),
+
+                          ], )
+
+
                       ],
                     ),
                   ),
-                ),
-                SizedBox(
-                  height: 25,
-                ),
-          
-                if (isLoading)
-                  Shimmer.fromColors(
-                    baseColor: Colors.grey[300]!,
-                    highlightColor: Colors.grey[100]!,
-                    child: Container(
-                      width: double.infinity,
-                      height: MediaQuery.of(context).size.height * 0.40,
-                      color: Colors.white,
-                    ),
-                  )
-                else if (Reports == "Day")
-                  buildBloodOxygenChart(
-                    context: context,
-                    chartData: chartData,
-                    targetspo2noraml: targetNormal?.toInt() ?? 91,
-                    targetspo2high: targetNormal?.toInt() ?? 95,
-                      isMonth: false,
-                      Xaxistitle: 'Time of Day',
-                      title: 'Blood Oxygen for this Day',
-                      xValueMapper: (d, _) => d.day // Your list of BloodOxygenData
-                  )
-                  else if (Reports == "Week")
-                    buildBloodOxygenChart(
-                      context: context,
-                      chartData: chartData,
-                        targetspo2noraml: targetNormal?.toInt() ?? 91,
-                        targetspo2high: targetNormal?.toInt() ?? 95 ,// Your
-                        title: 'Avg Daily Blood Oxygen ',
-                        isMonth: false,
-                      Xaxistitle: 'Days',
-                        xValueMapper: (d, _) => d.day
+
+                  const SizedBox(height: 20),
+
+                  // ------------------------------------------------
+                  // CHART + NAVIGATION ARROWS
+                  // ------------------------------------------------
+
+                  if (isLoading)
+                    Shimmer.fromColors(
+                      baseColor: Colors.grey[300]!,
+                      highlightColor: Colors.grey[100]!,
+                      child: Container(
+                        width: double.infinity,
+                        height:
+                        MediaQuery.of(context)
+                            .size
+                            .height *
+                            0.40,
+                        color: Colors.white,
+                      ),
                     )
-                  else if (Reports == "Month")
-                      buildBloodOxygenChart(
-                          context: context,
-                          chartData: chartData,
-                          targetspo2noraml: targetNormal?.toInt() ?? 91,
-                          targetspo2high: targetNormal?.toInt() ?? 95, // Your
-                          title: 'Avg Weekly Blood Oxygen',
-                          isMonth: false,
-                        Xaxistitle: 'Weeks',
-                          xValueMapper: (d, _) => d.months
-                      )
-                    else if (Reports == "Year")
-                        buildBloodOxygenChart(
-                            context: context,
-                            chartData: chartData,
-                            targetspo2noraml: targetNormal?.toInt() ?? 91,
-                            targetspo2high: targetNormal?.toInt() ?? 95, // Your
-                            title: 'Avg Monthly Blood Oxygen',
-                            isMonth: true,
-                          Xaxistitle: 'Months',
-                            xValueMapper: (d, _) => d.months
-                        )
-                      else if (Reports == "Multi-Year")
-                          buildBloodOxygenChart(
-                              context: context,
-                              chartData: chartData,
-                              targetspo2noraml: targetNormal?.toInt() ?? 91,
-                              targetspo2high: targetNormal?.toInt() ?? 95, // Your
-                              title: 'Avg Yearly Blood Oxygen',
-                              isMonth: false,
-                            Xaxistitle: 'Years',
-                              xValueMapper: (d, _) => d.Year
-                          ),
-                SizedBox(height: 30),
-                Column(
+                  else
+                    _buildNavigableChart(context),
+
+                  const SizedBox(height: 30),
+
+                  // ------------------------------------------------
+                  // LEGEND
+                  // ------------------------------------------------
+
+                  Column(
                     children: [
                       Padding(
-                        padding: EdgeInsets.only(right: 10, left: 20),
+                        padding: const EdgeInsets.only(
+                          right: 10,
+                          left: 20,
+                        ),
                         child: Container(
-                          padding: EdgeInsets.all(8),
+                          padding:
+                          const EdgeInsets.all(8),
                           width: size.width * 0.95,
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius:
+                            BorderRadius.circular(5),
                             border: Border.all(
-                              color: Colors.grey.shade500,
-                              width: 1.0,
-                            ),
-                          ),
-                          child: Container(
-                            width: size.width * 0.55,
-                            child: Column(
-                             // mainAxisAlignment: MainAxisAlignment.start,
-                              //crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  //mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Column(
-                                      children: [
-                                        _buildLegendspo2(
-                                          context,
-                                          AppColors.spo2_n1,
-                                          AppColors.spo2_n2,
-                                          AppText.spo2_n,
-                                          AppText.spo2_np,
-                                        ),
-                                        const SizedBox(height: 5),
-                                        _buildLegendspo2(
-                                          context,
-                                          AppColors.spo2_h1,
-                                          AppColors.spo2_h2,
-                                          AppText.spo2_h,
-                                          AppText.spo2_mp,
-                                        ),
-                                        const SizedBox(height: 5),
-                                        _buildLegendspo2(
-                                          context,
-                                          AppColors.spo2_l1,
-                                          AppColors.spo2_l2,
-                                          AppText.spo2_l,
-                                          AppText.spo2_lp,
-                                        ),
-                                      ],
-                                    )
-
-                                  ],
-                                ),
-          
-          
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 20),
-                      // Show text outside the containers when visible
-                      AnimatedSize(
-                        duration: Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        child: AnimatedOpacity(
-                          opacity: _isTextVisibleblue ? 1.0 : 0.0,
-                          duration: Duration(milliseconds: 300),
-                          child: _isTextVisibleblue
-                              ? Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              AppText.spo2normal_info,
-                              style: Apptextstyle.s12wncB,
-                              textAlign: TextAlign.left,
-                            ),
-                          )
-                              : SizedBox.shrink(),
-                        ),
-                      ),
-                      AnimatedSize(
-                        duration: Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        child: AnimatedOpacity(
-                          opacity: _isTextVisibleorange ? 1.0 : 0.0,
-                          duration: Duration(milliseconds: 300),
-                          child: _isTextVisibleorange
-                              ? Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              AppText.sp02_concern,
-                              style: Apptextstyle.s12wncB,
-                              textAlign: TextAlign.left,
-                            ),
-                          )
-                              : SizedBox.shrink(),
-                        ),
-                      ),
-                      AnimatedSize(
-                        duration: Duration(milliseconds: 300),
-                        curve: Curves.easeInOut,
-                        child: AnimatedOpacity(
-                          opacity: _isTextVisiblegreen ? 1.0 : 0.0,
-                          duration: Duration(milliseconds: 300),
-                          child: _isTextVisiblegreen
-                              ? Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Text(
-                              AppText.sp02_low,
-                              style: Apptextstyle.s12wncB,
-                              textAlign: TextAlign.left,
-                            ),
-                          )
-                              : SizedBox.shrink(),
-                        ),
-                      ),
-                    ]),
-                recentSpo2 == null ?
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(30, 10, 20, 10),
-                  child: Shimmer.fromColors(
-                    baseColor: Colors.grey[300]!,
-                    highlightColor: Colors.grey[100]!,
-                    child: Container(
-                      width: double.infinity,
-                      height: 75,
-                      color: Colors.white,
-                    ),
-                  ),
-                ) :
-                Padding(
-                  padding: EdgeInsets.only(right: 10, left: 20),
-                  child: Stack(
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(0, 20, 0, 25),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white, // Card background color
-                            borderRadius: BorderRadius.circular(5),
-                            border: Border.all(
-                              color: Colors.grey.shade500,
+                              color:
+                              Colors.grey.shade500,
                               width: 1.0,
                             ),
                           ),
                           child: Column(
                             children: [
-                              // Top section with image and text
-                              SizedBox(height: 10,),
-                              Padding(
-                                padding: EdgeInsets.symmetric(horizontal: 5),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    SizedBox(width: 5),
-                                    Row(
-                                      children: [
-                                        Text(
-                                          AppText.mostrecent,
-                                          style: Apptextstyle.s13wbcB,
-                                        ),
-                                        SizedBox(width: 5),
-                                        Text(
-                                          mainDate ?? ' ',
-                                          // Default value if no data is available
-                                          style: Apptextstyle.s14wbcB,
-          
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-          
+                              _buildLegendspo2(
+                                context,
+                                AppColors.spo2_n1,
+                                AppColors.spo2_n2,
+                                AppText.spo2_n,
+                                AppText.spo2_np,
                               ),
-                              SizedBox(height: 10),
-                              // Systolic Row
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Padding(
-                                    padding: EdgeInsets.only(left: 17),
-                                    child: Text(
-                                      AppText.b_oxygen,
-                                      style: Apptextstyle.s12wncB,
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.only(right: 10.0),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 8),
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                              color: AppColors.Heartrate_color,
-                                              // Border color for Systolic
-                                              width: 1.0,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                                5), // Optional: Rounded corners
-                                          ),
-                                          child: Text(
-                                            recentSpo2 != null ? '$recentSpo2%' : ' ',
-                                            style: Apptextstyle.s12wbcR,
-                                          ),
-          
-                                        ),
-                                        SizedBox(width: 15),
-                                        // Space between value and info icon
-                                        Column(
-                                          mainAxisAlignment: MainAxisAlignment
-                                              .center,
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () => _toggletextinfo(),
-                                              // Toggle text on icon click
-                                              child: Icon(
-                                                Icons.info_outline_rounded,
-                                                color: is_heart_rate ? AppColors.Heartrate_color : AppColors.info_changing,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+
+                              const SizedBox(height: 5),
+
+                              _buildLegendspo2(
+                                context,
+                                AppColors.spo2_h1,
+                                AppColors.spo2_h2,
+                                AppText.spo2_h,
+                                AppText.spo2_mp,
                               ),
-                              SizedBox(height: 10),
-                              AnimatedSize(
-                                duration: Duration(milliseconds: 300),
-                                curve: Curves.easeInCubic,
-                                child: AnimatedOpacity(
-                                  opacity: is_heart_rate ? 1.0 : 0.0,
-                                  duration: Duration(milliseconds: 300),
-                                  child: is_heart_rate
-                                      ? Padding(
-                                    padding: const EdgeInsets.all(10),
-                                    child: Text(
-                                      AppText.spo2_info,
-                                      style: TextStyle(fontSize: 12.0),
-                                      textAlign: TextAlign.left,
-                                    ),
-                                  )
-                                      : SizedBox.shrink(),
-                                ),
+
+                              const SizedBox(height: 5),
+
+                              _buildLegendspo2(
+                                context,
+                                AppColors.spo2_l1,
+                                AppColors.spo2_l2,
+                                AppText.spo2_l,
+                                AppText.spo2_lp,
                               ),
-                              // Info text
-                              SizedBox(height: 15,)
                             ],
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 18),
-                        child: AnimatedBuilder(
-                          animation: _controller,
-                          builder: (context, child) {
-                            return Stack(
-                              alignment: Alignment.center,
-                              // Align children to center
-                              children: [
-                                Opacity(
-                                  opacity: _opacityAnimation.value,
-                                  // Apply the opacity to the container
-                                  child: Container(
-                                    width: 45,
-                                    height: 45,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.Heartrate_color,
-                                      // Background color remains constant
-                                      shape: BoxShape
-                                          .rectangle, // Optional: make it circular
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  width: 45,
-                                  height: 45,
-                                  decoration: BoxDecoration(
-                                    image: DecorationImage(
-                                      image: AssetImage(
-                                          Appimages.spo2_logo),
-                                      fit: BoxFit.cover, // Image remains static
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+
+                      const SizedBox(height: 20),
+
+                      // ------------------------------------------------
+                      // LEGEND INFO
+                      // ------------------------------------------------
+
+                      AnimatedSize(
+                        duration:
+                        const Duration(milliseconds: 300),
+                        child: AnimatedOpacity(
+                          opacity:
+                          _isTextVisibleblue ? 1.0 : 0.0,
+                          duration:
+                          const Duration(milliseconds: 300),
+                          child: _isTextVisibleblue
+                              ? Padding(
+                            padding:
+                            const EdgeInsets.all(
+                                10),
+                            child: Text(
+                              AppText.spo2normal_info,
+                              style:
+                              Apptextstyle.s12wncB,
+                            ),
+                          )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+
+                      AnimatedSize(
+                        duration:
+                        const Duration(milliseconds: 300),
+                        child: AnimatedOpacity(
+                          opacity:
+                          _isTextVisibleorange ? 1.0 : 0.0,
+                          duration:
+                          const Duration(milliseconds: 300),
+                          child: _isTextVisibleorange
+                              ? Padding(
+                            padding:
+                            const EdgeInsets.all(
+                                10),
+                            child: Text(
+                              AppText.sp02_concern,
+                              style:
+                              Apptextstyle.s12wncB,
+                            ),
+                          )
+                              : const SizedBox.shrink(),
+                        ),
+                      ),
+
+                      AnimatedSize(
+                        duration:
+                        const Duration(milliseconds: 300),
+                        child: AnimatedOpacity(
+                          opacity:
+                          _isTextVisiblegreen ? 1.0 : 0.0,
+                          duration:
+                          const Duration(milliseconds: 300),
+                          child: _isTextVisiblegreen
+                              ? Padding(
+                            padding:
+                            const EdgeInsets.all(
+                                10),
+                            child: Text(
+                              AppText.sp02_low,
+                              style:
+                              Apptextstyle.s12wncB,
+                            ),
+                          )
+                              : const SizedBox.shrink(),
                         ),
                       ),
                     ],
-          
                   ),
-                ),
-                SizedBox(height: 20,),
-                isLoading ?
-                Center(child: Image.asset(
-                  Appimages.applogo,
-                  height: size.height * 0.07,
-                  fit: BoxFit.contain,
-                ),) :
-                Padding(
-                  padding: EdgeInsets.only(right: 15, left: 20,bottom: 10),
-                  child: Container(
-                    //height: MediaQuery.of(context).size.height,
-                    decoration: BoxDecoration(
-                      color: Colors.white, // Card background color
-                      borderRadius: BorderRadius.circular(5),
-                      border: Border.all(
-                        color: Colors.grey.shade500, // Border color
-                        width: 1.0, // Border width
+
+                  // ------------------------------------------------
+                  // MOST RECENT SPO2
+                  // ------------------------------------------------
+
+                  recentSpo2 == null
+                      ? Padding(
+                    padding:
+                    const EdgeInsets.fromLTRB(
+                      30,
+                      10,
+                      20,
+                      10,
+                    ),
+                    child: Shimmer.fromColors(
+                      baseColor:
+                      Colors.grey[300]!,
+                      highlightColor:
+                      Colors.grey[100]!,
+                      child: Container(
+                        width: double.infinity,
+                        height: 75,
+                        color: Colors.white,
                       ),
                     ),
-                    child: Card(
-                      color: Colors.white,
-                      elevation: 0, // Remove default elevation
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(5),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          SizedBox(height: 15,),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                currentTitle,
-                                style: TextStyle(
-                                    color: AppColors.othersT, fontWeight: FontWeight.bold),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 30),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Text(
-                                    Reports,
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: AppColors.othersT),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                                Expanded(
-                                  child: Text(
-                                    AppText.b_oxygen2,
-                                    style: Apptextstyle.s13wbcothers,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.end,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          SizedBox(height: 10),
-                          SizedBox(
-                            // height: 250,
-                            child: ListView.builder(
-                              shrinkWrap: true,
-                              physics: NeverScrollableScrollPhysics(),
-                              //physics: BouncingScrollPhysics(),
-                              itemCount: chartData.length,
-                              itemBuilder: (context, index) {
-                                return Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        mainAxisAlignment: MainAxisAlignment
-                                            .spaceBetween,
-                                        crossAxisAlignment: CrossAxisAlignment
-                                            .center,
-                                        children: [
-                                          Expanded(
-                                            child: Text(
-                                              Reports == 'Month' ?
-                                                  chartData[index].months
-                                                  : Reports == 'Year'
-                                                  ? DateFormat("MMM").format(
-                                                  chartData[index].date)
-                                                  : Reports == 'Multi-Year'
-                                                  ? DateFormat("yyyy").format(
-                                                  chartData[index].date)
-                                              // Format for month
-                                                  :Reports == 'Day' ? DateFormat(
-                                                  'MMM dd, yyyy HH:mm')
-                                                  .format(chartData[index]
-                                                  .date) :
-                                              chartData[index].day,
-                                              // Format for other reports
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                  fontSize: 12
-                                              ),
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Padding(
-                                              padding: const EdgeInsets.only(right: 20),
-                                              child: Text(
-                                                '${chartData[index].spo2}%', // Add % here
-                                                overflow: TextOverflow.ellipsis,
-                                                textAlign: TextAlign.right,
-                                                style: TextStyle(
-                                                    fontSize: 12
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-          
-                                        ],
-                                      ),
-                                      Divider()
-                                    ],
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                          DisclaimerFooter(),
-                        ],
-                      ),
+                  )
+                      : _buildRecentSpo2Card(),
+
+                  const SizedBox(height: 20),
+
+                  // ------------------------------------------------
+                  // DATA TABLE
+                  // ------------------------------------------------
+
+                  isLoading
+                      ? Center(
+                    child: Image.asset(
+                      Appimages.applogo,
+                      height:
+                      size.height * 0.07,
+                      fit: BoxFit.contain,
                     ),
-                  ),
-                )
-              ]
-              )
+                  )
+                      : _buildDataTable(),
+
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
           ),
-        )
-    )
-        )
+        ),
+      ),
     );
   }
 
+  // ------------------------------------------------------------
+  // NAVIGABLE CHART
+  // ------------------------------------------------------------
+  Widget _buildNavigableChart(
+      BuildContext context) {
+    return Row(
+      crossAxisAlignment:
+      CrossAxisAlignment.center,
+      children: [
 
+        // ========================================================
+        // LEFT ARROW
+        // ========================================================
 
-  Widget buildBloodOxygenChart({
-    required String title,
-    required BuildContext context,
-    required List<BloodOxygenData> chartData,
-    required String Function(BloodOxygenData, int) xValueMapper,
-    required int targetspo2noraml,
-    required int targetspo2high,
-    double minY = 85,
-    double maxY = 104,
-    double interval = 5,
-    required bool isMonth,
-    required String Xaxistitle,
+        // SizedBox(
+        //   width: 45,
+        //   child: IconButton(
+        //     tooltip:
+        //     'Previous ${Reports.toLowerCase()}',
+        //     onPressed: isLoading
+        //         ? null
+        //         : () async {
+        //       await _navigatePeriod(-1);
+        //     },
+        //     icon: const Icon(
+        //       Icons.arrow_back_ios,
+        //       size: 22,
+        //     ),
+        //   ),
+        // ),
 
-  }) {
-    // ✅ Use MediaQuery to get screen dimensions
-    final screenSize = MediaQuery.of(context).size;
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+        // ========================================================
+        // CHART
+        // ========================================================
 
-    // ✅ Always use portrait height (the larger of height or width)
-    final portraitHeight = screenSize.height > screenSize.width
-        ? screenSize.height
-        : screenSize.width;
-
-    final chartHeight = portraitHeight * 0.4;
-    return Container(
-      width: double.infinity,
-      height:chartHeight,
-      child: SfCartesianChart(
-        title: ChartTitle(text: title),
-        //margin: const EdgeInsets.only(left: 10, right: 20),
-        plotAreaBorderWidth: 0.0,
-        backgroundColor: Colors.white,
-        tooltipBehavior: TooltipBehavior(
-            enable: true,
-            textStyle: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold
-            )
-        ),
-        primaryXAxis: isMonth == true ?
-        CategoryAxis(
-          title: AxisTitle(text: Xaxistitle),
-          labelStyle: TextStyle(fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black
+        Expanded(
+          child: _buildChartForCurrentReport(
+            context,
           ),
-          maximumLabels: 12,
-          labelIntersectAction: AxisLabelIntersectAction.none,
-          labelPlacement: LabelPlacement.onTicks,
-          majorTickLines: MajorTickLines(width: 0),
-          majorGridLines: MajorGridLines(width: 0),
-        )
-            : CategoryAxis(
-          title: AxisTitle(text: Xaxistitle),
-          labelStyle: TextStyle(fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black
-          ),
-          majorTickLines: MajorTickLines(width: 0),
-          majorGridLines: MajorGridLines(width: 0),
-          labelPlacement: LabelPlacement.onTicks,
-          edgeLabelPlacement: EdgeLabelPlacement.shift,
-        ),
-        primaryYAxis: NumericAxis(
-          title: AxisTitle(text: 'SpO₂ (%)'),
-          majorGridLines: const MajorGridLines(width: 0),
-          majorTickLines: MajorTickLines(width: 0),
-          minimum: minY,
-          maximum: maxY,
-          interval: interval,
-          labelStyle: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black
-          ),
-          plotBands: <PlotBand>[
-            PlotBand(isVisible: true, start: 95, end: 100, color: const Color(
-                0xFFD1FCD1)),
-            PlotBand(isVisible: true, start: 91, end: 95, color: const Color(
-                0xFFFAF0CC)),
-            PlotBand(isVisible: true, start: 0, end: 91, color: const Color(
-                0xFFF6CCCC)),
-          ],
         ),
 
-        series: <CartesianSeries>[
-          SplineSeries<BloodOxygenData, String>(
-            name: AppText.spo2,
-            dataSource: chartData,
-            xValueMapper: xValueMapper,
-            yValueMapper: (BloodOxygenData data, _) =>
-            data.spo2 == 0 ? null : data.spo2,
-            color: AppColors.Heartrate_color,
-            markerSettings: const MarkerSettings(
-                isVisible: true,
-                height: 12,width: 12
+        // ========================================================
+        // RIGHT ARROW
+        // ========================================================
+
+        // SizedBox(
+        //   width: 45,
+        //   child: _canGoNext
+        //       ? IconButton(
+        //     tooltip:
+        //     'Next ${Reports.toLowerCase()}',
+        //     onPressed: isLoading
+        //         ? null
+        //         : () async {
+        //       await _navigatePeriod(1);
+        //     },
+        //     icon: const Icon(
+        //       Icons.arrow_forward_ios,
+        //       size: 22,
+        //     ),
+        //   )
+        //       : const SizedBox.shrink(),
+        // ),
+      ],
+    );
+  }
+  // Widget _buildNavigableChart(
+  //     BuildContext context) {
+  //   return Row(
+  //     crossAxisAlignment: CrossAxisAlignment.center,
+  //     children: [
+  //       // LEFT ARROW
+  //       SizedBox(
+  //         width: 45,
+  //         child: IconButton(
+  //           tooltip: 'Previous ${Reports.toLowerCase()}',
+  //           onPressed: () {
+  //             _navigatePeriod(-1);
+  //           },
+  //           icon: const Icon(
+  //             Icons.arrow_back_ios,
+  //             size: 22,
+  //           ),
+  //         ),
+  //       ),
+  //
+  //       // CHART
+  //       Expanded(
+  //         child: _buildChartForCurrentReport(context),
+  //       ),
+  //
+  //       // RIGHT ARROW
+  //       SizedBox(
+  //         width: 45,
+  //         child: _canGoNext
+  //             ? IconButton(
+  //           tooltip:
+  //           'Next ${Reports.toLowerCase()}',
+  //           onPressed: () {
+  //             _navigatePeriod(1);
+  //           },
+  //           icon: const Icon(
+  //             Icons.arrow_forward_ios,
+  //             size: 22,
+  //           ),
+  //         )
+  //             : const SizedBox.shrink(),
+  //       ),
+  //     ],
+  //   );
+  // }
+
+  // ------------------------------------------------------------
+  // SELECT CHART
+  // ------------------------------------------------------------
+  Widget _buildChartForCurrentReport(
+      BuildContext context,
+      ) {
+    // ==========================================================
+    // DAY
+    // ==========================================================
+
+    if (Reports == 'Day') {
+      print("========== DAY GRAPH ==========");
+      print(
+        "chartData1 length: ${chartData1.length}",
+      );
+      print(
+        "chartData length: ${chartData.length}",
+      );
+      print("hasdata: $hasdata");
+
+      for (final item in chartData1) {
+        print(
+          "DAY chartData1 -> "
+              "${item.day} : ${item.spo2}",
+        );
+      }
+
+      for (final item in chartData) {
+        print(
+          "DAY chartData -> "
+              "${item.day} : ${item.spo2}",
+        );
+      }
+
+      print("===============================");
+
+      return buildBloodOxygenChart(
+        context: context,
+        chartData: chartData1,
+        targetspo2noraml:
+        targetNormal?.toInt() ?? 91,
+        targetspo2high:
+        targetHigh?.toInt() ?? 95,
+        isMonth: false,
+        Xaxistitle: 'Time of Day',
+        title: 'Blood Oxygen for this Day',
+        xValueMapper:
+            (BloodOxygenData d, _) => d.day,
+        hasdata: hasdata ?? 'false',
+        nodatamessage: nodatamessage,
+        tooltipBehavior: _tooltipBehavior,
+      );
+    }
+
+    // ==========================================================
+    // WEEK
+    // ==========================================================
+
+    if (Reports == 'Week') {
+      return buildBloodOxygenChart(
+        context: context,
+        chartData: chartData1,
+        targetspo2noraml:
+        targetNormal?.toInt() ?? 91,
+        targetspo2high:
+        targetHigh?.toInt() ?? 95,
+        title: 'Avg Daily Blood Oxygen',
+        isMonth: false,
+        Xaxistitle: 'Days',
+        xValueMapper:
+            (BloodOxygenData d, _) => d.day,
+        hasdata: hasdata ?? 'false',
+        nodatamessage: nodatamessage,
+        tooltipBehavior: _tooltipBehavior,
+      );
+    }
+
+    // ==========================================================
+    // MONTH
+    // ==========================================================
+
+    if (Reports == 'Month') {
+      return buildBloodOxygenChart(
+        context: context,
+        chartData: chartData1,
+        targetspo2noraml:
+        targetNormal?.toInt() ?? 91,
+        targetspo2high:
+        targetHigh?.toInt() ?? 95,
+        title: 'Avg Weekly Blood Oxygen',
+        isMonth: false,
+        Xaxistitle: 'Weeks',
+        xValueMapper:
+            (BloodOxygenData d, _) => d.months,
+        hasdata: hasdata ?? 'false',
+        nodatamessage: nodatamessage,
+        tooltipBehavior: _tooltipBehavior,
+      );
+    }
+
+    // ==========================================================
+    // YEAR
+    // ==========================================================
+
+    if (Reports == 'Year') {
+      return buildBloodOxygenChart(
+        context: context,
+        chartData: chartData1,
+        targetspo2noraml:
+        targetNormal?.toInt() ?? 91,
+        targetspo2high:
+        targetHigh?.toInt() ?? 95,
+        title: 'Avg Monthly Blood Oxygen',
+        isMonth: true,
+        Xaxistitle: 'Months',
+        xValueMapper:
+            (BloodOxygenData d, _) => d.months,
+        hasdata: hasdata ?? 'false',
+        nodatamessage: nodatamessage,
+        tooltipBehavior: _tooltipBehavior,
+      );
+    }
+
+    // ==========================================================
+    // MULTI YEAR
+    // ==========================================================
+
+    return buildBloodOxygenChart(
+      context: context,
+      chartData: chartData1,
+      targetspo2noraml:
+      targetNormal?.toInt() ?? 91,
+      targetspo2high:
+      targetHigh?.toInt() ?? 95,
+      title: 'Avg Yearly Blood Oxygen',
+      isMonth: false,
+      Xaxistitle: 'Years',
+      xValueMapper:
+          (BloodOxygenData d, _) => d.Year,
+      hasdata: hasdata ?? 'false',
+      nodatamessage: nodatamessage,
+      tooltipBehavior: _tooltipBehavior,
+    );
+  }
+  // Widget _buildChartForCurrentReport(
+  //     BuildContext context) {
+  //   if (Reports == 'Day') {
+  //     print("========== DAY GRAPH ==========");
+  //     print("chartData1 length: ${chartData1.length}");
+  //     print("chartData length: ${chartData.length}");
+  //     print("hasdata: $hasdata");
+  //
+  //     for (final item in chartData1) {
+  //       print("DAY chartData1 -> ${item.day} : ${item.spo2}");
+  //     }
+  //
+  //     for (final item in chartData) {
+  //       print("DAY chartData -> ${item.day} : ${item.spo2}");
+  //     }
+  //
+  //     print("===============================");
+  //     return buildBloodOxygenChart(
+  //       context: context,
+  //       chartData: chartData1,
+  //       targetspo2noraml:
+  //       targetNormal?.toInt() ?? 91,
+  //       targetspo2high:
+  //       targetHigh?.toInt() ?? 95,
+  //       isMonth: false,
+  //       Xaxistitle: 'Time of Day',
+  //       title: 'Blood Oxygen for this Day',
+  //       xValueMapper:
+  //           (BloodOxygenData d, _) => d.day,
+  //       hasdata: hasdata!,
+  //       nodatamessage: nodatamessage,
+  //     );
+  //   }
+  //
+  //   if (Reports == 'Week') {
+  //     return buildBloodOxygenChart(
+  //       context: context,
+  //       chartData: chartData1,
+  //       targetspo2noraml:
+  //       targetNormal?.toInt() ?? 91,
+  //       targetspo2high:
+  //       targetHigh?.toInt() ?? 95,
+  //       title: 'Avg Daily Blood Oxygen',
+  //       isMonth: false,
+  //       Xaxistitle: 'Days',
+  //       xValueMapper:
+  //           (BloodOxygenData d, _) => d.day,   hasdata: hasdata!,
+  //       nodatamessage: nodatamessage,
+  //     );
+  //   }
+  //
+  //   if (Reports == 'Month') {
+  //     return buildBloodOxygenChart(
+  //       context: context,
+  //       chartData: chartData1,
+  //       targetspo2noraml:
+  //       targetNormal?.toInt() ?? 91,
+  //       targetspo2high:
+  //       targetHigh?.toInt() ?? 95,
+  //       title: 'Avg Weekly Blood Oxygen',
+  //       isMonth: false,
+  //       Xaxistitle: 'Weeks',
+  //       xValueMapper:
+  //           (BloodOxygenData d, _) => d.months,   hasdata: hasdata!,
+  //       nodatamessage: nodatamessage,
+  //     );
+  //   }
+  //
+  //   if (Reports == 'Year') {
+  //     return buildBloodOxygenChart(
+  //       context: context,
+  //       chartData: chartData1,
+  //       targetspo2noraml:
+  //       targetNormal?.toInt() ?? 91,
+  //       targetspo2high:
+  //       targetHigh?.toInt() ?? 95,
+  //       title: 'Avg Monthly Blood Oxygen',
+  //       isMonth: true,
+  //       Xaxistitle: 'Months',
+  //       xValueMapper:
+  //           (BloodOxygenData d, _) => d.months,   hasdata: hasdata!,
+  //       nodatamessage: nodatamessage,
+  //     );
+  //   }
+  //
+  //   return buildBloodOxygenChart(
+  //     context: context,
+  //     chartData: chartData1,
+  //     targetspo2noraml:
+  //     targetNormal?.toInt() ?? 91,
+  //     targetspo2high:
+  //     targetHigh?.toInt() ?? 95,
+  //     title: 'Avg Yearly Blood Oxygen',
+  //     isMonth: false,
+  //     Xaxistitle: 'Years',
+  //     xValueMapper:
+  //         (BloodOxygenData d, _) => d.Year,   hasdata: hasdata!,
+  //     nodatamessage: nodatamessage,
+  //   );
+  // }
+
+  // ------------------------------------------------------------
+  // RECENT SPO2 CARD
+  // ------------------------------------------------------------
+
+  Widget _buildRecentSpo2Card() {
+    return Padding(
+      padding: const EdgeInsets.only(
+        right: 10,
+        left: 20,
+      ),
+      child: Stack(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              0,
+              20,
+              0,
+              25,
             ),
-            //emptyPointSettings: EmptyPointSettings(mode: EmptyPointMode.zero),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius:
+                BorderRadius.circular(5),
+                border: Border.all(
+                  color: Colors.grey.shade500,
+                  width: 1.0,
+                ),
+              ),
+              child: Column(
+                children: [
+                  const SizedBox(height: 10),
+
+                  Padding(
+                    padding:
+                    const EdgeInsets.symmetric(
+                      horizontal: 5,
+                    ),
+                    child: Row(
+                      mainAxisAlignment:
+                      MainAxisAlignment.spaceBetween,
+                      children: [
+                        const SizedBox(width: 5),
+
+                        Row(
+                          children: [
+                            Text(
+                              AppText.mostrecent,
+                              style:
+                              Apptextstyle.s13wbcB,
+                            ),
+                            const SizedBox(width: 5),
+                            Text(
+                              mainDate1 ?? '',
+                              style:
+                              Apptextstyle.s14wbcB,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  Row(
+                    mainAxisAlignment:
+                    MainAxisAlignment.spaceBetween,
+                    children: [
+                      Padding(
+                        padding:
+                        const EdgeInsets.only(
+                          left: 17,
+                        ),
+                        child: Text(
+                          AppText.b_oxygen,
+                          style:
+                          Apptextstyle.s12wncB,
+                        ),
+                      ),
+
+                      Padding(
+                        padding:
+                        const EdgeInsets.only(
+                          right: 10,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding:
+                              const EdgeInsets.symmetric(
+                                horizontal: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: AppColors
+                                      .Heartrate_color,
+                                  width: 1,
+                                ),
+                                borderRadius:
+                                BorderRadius.circular(
+                                  5,
+                                ),
+                              ),
+                              child: Text(
+                                '$recentSpo2%',
+                                style:
+                                Apptextstyle.s12wbcR,
+                              ),
+                            ),
+
+                            const SizedBox(width: 15),
+
+                            GestureDetector(
+                              onTap:
+                              _toggletextinfo,
+                              child: Icon(
+                                Icons
+                                    .info_outline_rounded,
+                                color: is_heart_rate
+                                    ? AppColors
+                                    .Heartrate_color
+                                    : AppColors
+                                    .info_changing,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 10),
+
+                  AnimatedSize(
+                    duration:
+                    const Duration(milliseconds: 300),
+                    child: AnimatedOpacity(
+                      opacity:
+                      is_heart_rate ? 1.0 : 0.0,
+                      duration:
+                      const Duration(milliseconds: 300),
+                      child: is_heart_rate
+                          ? Padding(
+                        padding:
+                        const EdgeInsets.all(
+                            10),
+                        child: Text(
+                          AppText.spo2_info,
+                          style:
+                          const TextStyle(
+                            fontSize: 12,
+                          ),
+                          textAlign:
+                          TextAlign.left,
+                        ),
+                      )
+                          : const SizedBox.shrink(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 15),
+                ],
+              ),
+            ),
+          ),
+
+          Padding(
+            padding:
+            const EdgeInsets.only(left: 18),
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder:
+                  (context, child) {
+                return Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Opacity(
+                      opacity:
+                      _opacityAnimation.value,
+                      child: Container(
+                        width: 45,
+                        height: 45,
+                        decoration:
+                        BoxDecoration(
+                          color: AppColors
+                              .Heartrate_color,
+                          shape: BoxShape.rectangle,
+                        ),
+                      ),
+                    ),
+
+                    Container(
+                      width: 45,
+                      height: 45,
+                      decoration:
+                      BoxDecoration(
+                        image: DecorationImage(
+                          image: AssetImage(
+                            Appimages.spo2_logo,
+                          ),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
           ),
         ],
       ),
     );
   }
 
+  // ------------------------------------------------------------
+  // DATA TABLE
+  // ------------------------------------------------------------
+  Widget _buildDataTable() {
+    var tableData = chartData
+        .where((data) => data.spo2 > 0)
+        .toList();
+    // if (Reports == 'Week') {
+    //   tableData = tableData.reversed.toList();
+    //
+    // }
 
+    return Padding(
+      padding: const EdgeInsets.only(
+        right: 15,
+        left: 20,
+        bottom: 10,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+          border: Border.all(
+            color: Colors.grey.shade500,
+            width: 1,
+          ),
+        ),
+        child: Card(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(5),
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: 15),
 
+              Text(
+                currentTitle,
+                style: TextStyle(
+                  color: AppColors.othersT,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
 
+              const SizedBox(height: 30),
 
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  8,
+                  8,
+                  8,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        Reports,
+                        style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.othersT,
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        AppText.b_oxygen2,
+                        style: Apptextstyle.s13wbcothers,
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              const SizedBox(height: 10),
+
+              ListView.builder(
+                shrinkWrap: true,
+                physics:
+                const NeverScrollableScrollPhysics(),
+
+                // IMPORTANT:
+                // Table only gets non-zero values.
+                itemCount: tableData.length,
+
+                itemBuilder: (context, index) {
+                  final data = tableData[index];
+
+                  return Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Row(
+                          crossAxisAlignment:
+                          CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _getTableDateTextFromData(
+                                  data,
+                                ),
+                                overflow:
+                                TextOverflow.ellipsis,
+                                style:
+                                const TextStyle(
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+
+                            Expanded(
+                              child: Padding(
+                                padding:
+                                const EdgeInsets.only(
+                                  right: 20,
+                                ),
+                                child: Text(
+                                  '${data.spo2.toInt()}%',
+                                  textAlign:
+                                  TextAlign.right,
+                                  style:
+                                  const TextStyle(
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const Divider(),
+                      ],
+                    ),
+                  );
+                },
+              ),
+
+              DisclaimerFooter2(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _getTableDateTextFromData(
+      BloodOxygenData data) {
+    switch (Reports) {
+      case 'Month':
+        return data.months;
+
+      case 'Year':
+        return DateFormat(
+          "MMM",
+        ).format(data.date);
+
+      case 'Multi-Year':
+        return DateFormat(
+          "yyyy",
+        ).format(data.date);
+
+      case 'Day':
+        return DateFormat(
+          'MMM dd, yyyy HH:mm',
+        ).format(data.date);
+
+      default:
+        return data.day;
+    }
+  }
+
+  // Widget _buildDataTable() {
+  //   return Padding(
+  //     padding: const EdgeInsets.only(
+  //       right: 15,
+  //       left: 20,
+  //       bottom: 10,
+  //     ),
+  //     child: Container(
+  //       decoration: BoxDecoration(
+  //         color: Colors.white,
+  //         borderRadius:
+  //         BorderRadius.circular(5),
+  //         border: Border.all(
+  //           color: Colors.grey.shade500,
+  //           width: 1,
+  //         ),
+  //       ),
+  //       child: Card(
+  //         color: Colors.white,
+  //         elevation: 0,
+  //         shape:
+  //         RoundedRectangleBorder(
+  //           borderRadius:
+  //           BorderRadius.circular(5),
+  //         ),
+  //         child: Column(
+  //           children: [
+  //             const SizedBox(height: 15),
+  //
+  //             Text(
+  //               currentTitle,
+  //               style: TextStyle(
+  //                 color: AppColors.othersT,
+  //                 fontWeight:
+  //                 FontWeight.bold,
+  //               ),
+  //             ),
+  //
+  //             const SizedBox(height: 30),
+  //
+  //             Padding(
+  //               padding:
+  //               const EdgeInsets.fromLTRB(
+  //                 8,
+  //                 8,
+  //                 8,
+  //                 0,
+  //               ),
+  //               child: Row(
+  //                 children: [
+  //                   Expanded(
+  //                     child: Text(
+  //                       Reports,
+  //                       style: TextStyle(
+  //                         fontWeight:
+  //                         FontWeight.bold,
+  //                         color:
+  //                         AppColors.othersT,
+  //                       ),
+  //                     ),
+  //                   ),
+  //
+  //                   Expanded(
+  //                     child: Text(
+  //                       AppText.b_oxygen2,
+  //                       style:
+  //                       Apptextstyle
+  //                           .s13wbcothers,
+  //                       textAlign:
+  //                       TextAlign.end,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //
+  //             const SizedBox(height: 10),
+  //
+  //             ListView.builder(
+  //               shrinkWrap: true,
+  //               physics:
+  //               const NeverScrollableScrollPhysics(),
+  //               itemCount:
+  //               chartData.length,
+  //               itemBuilder:
+  //                   (context, index) {
+  //                 return Padding(
+  //                   padding:
+  //                   const EdgeInsets.all(8),
+  //                   child: Column(
+  //                     children: [
+  //                       Row(
+  //                         crossAxisAlignment:
+  //                         CrossAxisAlignment
+  //                             .center,
+  //                         children: [
+  //                           Expanded(
+  //                             child: Text(
+  //                               _getTableDateText(
+  //                                 index,
+  //                               ),
+  //                               overflow:
+  //                               TextOverflow
+  //                                   .ellipsis,
+  //                               style:
+  //                               const TextStyle(
+  //                                 fontSize: 12,
+  //                               ),
+  //                             ),
+  //                           ),
+  //
+  //                           Expanded(
+  //                             child: Padding(
+  //                               padding:
+  //                               const EdgeInsets
+  //                                   .only(
+  //                                 right: 20,
+  //                               ),
+  //                               child: Text(
+  //                                 '${chartData[index].spo2}%',
+  //                                 textAlign:
+  //                                 TextAlign.right,
+  //                                 style:
+  //                                 const TextStyle(
+  //                                   fontSize: 12,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                           ),
+  //                         ],
+  //                       ),
+  //
+  //                       const Divider(),
+  //                     ],
+  //                   ),
+  //                 );
+  //               },
+  //             ),
+  //
+  //             DisclaimerFooter(),
+  //           ],
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
+
+  String _getTableDateText(int index) {
+    final data = chartData[index];
+
+    switch (Reports) {
+      case 'Month':
+        return data.months;
+
+      case 'Year':
+        return DateFormat("MMMM-yyyy").format(
+          data.date,
+        );
+
+      case 'Multi-Year':
+        return DateFormat("yyyy").format(
+          data.date,
+        );
+
+      case 'Day':
+        return DateFormat(
+          'MMM dd, yyyy HH:mm',
+        ).format(data.date);
+
+      default:
+        return data.day;
+    }
+  }
+
+  // ------------------------------------------------------------
+  // LEGEND
+  // ------------------------------------------------------------
 
   Widget _buildLegendspo2(
       BuildContext context,
       Color backgroundColor,
       Color borderColor,
       String percentage,
-      String label
+      String label,
       ) {
-    double width = MediaQuery.of(context).size.width * 0.55;
+    final double width =
+        MediaQuery.of(context).size.width *
+            0.55;
 
     return Container(
       width: width,
-      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding:
+      const EdgeInsets.symmetric(
+        horizontal: 8,
+        vertical: 4,
+      ),
       decoration: BoxDecoration(
         color: backgroundColor,
-        borderRadius: BorderRadius.circular(5),
-        border: Border.all(color: borderColor, width: 1.0),
+        borderRadius:
+        BorderRadius.circular(5),
+        border: Border.all(
+          color: borderColor,
+          width: 1,
+        ),
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween, // 👈 aligned to start
+        mainAxisAlignment:
+        MainAxisAlignment.spaceBetween,
         children: [
           Text(
             percentage,
             style: Apptextstyle.s11wbcB,
           ),
-          //SizedBox(width: 10),
           Text(
-              label,
-              style:Apptextstyle.s11wbcB
-            //overflow: TextOverflow.ellipsis,
+            label,
+            style: Apptextstyle.s11wbcB,
           ),
         ],
       ),
     );
   }
-
-
-
 }
+
+Widget buildBloodOxygenChart({
+  required String title,
+  required BuildContext context,
+  required List<BloodOxygenData> chartData,
+  required String hasdata,
+  String? nodatamessage,
+  required String Function(
+      BloodOxygenData,
+      int,
+      ) xValueMapper,
+  required int targetspo2noraml,
+  required int targetspo2high,
+  double minY = 85,
+  double maxY = 104,
+  double interval = 5,
+  required bool isMonth,
+  required String Xaxistitle,
+  required TooltipBehavior tooltipBehavior,
+}) {
+  final screenSize = MediaQuery.of(context).size;
+
+  final portraitHeight =
+  screenSize.height > screenSize.width
+      ? screenSize.height
+      : screenSize.width;
+
+  final chartHeight = portraitHeight * 0.40;
+
+  // ==========================================================
+  // CHECK ACTUAL DATA
+  // ==========================================================
+
+  final bool hasValidData =
+      hasdata.toLowerCase() == "true" &&
+          chartData.any(
+                (data) => data.spo2 > 0,
+          );
+
+  // ==========================================================
+  // CHART
+  // ==========================================================
+
+  return Container(
+    width: double.infinity,
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(5),
+    ),
+    height: chartHeight,
+    child: SfCartesianChart(
+      title: ChartTitle(
+        text: title,
+      ),
+
+      // ========================================================
+      // NO DATA MESSAGE
+      // ========================================================
+
+      annotations: !hasValidData
+          ? <CartesianChartAnnotation>[
+        CartesianChartAnnotation(
+          widget: SizedBox(
+            width: 260,
+            child: Center(
+              child: Text(
+                nodatamessage ??
+                    'No data available',
+                //textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.grey.shade700,
+                ),
+              ),
+            ),
+          ),
+          coordinateUnit:
+          CoordinateUnit.percentage,
+          x: '60%',
+          y: '45%',
+          horizontalAlignment:
+          ChartAlignment.center,
+          verticalAlignment:
+          ChartAlignment.center,
+        ),
+      ]
+          : <CartesianChartAnnotation>[],
+
+      plotAreaBorderWidth: 0.0,
+
+      backgroundColor: Colors.white,
+
+      // ========================================================
+      // TOOLTIP
+      // ========================================================
+
+      tooltipBehavior: tooltipBehavior,
+
+      // ==========================================================
+      // X AXIS
+      // ==========================================================
+
+      primaryXAxis: CategoryAxis(
+        title: AxisTitle(
+          text: Xaxistitle,
+        ),
+
+        labelStyle: const TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
+
+        maximumLabels:
+        isMonth ? 12 : 10,
+
+        labelIntersectAction:
+        AxisLabelIntersectAction.hide,
+
+        labelPlacement:
+        LabelPlacement.onTicks,
+
+        edgeLabelPlacement: EdgeLabelPlacement.shift,
+
+        majorTickLines:
+        const MajorTickLines(
+          width: 0,
+        ),
+
+        majorGridLines:
+        const MajorGridLines(
+          width: 0,
+        ),
+      ),
+
+      // ==========================================================
+      // Y AXIS
+      // ==========================================================
+
+      primaryYAxis: NumericAxis(
+        opposedPosition: false,
+
+        title: AxisTitle(
+          text: 'SpO₂ (%)',
+        ),
+
+        majorGridLines:
+        const MajorGridLines(
+          width: 0,
+        ),
+
+        majorTickLines:
+        const MajorTickLines(
+          width: 0,
+        ),
+
+        minimum: minY,
+        maximum: maxY,
+        interval: interval,
+
+        labelStyle: const TextStyle(
+          fontSize: 9,
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
+        ),
+
+        // ======================================================
+        // COLOR RANGES
+        // ======================================================
+
+        plotBands: hasValidData
+            ? <PlotBand>[
+          PlotBand(
+            isVisible: true,
+            start: 95,
+            end: 100,
+            color:
+            const Color(0xFFD1FCD1),
+          ),
+
+          PlotBand(
+            isVisible: true,
+            start: 91,
+            end: 95,
+            color:
+            const Color(0xFFFAF0CC),
+          ),
+
+          PlotBand(
+            isVisible: true,
+            start: 0,
+            end: 91,
+            color:
+            const Color(0xFFF6CCCC),
+          ),
+        ]
+            : <PlotBand>[],
+      ),
+
+      // ==========================================================
+      // SERIES
+      // ==========================================================
+
+      series: hasValidData
+          ? <CartesianSeries>[
+        LineSeries<BloodOxygenData, String>(
+          name: AppText.spo2,
+
+          dataSource: chartData,
+
+          xValueMapper:
+              (
+              BloodOxygenData data,
+              int index,
+              ) {
+            return xValueMapper(
+              data,
+              index,
+            );
+          },
+
+          yValueMapper:
+              (
+              BloodOxygenData data,
+              _,
+              ) {
+            // Do not plot zero values
+            return data.spo2 > 0
+                ? data.spo2
+                : null;
+          },
+
+          color:
+          AppColors.Heartrate_color,
+
+          width: 2,
+
+          markerSettings:
+          const MarkerSettings(
+            isVisible: true,
+            height: 12,
+            width: 12,
+          ),
+
+          enableTooltip: true,
+        ),
+      ]
+          : <CartesianSeries>[],
+    ),
+  );
+}
+
+
+
 
 
 

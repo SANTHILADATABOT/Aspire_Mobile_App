@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../Model/Adminmodel.dart';
@@ -14,6 +15,14 @@ class AdminController {
     required String tableType,
     String? toggleStatus, // null = fetch mode
   }) async {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showCustomToast("Please check your Wi-Fi or mobile data connection");
+      return null;
+    }
+
     final Uri url = Uri.parse("$root/toggle_status");
 
     try {

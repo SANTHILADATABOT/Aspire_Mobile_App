@@ -63,4 +63,10 @@ class AppColors {
   static const Color C_others = Color(0xFF254a6c);
   static const Color C_others1 = Color(0xFF505970);
 
+  static const Color updatedcolor = Color(0xff204260);
+  static const Color updatedbuttoncolor = Color(0xFF29E7CD);
+  static const Color updatedblack = Colors.black;
+
+
+
 }

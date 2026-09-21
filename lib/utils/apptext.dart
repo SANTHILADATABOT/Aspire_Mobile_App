@@ -19,6 +19,7 @@ class AppText {
   static const country = "US";
   static const target = "Target";
   static const targetinfo = "The shaded area around the green line represents the target standard deviation of the blood pressure readings. This indicates the variability or spread of the data points around the target value.";
+  static const add_photo = "Add Photo";
 
 
   static const Avgdaily = "Daily Blood Pressure Average";
@@ -173,6 +174,9 @@ class AppText {
   static const sync_headings = "Syncing Data";
   static const sleep_heading = "Sleep Statistics";
   static const notification_heading = "Nudges";
+  static const Nudge = "Nudge History";
+
+
 
   //detailscreen textinfo
   static const bp_blue_info1 = 'The shaded area around the blue line represents the systolic standard deviation of the blood pressure readings. This indicates the variability or spread of the data points around the average value.';
@@ -190,12 +194,14 @@ class AppText {
   static const scandevice = "Scan Devices";
   static const nodevices = "No devices found";
   static const notpaired = "Not Paired";
+  static const readytopair = "Ready to pair";
   static const paired = "Paired";
   static const failed = "Failed";
   static const registerdevice = "Registered Device";
   static const syncdata = "Sync Data";
   static const skip = "Skip";
   static const nearbycling = "Near by Cling Devices";
+  static const clickonthenamelistedbelow = "Click on the device name listed below";
 
   //spo2 Screen
   static const b_oxygen = "Blood Oxygen";
@@ -222,19 +228,55 @@ class AppText {
   static const deepsleep = "Deep Sleep - Restorative Stage";
   static const lightsleep = "Light Sleep - Relaxing Stage";
   static const middlesleep = "Middle Sleep - Transitional Stage";
-
+  static const unpair_notice_title = "Device Not Displayed?";
+  static const unpair_notice_subtitle = "If your watch is turned ON but not appearing in the list, it may still be connected to your phone's Bluetooth system from a previous session.";
+  static const unpair_steps_title = "To reconnect your watch:";
+  static const unpair_step_1 = "1. Open your phone's Settings > Bluetooth.";
+  static const unpair_step_2 = "2. Find your watch under Paired / My Devices.";
+  static const unpair_step_3 = "3. Tap 'Unpair' or 'Forget This Device'.";
+  static const unpair_step_4 = "4. Return here and tap 'Scan Devices' again.";
+  static const open_bt_settings = "Open Bluetooth Settings";
   //notifications
   static const no_notifications = "No Notifications";
 
   //Nav menu
   static const dashboard_m = "Dashboard";
-  static const set_target = "Set Target";
+  static const health_target = "Health Targets";
   static const stepscount = "Steps Count";
   static const sleep = "Sleep";
-  static const unpaired_device = "Unpaired Device";
+  static const unpaired_device = "Unpair My Device";
   static const logout = "Logout";
 
+  //guardian screen
+  static const guardian = "Guardian";
+  static const addnew_guardian = "Add New Guardian";
+  static const guardian_info = "Guardian Info";
 
+  //meds alarm
+  static const meds_alarm = "Meds Alarm";
+ // static const meds_remainder= "Meds Remainder";
+  static const medicine = "Medicine";
+  static const genomic_data = "Genomic Data";
 
+  //Doctor
+  static const addnew_doctor = "Add New Doctor";
+  static const doctor = "Doctor";
+  static const doctor_info = "Doctor Info";
+
+  //pharmacy
+  static const addnew_pharmacy = "Add New Pharmacy";
+  static const pharmacy = "Pharmacy";
+  static const pharmacy_info = "Pharmacy Info";
+  static const addnew_pharmacist = "Add New Pharmacist";
+
+  //Nudges
+  static const weekdays = "Weekdays";
+  static const time_to_remind = "Time to Remind";
+  static const add_new_meds = "Add New Meds";
+  static const choose_meds = "Choose Medications";
+
+  //Edit Meds
+  static const edit_meds = "Edit Meds";
+  static const choose_history = "Choose from the history";
 
 }

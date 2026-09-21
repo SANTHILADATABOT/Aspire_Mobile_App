@@ -1,4 +1,7 @@
 import 'package:azpire_new/Controller/target_controller.dart';
+import 'package:azpire_new/utils/app_color.dart';
+import 'package:azpire_new/utils/apptext.dart';
+import 'package:azpire_new/widgets/custom_button/My_Button.dart';
 import 'package:duration_picker/duration_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -160,18 +163,18 @@ class _TargetSettingState extends State<TargetSetting> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.updatedcolor,
       appBar: AppBar(
         title: Text(
-          "Set Target",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            AppText.health_target,
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.White),
         ),
         centerTitle: true,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios),
+          icon: const Icon(Icons.arrow_back_ios, color: AppColors.White),
           onPressed: () => Get.back(),
         ),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.updatedcolor,
         foregroundColor: themeColor,
         elevation: 0.5,
       ),
@@ -194,7 +197,9 @@ class _TargetSettingState extends State<TargetSetting> {
                       description: "Systolic / Diastolic (mmHg)",
                       children: [
                         Expanded(
-                          child: _buildInputField("Systolic", systolicController),
+                          child: _buildInputField(
+                              "Systolic", systolicController,
+                              ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -319,31 +324,50 @@ class _TargetSettingState extends State<TargetSetting> {
                       width: double.infinity,
                       child: _isSaving == true
                           ? Center(
-                        child: Image.asset(
-                          Appimages.applogo,
-                          height: 50,
-                          fit: BoxFit.contain,
-                        ),
-                      )
-                          : ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            _targetsave();
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: themeColor,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: Colors.white,),
+                          child: Padding(
+                            padding: const EdgeInsets.all(4.0),
+                            child: Image.asset(
+                              Appimages.applogo,
+                              height: size.height * 0.07,
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
-                        child: const Text(
-                          "Save Settings",
-                          style: TextStyle(fontSize: 16, color: Colors.white),
-                        ),
+                      )
+                          :
+                      Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: MyButton(
+                            press: (){
+                              if (_formKey.currentState!.validate()) {
+                                _targetsave();
+                              }
+                            },
+                            text: AppText.SUBMIT,
+                          )
                       ),
+                      // ElevatedButton(
+                      //   onPressed: () {
+                      //     if (_formKey.currentState!.validate()) {
+                      //       _targetsave();
+                      //     }
+                      //   },
+                      //   style: ElevatedButton.styleFrom(
+                      //     backgroundColor: themeColor,
+                      //     padding: const EdgeInsets.symmetric(vertical: 14),
+                      //     shape: RoundedRectangleBorder(
+                      //       borderRadius: BorderRadius.circular(12),
+                      //     ),
+                      //   ),
+                      //   child: const Text(
+                      //     "Save Settings",
+                      //     style: TextStyle(fontSize: 16, color: Colors.white),
+                      //   ),
+                      // ),
                     ),
+                    SizedBox(height: 20),
                   ],
                 ],
               ),

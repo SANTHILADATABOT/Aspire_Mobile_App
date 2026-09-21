@@ -2,6 +2,7 @@
 import 'dart:convert';
 
 import 'package:azpire_new/Controller/editEmail_controller.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:azpire_new/utils/app_color.dart';
 import 'package:azpire_new/utils/appimages.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
@@ -70,6 +71,14 @@ class _edit_emailState extends State<edit_email> {
 
 
   Future<void> verify_mob() async {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showToast("Please check your Wi-Fi or mobile data connection");
+      return ;
+    }
+
     setState(() => isLoading_1 = true);
 
     final prefs = await SharedPreferences.getInstance();
@@ -91,6 +100,14 @@ class _edit_emailState extends State<edit_email> {
   }
 
   Future<void> verify_submit() async {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showToast("Please check your Wi-Fi or mobile data connection");
+      return ;
+    }
+
     setState(() => isLoading_1 = true);
     final prefs = await SharedPreferences.getInstance();
     final userId = prefs.getString('user_id') ?? "";
@@ -149,7 +166,12 @@ class _edit_emailState extends State<edit_email> {
             style: Apptextstyle.s17wbcapp_b
         ),
         backgroundColor: Color(0xFFffffff),
-
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: AppColors.updatedblack),
+          onPressed: () {
+            Get.back();
+          },
+        ),
       ),
       body:
       Padding(

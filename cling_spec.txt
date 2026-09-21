@@ -1,0 +1,2064 @@
+
+
+Cling Android Custom SDK Spec 
+Copyright Hicling 
+Revision History 
+Rev
+Author
+Date
+Status
+1.1.0
+Lin Zhisong
+Oct. 25, 2017
+Created
+1.2.0
+Fu Shenling
+Nov.23, 2017
+Add not-null estimate
+1.2.1
+Fu Shenling
+Nov.27,2017
+fix two crashes
+1.2.2
+Fu Shenling
+Nov.28,2017
+Delete functions that are not required for custom version 
+1.2.3
+Fu Shenling
+Nov.29,2017
+Fix handler  crash problem when init
+1.2.4
+Fu Shenling
+Dec.04,2017
+Perfect register process
+1.2.5
+Fu Shenling
+Dec.06,2017
+Perfect CheckSdk process
+1.2.6
+Fu Shenling
+June.21,2018
+Add Aura part 
+1.2.7
+Fu Shenling
+Aug.21,2018
+Add getSleepScore() method
+1.2.8
+Fu Shenling
+Sep. 21,2018
+Delete unuseful log
+1.2.9
+Fu Shenling
+Oct.10,2018
+Add getSleepCycle()
+method
+1.3
+Fu Shenling
+Jan.18,2019
+Add  onGetGPSData() method
+1.3.1
+Fu Shenling
+Jan.31,2019
+Fix can not find bluetooth device at Bluetooth 5.0
+1.3.2
+Fu Shenling
+Feb.27,2019
+Add three methods, fix bugs
+1.3.3
+Fu Shenling
+Apr.18, 2019
+Add method  getSleepPercentage() 
+1.3.4
+Fu Shenling
+May. 14,2019
+Add Gps related call back
+1.3.5
+Zou Qi
+Apr.26, 2020
+Add Device Thermo
+1.3.6
+Zou Qi
+Aug.12, 2020
+Add Device ETE TH07
+1.4.0
+Fu Shenling
+Nov.1 2021
+Add Device PEAK
+1.5.0
+Fu Shenling
+May.20,2022
+Add Device Tron
+1.6.0
+Zou Qi
+Jun.30 2023
+Add TRNB
+1.8.0
+Zou Qi
+Nov.9 2023
+Add  GE（TRNBL）
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Contents
+1. Overview	7
+2. SDK Use Flow	8
+3. SDK Environment Setting	9
+3.1. Create an Application Project 	9
+3.2. Import ClingSdk-vx.x.jar and libClingSDK.so in the project 	9
+3.3. Other lib supports and dependencies 	9
+3.4. Configure the AndroidManifest.xml file	9
+3.4.1. Add the following permissions to the AndroidManifest.xml file	9
+3.4.2. Add the following services to the AndroidManifest.xml file	10
+4. ClingSdk Programming Guide	10
+4.1. Import ClingSDK in the file	10
+4.2. Initialize SDK	10
+4.3. In the Main Activity, you must follow the steps below to integrate	10
+5. SDK Bluetooth method description	11
+5.1. Initialize SDK	11
+5.2. Scanning device	12
+5.3. Stop scanning device	12
+5.4. Authorize device	12
+5.5. Authorize device with userid	13
+5.6. De-authorize device	13
+5.7. Connect device	13
+5.8. Connect device through clingid	14
+5.9. Disconnect device	14
+5.10. Set the device connection interface	14
+5.11. Get firmware upgrade package information	15
+5.12. Set device type	15
+5.13. Get the device type	16
+5.14. Update User Information Setting with PERIPHERAL_USER_PROFILE	16
+5.15. Update User Information Setting	17
+5.16. Set device features	17
+5.17. Create a smart alarm	17
+5.18. Delete smart alarm	18
+5.19. Clear all created smart alarms	18
+5.20. Set device weather	18
+5.21. Update device user height, weight, step information	19
+5.22. Set device smart notification	19
+5.23. Set device language	19
+5.24. Get the device mac address	20
+5.25. Upgrade firmware	20
+5.26. Format device	20
+5.27. Get device information	21
+6. SDK Data method description	21
+6.1. Set interface of receiving Bluetooth data	21
+6.2. Synchronize minute data	21
+6.3. Get DayTotal List	22
+6.4. Get Bubbles（walk、run、active、unwear、sleep）...................................22 
+6.5. Get Health Index	22
+6.6. get heart rate points	23
+6.7. get sleep points	24
+6.8. get calories points	24
+6.9. get step points	25
+6.10. get sleep cycles	25
+6.11. get sleep state percentage	26
+6.12. get sleep quality score	26
+6.13. Synchronize GPS Data	27
+6.14. Blood Pressure Calibration（Aura & Leap）	27
+7. Data models in the SDK	27
+7.1. ClingFirmwareInfoModel	27
+7.2. PERIPHERAL_DEVICE_INFO_CONTEXT	28
+7.3. UserProfile	28
+7.4. DeviceConfiguration	30
+7.5. PERIPHERAL_USER_PROFILE	31
+7.6. MinuteData	33
+7.7. TimeActivityModel	34
+7.8. SleepPercentage	35
+7.9. SleepCycle	35
+8. Error description	36
+
+Overview 
+This document describes the usage of the Cling Android Custom SDK, including various interface features and related data structures. This SDK supports all the smart watches and wristbands currently developed by HiCling, including Cling Band, Cling Leap, Cling Aura, Cling Thermo etc.There are several SDK functions described in this document,including authorizing devices, synchronizing device data, configure devices, and more. The SDK includes two major parts, network data transmission and local data processing. The respective functional modules will be described in detail below.
+HiCling Devices
+Cling LEAP
+（GPS Heart Rate Fitness Watch）
+Cling Aura
+(Smart Fitness Wristband)
+Cling Pace
+(Smart Running Wristband)
+Clingband UV
+(UV Fitness Wristband)
+Cling SAND
+(SAND Smart Wristband)
+Cling VOC
+(Multi-gas Fitness Wristband)
+Clingband NFC
+(NFC Fitness Wristband)
+Cling Classic
+(smart Fitness Watch)
+Cling Trink
+(Smart Location Tracker)
+Cling RainFlower
+(Customized device for Bank of nanjing)
+Cling Thermo
+(Smart Thermo Wristband)
+ETETH 07
+（Customized device for ETE Health Dubai UAE）
+
+SDK Use Flow 
+The Cling Android Custom SDK requires a web server as the companion unit. The use flow of  the SDK is as shown below： 
+
+Initialize SDK
+Start the SDK service
+Turn on Bluetooth scanning
+Select device binding
+Binding complete
+Configure device
+App Start up
+Initialize SDK
+Start the SDK service
+Turn on Bluetooth scanning
+Select device binding
+Binding complete
+Configure device
+App Start up
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SDK Environment Setting 
+ Create an Application Project
+<uses-sdk 
+   android:minSdkVersion = ‘18’
+   android:targetSdkVersion=’xx’/>
+<uses-sdk 
+   android:minSdkVersion = ‘18’
+   android:targetSdkVersion=’xx’/>
+
+
+
+
+Import ClingSdk-vx.x.jar and libClingSDK.so in the project
+Import ClingSdkVx.x.jar in the "libs" directory of  the project and libClingSDK.so in the "libs/armeabi-v7a" and "libs/arm64-v8a"directory.
+
+Other lib supports and dependencies 
+Import gson-2.2.4.jar and other support libs and dependencies into the project. 
+
+Configure the AndroidManifest.xml file
+Add the following permissions to the AndroidManifest.xml file
+<uses-permission android:name="android.permission.BLUETOOTH" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+<uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.READ_PHONE_STATE" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"/>
+<uses-permission android:name="android.permission.RECEIVE_SMS" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+// If location info required , please add the following two permissions 
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+
+<uses-permission android:name="android.permission.BLUETOOTH" />
+<uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+<uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.READ_PHONE_STATE" />
+<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+<uses-permission android:name="android.permission.MOUNT_UNMOUNT_FILESYSTEMS"/>
+<uses-permission android:name="android.permission.RECEIVE_SMS" />
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+// If location info required , please add the following two permissions 
+<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+ <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Add the following services to the AndroidManifest.xml file
+
+<service android:name="com.hicling.clingsdk.bleservice.ClingCommunicatorService" /> 
+<service android:name="com.hicling.clingsdk.network.ClingNetWorkService" /> 
+<service android:name="com.hicling.clingsdk.systembroadcast.ClingSystemBroadcastService" android:enabled="true" />
+<service android:name="com.hicling.clingsdk.bleservice.ClingCommunicatorService" /> 
+<service android:name="com.hicling.clingsdk.network.ClingNetWorkService" /> 
+<service android:name="com.hicling.clingsdk.systembroadcast.ClingSystemBroadcastService" android:enabled="true" />
+
+
+
+
+   
+     <service
+            android:name=".notification.SysNotificationListenerService"
+            android:label="Demo Notification Service "
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+  
+ClingSdk Programming Guide
+Import ClingSDK in the file
+import com.hicling.clingsdk.ClingSdk; 
+import com.hicling.clingsdk.ClingSdk; 
+
+Initialize SDK
+	•	 
+ClingSdk.init(this, your_app_key, your_app_secret,  int userid, String clingId,  
+String strMac, String fVersion, new OnNetworkListener() { 
+ 	@Override 
+// 	… 
+} ); 
+
+ClingSdk.init(this, your_app_key, your_app_secret,  int userid, String clingId,  
+String strMac, String fVersion, new OnNetworkListener() { 
+ 	@Override 
+// 	… 
+} ); 
+
+
+
+
+
+In the main Activity class using the SDK, you must follow the steps below to integrate
+Note: The following steps must be performed, otherwise you cannot use sdk or affect performance.。
+Step 1: Call the following code in onCreate 
+ClingSdk.setBleDataListener ( new OnBleDataListener() { 
+ 	@Override 
+// 	… 
+} ); 
+ClingSdk.setDeviceConnectListener ( new OnDeviceConnectedListener() { 
+ 	@Override 
+// 	… 
+} ); 
+ClingSdk.start(context or activity);   //start service
+ Step 2: Call the following code in onDestroy
+ClingSdk.stop(this);  //close service
+Step 3: Call the following code in onResume 
+ClingSdk.onResume(this); //must be called, bind Bluetooth and network services, otherwise init can not enter the callback
+Step 4: Call the following code in onPause 
+ClingSdk.onPause(this);   //unbind
+
+SDK Bluetooth method description 
+ Initialize SDK 
+method name
+
+void init ( Context context, String appKey, String appSecret, 
+ OnNetworkListener checkAppidCallback)
+
+parameter
+type
+description
+context
+Context
+
+appKey
+String
+Get it from the HiCling SDK website
+appSecret
+String
+Get it from the HiCling SDK website
+checkAppidCallback
+OnNetworkListener
+SDK registration callback, after successful, can use other SDK methods
+return value
+
+
+
+
+
+
+
+Scanning device
+
+method name
+startScan ( int period, OnBleListener.OnScanDeviceListener scanDeviceListener)
+parameter
+type
+description
+period
+int 
+scanning time
+scanDeviceListener
+OnBleListener.OnScanDevice Listener
+Callback method, successfully callback void
+onBleScanUpdated (Object obj)
+Return in method
+ArrayList<BluetoothDeviceInfo>
+Oh, that is, the Object obj type is
+ArrayList<BluetoothDeviceInfo> 
+return value
+
+Note: After the Bluetooth connection is successful, it will not be scanned again.
+
+ Stop scanning device
+method name
+stopScan()
+parameter
+type
+description
+
+
+
+return value
+
+
+
+
+
+
+Authorize device
+method name
+registerDevice (BluetoothDevice device,  
+OnBleListener.OnRegisterDeviceListener registerDeviceListener)
+parameter
+type
+description
+device
+BluetoothDevice 
+device information
+registerDeviceListener
+OnBleListener.OnRegisterDe viceListener
+The callback verifies that the device was successfully activated. If it fails, return statusCode 1002, and strErrorMsg
+return value
+int statusCode, String strErrorMsg
+statusCode 10002҅avtivation fails
+
+Authorize device with userid
+method name
+registerDevice (int nUserid,  
+BluetoothDevice device,  
+OnBleListener.OnRegisterDeviceListener registerDeviceListener)
+parameter
+type
+description
+nUserid
+int
+User id
+device
+BluetoothDevice 
+device information
+registerDeviceListener
+OnBleListener.OnRegisterDe viceListener
+The callback verifies that the device was successfully activated. If it fails, return statusCode10002, and strErrorMsg
+return value
+int statusCode, String strErrorMsg
+statusCode 10002, authorize fails
+
+
+De-authorize device
+method name
+deregisterDevice (OnBleListener.OnDeregisterDeviceListener deregisterDeviceListener҂
+parameter
+type
+description
+deregisterDeviceListener
+OnBleListener.OnDeregister DeviceListener
+The callback verifies that the device is deactivated successfully. If it fails, return statusCode10003, and strErrorMsg
+return value
+int statusCode, String strErrorMsg
+statusCode 10003,de-authorize fails
+
+
+  Connect device
+method
+
+connectDevice (BluetoothDevice device)
+
+parameter
+type
+description
+device
+BluetoothDevice 
+device information
+return value
+
+
+
+
+
+
+  Connect devices through clingid
+method name
+
+connectDeviceByClingid(int nUserId,  String strClingId)
+
+parameter
+type
+description
+nUserid
+int
+User ID
+strClingid
+String
+Get clingID from sdk
+return value
+
+
+
+
+
+
+ Disconnect device
+method name
+
+disconnectDevice ( boolean autoReconnect)
+
+parameter
+type
+description
+autoReconnect
+boolean
+If you need to disconnect permanently, you do not need to enable the automatic reconnection mechanism, set to false
+return value
+
+
+
+
+
+  Setting the device connection interface
+
+This is the main callback interface of device connection. The state of connection and device info are got at here.  For details, see the demo.
+method name
+setDeviceConnectListener (OnBleListener.OnDeviceConnectedListener deviceConnectedListener)
+parameter
+type
+description
+deviceConnectedListener
+OnBleListener.OnDeviceCon nectedListener
+Receive the Bluetooth connection or disconnected information, and the successful callback onDeviceInfoReceived (Object o) can get the information of the connected device, that is, the data structure returned by Object o is PERIPHERAL_DEVICE_INFO_CONTEXT
+return value
+
+
+
+
+
+Get firmware upgrade package information
+method name
+requestFirmwareUpgradeInfo(PERIPHERAL_DEVICE_INFO_CONTEXT pdic, OnNetworkListener firmwareInfoCallback)
+parameter
+type
+description
+pdic
+PERIPHERAL_DEVICE_INFO_CONTEXT
+device information data type
+firmwareInfoCallback
+OnNetworkListener 
+The callback succeeds in obtaining the upgrade package size and version number in Succeeded (Object o, Object o1), that is, o is the boolean type, whether there is the latest upgrade package; o1 is the ClingFirmwareInfoModel data type.
+return value
+int statusCode, String strErrorMsg 
+statusCode 10000, failed to get upgrade package information
+
+
+Set device type
+method name
+
+setClingDeviceType(int type)
+
+parameter
+type
+description
+type
+int
+Set the device type, the value range is
+[CLING_DEVICE_TYPE_WATCH
+_1҅
+CLING_DEVICE_TYPE_NO_FILTE
+R], that is, setting the device to be a device such as watch or hand1
+return value
+
+
+
+
+
+
+
+ Get device type
+method name
+
+
+getClingDeviceType()
+
+
+parameter
+type
+description
+
+
+
+return value
+
+
+int
+Device type
+
+
+
+Update User Information Setting with PERIPHERAL_USER_PROFILE
+method name
+
+updateDeviceUserCfg(PERIPHERAL_USER_PROFILE cfg)
+
+parameter
+type
+description
+cfg
+PERIPHERAL_USER_PROFILE
+Call this method to update device user information if the user has customized the data structure of the user settings that need to be updated.
+return value
+
+
+
+
+
+
+ Update User Information Setting
+method name
+
+
+updateDeviceUserCfg()
+
+
+parameter
+type
+description
+
+
+If the user does not define the above data structure, call this method to update the device user information.
+return value
+
+
+
+
+
+
+
+ Set device features
+method
+
+setPerpheralConfiguration ( DeviceConfiguration devCfg )
+
+parameter
+type
+description
+devCfg
+DeviceConfiguration 
+Set device parameters, such as device display language, turn the wrist to light the screen, etc.
+return value
+
+
+
+
+
+
+Create a smart alarm
+method name
+addPerpheralReminderInfo ( PERIPHERAL_USER_REMINDER_CONTEXT reminder )
+parameter
+type
+description
+reminder
+PERIPHERAL_USER_REMINDE R_CONTEXT
+smart alarm information
+return value
+
+
+
+
+  Remove smart alarm
+method name
+removePeripheralReminderInfo ( PERIPHERAL_USER_REMINDER_CONTEXT reminder )
+parameter
+type
+description
+reminder
+PERIPHERAL_USER_REMINDE R_CONTEXT
+smart alarm information
+return value
+
+
+
+
+
+ Clear all created smart alarms
+method name
+
+clearPeripheralReminderInfo ( ) 
+
+parameter
+type
+description
+
+
+
+return value
+
+
+
+
+
+
+
+  Set device weather
+method name
+setPeripheralWeatherInfo (ArrayList<PERIPHERAL_WEATHER_DATA> arrlistWeather)
+parameter
+type
+description
+arrlistWeather
+ArrayList<PERIPHERAL_ WEATHER_DATA>
+Multi-day weather forecast
+return value
+
+
+
+
+Update device user height, weight, step information
+method name
+setPeripheralProfile (int height, int weight, int stride)
+parameter
+type
+description
+height
+int
+height
+weight
+int
+weight
+stride
+int
+step size
+return value
+
+
+
+
+Set device smart notification
+method name
+
+setPeripheralNotification (  
+DeviceNotification devNotification)
+
+parameter
+type
+description
+devNotification
+DeviceNotification
+Smart reminders, including messages, call reminders, etc.
+return value
+
+
+
+
+
+
+Set device language
+method name
+setPeripheralLanguage ( int language)
+parameter
+type
+description
+language
+int
+Device language, value range: [CLING_DEVICE_LANGUAGE_TYPE_EN, CLING_DEVICE_LANGUAGE_TYPE_ZH_TW]
+return value
+
+
+
+
+
+
+
+  get the device mac address
+
+method name
+
+
+getPeripheralMacAddress ()
+
+
+parameter
+type
+description
+
+
+
+return value
+
+
+string
+Return the device’s Mac address
+
+
+
+Upgrade firmware
+method name
+upgradeFirmware (OnBleListener.OnUpgradeFirmwareListener upgradeFirmwareListener)
+parameter
+type
+description
+upgradeFirmwareListener
+OnBleListener.OnUpgradeFir mwareListener
+The callback gets the device memory is not enough to download the upgrade package; or the callback upgrade package download progress, and the upgrade package download succeeds or fails, the upgrade succeeds or fails
+return value
+int statusCode, String strErrorMsg 
+statusCode 10001, upgrade failed
+
+
+Format device
+method
+ formatDisk()
+parameter
+type
+description
+
+
+
+return value
+
+
+
+
+
+
+
+get device information
+method name
+
+
+ loadDeviceInfo()
+
+
+parameter
+type
+description
+
+
+
+return value
+
+
+
+
+
+
+SDK Data method description
+ Set interface of receiving Bluetooth data
+
+method name
+setBleDataListener(OnBleListener.OnBleDataListener bleDataListener)
+parameter
+type
+description
+bleDataListener
+OnBleListener.OnBleDataLis tener 
+Receive Bluetooth data information, such as minute data; and synchronization progress; and sos information
+return value
+
+
+
+ Synchronize minute data
+method name
+
+
+ loadDeviceData ()
+
+
+parameter
+type
+description
+
+
+
+return value
+
+
+
+
+
+
+
+6.3. Get DayTotal List
+method name
+getDayTotalList(long startTime,long endTime)
+parameter
+type
+description
+startTime
+long
+By the second
+
+endTime
+long
+By the second
+return value
+TreeSet<DayTotalDataModel>
+Daytotalmodel  set   
+ For example: if you want daytotal of 2020-01-01, the starttime is 1577808000 the endtime is 1577894399
+
+6.4. Get Bubbles（walk、run、active、unwear、sleep）
+method name
+getSportBubble(long startTime,long endTime)
+parameter
+type
+description
+startTime
+long
+By the second
+endTime
+long
+By the second
+return value
+TreeSet<TimeActivityModel>
+Bubble set
+
+6.5. Get Health Index
+method name
+getTotalsocreWithLevel(int healthLevel, long healthEnableBits, float hr, float sleep, float cal, float step)
+parameter
+type
+description
+ healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+healthEnableBits
+long
+bit0:  steps
+bit1:  sleep
+bit2:  calories
+bit3:  heartrate
+
+hr
+float
+Heart rate point
+sleep
+float
+Sleep point
+cal
+float
+Calories point
+step
+float
+Step point
+return value
+float
+ Max:100，Min:0
+	•	
+	•	6.6. get heart rate points
+
+method name
+getHeartratePointWithLevel(int healthLevel, int gender, int age, float restHrMinutes, float fitnessMinutes, float burnMinutes, float strengthMinutes, float muscleMinutes)
+parameter
+type
+description
+ healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+gender
+int
+male：0，female：1
+
+age
+int
+age
+restHrMinutes
+float
+Total Rest heart rate duration ，by minutes
+fitnessMinutes
+float
+Total  heart rate duration,Hr in 90--110，by minutes
+burnMinutes
+float
+Total  heart rate duration,Hr in 110--135，by minutes
+strengthMinutes
+float
+Total  heart rate duration,Hr in 135--155，by minutes
+muscleMinutes
+float
+Total  heart rate duration,Hr >155，by minutes
+return value
+float
+ Hr point
+	•	
+	•	6.7. get sleep points
+method name
+getSleepPointWithLevel(int healthLevel, int gender, int age, float sleepMinutes)
+parameter
+type
+description
+ healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+gender
+int
+male：0，female：1
+
+age
+int
+age
+sleepMinutes
+float
+Total  sleep  duration，by minutes
+return value
+float
+ Sleep point
+
+	•	6.8.get calories points
+method name
+getCalPointWithLevel(int healthLevel, int gender, int age, float cals)
+parameter
+type
+description
+ healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+gender
+int
+male：0，female：1
+
+age
+int
+age
+cals
+float
+Total  calories
+return value
+float
+ Calories point
+
+	•	6.9. get step points
+method name
+getStepsPointWithLevel(int healthLevel, int gender, int age, float steps)
+parameter
+type
+description
+ healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+gender
+int
+male：0，female：1
+
+age
+int
+age
+steps
+float
+Total steps
+return value
+float
+Step point
+	•	
+	•	6.10. get sleep cycles
+method name
+getSleepCycle(ArrayList<MinuteData> sleepListData,int age)
+parameter
+type
+description
+sleepListData
+ArrayList<MinuteData>
+ MinuteData list
+age
+int
+
+return value
+ArrayList<SleepCycle>
+Sleep cycles list
+
+	•	6.11. get sleep state percentage
+method name
+getSleepPercentage(ArrayList<MinuteData> sleepListData)
+parameter
+type
+description
+ sleepListData
+ArrayList<MinuteData>
+MinuteData list
+return value
+SleepPercentage
+ The percent of every sleep state 
+	•	
+	•	6.12. get sleep quality score
+method name
+getSleepScore(ArrayList<MinuteData> sleepListData, int healthLevel, int gender, int age)
+parameter
+type
+description
+sleepListData
+ArrayList<MinuteData>
+需要分析的MinuteData，
+healthLevel
+int
+Health level：
+0：entry
+1：basic
+2：active
+3：expert
+Default: 0
+gender
+int
+male：0，female：1
+
+age
+int
+
+return value
+int
+Sleep quality score max：100，min：0，
+	•	
+	•	
+	•	6.13 Synchronize GPS Data
+method name
+onGetGPSData(OnGetGPSDataListener listener)
+parameter
+type
+description
+listener
+OnGetGPSDataListener
+
+return value
+
+
+	•	
+	•	6.14. Blood Pressure Calibration（Aura & Leap）
+method name
+bpCalibration(int nBloodPressureHP, int nBloodPressureLP)
+parameter
+type
+description
+nBloodPressureHP
+int
+blood pressure high pressure
+nBloodPressureLP
+int
+blood pressure low pressure
+return value
+void
+
+
+
+Data Models in the SDK
+  ClingFirmwareInfoModel 
+class name
+
+
+ClingFirmwareInfoModel
+
+
+attributes
+type
+description
+mstrVersion
+String
+Latest upgrade package version number
+mnSize
+int
+Latest upgrade package size
+mstrFirmwareUrl
+String
+Latest upgrade package link address
+mstrDescription
+String
+Latest upgrade package description
+mlUpdateTimestamp
+long
+Latest upgrade package update timestamp
+method
+
+
+
+
+
+
+
+  PERIPHERAL_DEVICE_INFO_CONTEXT 
+class name
+
+PERIPHERAL_DEVICE_INFO_CONTEXT
+
+attributes
+type
+description
+touchVersion
+String
+Device firmware touch screen version number
+softwareVersion
+String
+Device firmware version number
+radioVersion
+String
+Latest upgrade package link address
+clingId
+String
+Device ID
+modelNumber
+String
+device
+batteryLevel
+int
+Device battery power
+memoryAvailable
+int
+Device available memory
+fileAvailable
+int
+Latest upgrade package update timestamp
+bondUserID
+int
+Device binding user ID
+bondEpoch
+int
+
+resetCount
+int
+Device restart times
+method
+
+
+
+
+
+
+ UserProfile 
+
+class name
+UserProfile
+attributes
+type
+description
+mMemberId
+int
+User id
+mMemberName
+String
+User name
+mMemberEmail
+String
+Email address
+mMemberNickName
+String
+nickname
+mMemberSign
+String
+sign
+mMemberPhone
+String
+Phone number
+mstrBindPhone
+String
+Bind number
+mMemberHight
+float
+Height cm
+mMemberWeight
+float
+Weight kg
+mAvatar
+String
+Avatar address
+mGender
+int
+gender，male：0，female：1
+mStepLength
+float
+Walk step
+mnRunLength
+int
+Run step
+mnRunIndoorLength
+int
+Indoor run step
+mnStepRateForRunLength
+int
+running frequency
+mnHrAlarmRate
+int
+heart rate alarm value
+mnPaceAlarmZone
+int
+Pace alarm value
+mDatelocal
+int
+
+mLocation
+String
+location
+mProvince
+String
+province
+mCity
+String
+city
+mIndustry
+String
+industry
+mCareer
+String
+career
+mBirthday
+String
+birthday
+calAlarmValue
+int
+Calorie alarm value，default : 1300
+calAlarmEn
+int
+Whether to set a calorie alarm，0 ： no， 1：yes
+stepAlarmValue
+Int 
+Step alarm value ，default : 10000
+stepAlarmEn
+int
+Whether to set the step alarm，0 ： no，1： yes
+method
+
+
+
+
+DeviceConfiguration 
+class name
+DeviceConfiguration
+attributes
+type
+description
+bActFlipWristEn
+int
+switch for screen on when wrist flipping
+bActHoldEn
+int
+switch for screen on when touch and hold on screen
+nActHoldInterval
+int 
+in sec, only 1 or 3 seconds available
+bActTapEn
+int
+switch for screen on when touch screen
+nActTaptimes
+int
+Tap times for screen on
+nScreenOffNormal
+int 
+Period for screen off, in sec
+nScreenOffHR
+int 
+Period for screen in heart rate page, in sec
+bNavShakeWrist
+int
+Display navigation page if wrist shaking
+bNavTapEn
+int
+Display navigation page if tapping screen
+nNavTapTimes
+int
+Tap times for navigation display
+bStreamingEnOnFG
+int
+temporarily useless
+hrDayInterval
+int
+heart rate sampling period during day time, in min
+hrNightInterval 
+int
+heart rate sampling period during night time, in min
+tempDayInterval
+int
+skin temperature sampling period during day time, in min
+tempNightInterval 
+int
+skin temperature sampling period during day time, in min
+bIdleAlertEn
+int
+Idle alert switch.
+idleAlertInterval
+int
+in min
+idleAlertHourStart
+int
+oclock
+idleAlertHourEnd
+int
+oclock
+nSleepSensitivity
+int
+moving action sensitivity for sleep algorithm
+nStepSensitivity
+int
+
+bWeekendAlarmDisabled
+int
+switch for reminder alarm during weekend (Sat and Sun)
+sDeviceLanguage
+String
+device language  en-us҅ zh-cn҅ zh-tw
+language
+int
+device language type, 0: English, 1: Simplified Chinese, 2: Tranditional Chinese
+nVocSampleRate
+int
+
+nAlcoholSensitivity
+int
+
+method
+
+
+
+
+
+PERIPHERAL_USER_PROFILE 
+class name
+
+PERIPHERAL_USER_PROFILE
+
+attributes
+type
+description
+height_in_cm
+int
+height    
+weight_in_kg
+int
+weight     
+stride_length_in_cm
+int 
+Walk step length
+stride_length_run_in_cm
+int
+Run step length    
+stepRateForRunLength
+int
+Run step rate     
+units_type
+int 
+Set unit type，value : Metric unit : 0 or Imperial unit :  1
+nickname_len
+String
+Length of welcome      
+nickname
+int
+welcome
+clock_orientation
+int
+Clock display direction     value : 0：vertical，1：horizontal
+sleep_alarm_day_of_week
+int
+Sleep alarm reminder cycle
+bed_hr
+int
+Sleep alarm sleeping hours       
+bed_min
+int
+Sleep alarm sleeping minutes       
+wakeup_hr
+int
+Sleep alarm wake up hours
+wakeup_min
+int
+Sleep alarm wake up minutes
+screen_display_option
+int
+Display customization, value：PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_STEP ;    PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_DISTANCE ;
+PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_CALORIES  ; 
+PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_ACTIVE_TIME  ;
+PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_HEART_RATE    ;
+PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_WEATHER      ;
+PERIPHERAL_PROFILE_SCREEN_DISPLAY_OPTION_PM2P5 
+touch_virbration 
+int
+Touch screen vibration
+daily_goal
+int
+Sport goal，unit：km     
+training_display_option
+int
+Training mode display customization，default：
+PERIPHERAL_PROFILE_TRAINING_DISPLAY_O PTION_DEFAULT_VALUE
+age
+int
+age  
+sex
+int
+gender   value : 0：male ，1： female
+stride_length_run_indoor_in_c m 
+int
+Indoor running step  
+hr_alarm_rate
+int
+Heart rate alarm value
+pace_alarm_zone
+int
+pace alarm zone from 3-12minutes/km, using 
+PERIPHERAL_PROFILE_PACE_ALARM_ENABLE to enable pace alarm, default value is 
+PERIPHERAL_PROFILE_PACE_ALARM_DEFAUL T_VALUE
+app_setting
+int
+default：CLING_USER_PROFILE_APP_SETTING_DISTANCE_NORMALIZATION
+caloryDisplayType
+int
+Calorie display type：CALORIES_DISPLAY_TYPE_ALL
+healthinfolevel
+int
+Health challenge level，value : 0：entry level，1：basic level，2：active level，3：professional
+calAlarmValue
+int
+Default : 1000
+calAlarmEn
+int
+Default  0: not enable 1 : enable
+stepAlarmValue
+int
+Default : 10000
+stepAlarmEn 
+int
+Default 0 : not enable 1 : enable
+
+MinuteData
+class name
+
+MinuteData
+
+attributes
+type
+description
+minuteTimeStamp
+long
+Time stamp
+activitetime
+long
+
+sedentarytime
+long
+
+wSteps
+int
+Steps in one minute
+rSteps
+int
+Number of running steps in one minute
+distance
+int
+distance unit：meter
+sleepSecond
+int
+Sleep time unit:second
+sleepState
+int
+Sleep state，value 0：default  1：wake 2：light sleep  3：deep sleep
+calories
+int
+calories
+dcalories
+double
+Calories  in type double
+skinTemperature
+double
+Body temperature
+heartRate
+int
+Heart rate
+isWear
+int
+Whether to wear  value : 1:wear  0: not wear
+skin_touch
+int
+
+dataversion
+String
+
+acttype
+int
+Type of exercise
+uv
+int
+Uv index（uv bracelet is valid）
+alcohol
+int
+Alcohol concentration（voc bracelet is valid）
+voc
+int
+Voc index（voc bracelet is valid）
+activity_data
+int
+
+bplp
+int
+Blood pressure low pressure
+bphp
+int
+Blood pressure high pressure
+
+7.7 DayTotalDataModel
+Class name
+
+DayTotalDataModel
+
+attributes
+type
+description
+mDayBeginTime 
+long
+timestamp
+mCaloriesTotal 
+double
+Total calories
+mDistanceTotal 
+Int
+Total distance
+mHeartRate 
+int
+Avg heart rate
+mRstepTotal
+int
+Total run steps
+mWstepTotal
+int
+Total walk steps
+mStepTotal
+Int
+Total steps
+mSleepTotal
+int
+Total sleep
+mSkinTemperature 
+float
+Avg skintemp
+mnUV
+int
+UV（a sunscreen indicators， only for Clingband UV）
+mnBPlp
+Int
+Blood pressure（low pressure）
+mnBPhp 
+Int
+Blood pressure（high pressure）
+mdSweatSugar 
+double
+Customized sweat candy for a certain manufacturer, temporarily useless
+mdBloodSugar 
+double
+Customized sweat candy for a certain manufacturer, temporarily useless
+mdLacticAcid 
+double
+Customized sweat candy for a certain manufacturer, temporarily useless
+mnSpo2 
+int
+Spo2
+mdHrv 
+double
+sdnn
+mdStress 
+double
+stress
+mdAtm 
+double
+atm
+mdGlucose
+double
+Glucose
+
+
+7.8.TimeActivityModel
+class name
+
+TimeActivityModel
+
+attributes
+type
+description
+mlStartTime
+long
+Start time stamp
+mlEndTime
+long
+End time stamp
+mfHours
+float
+
+miSporttype
+int
+Type of exercise, class SportsType
+miTotalWSteps
+int
+The total number of steps during the start and end time
+miTotalRSteps
+int
+Total steps of running
+miTotalSteps
+int
+Total steps 
+miWakeUpTimes
+int
+
+mfTotalCalories
+float
+Total calories
+mfAvgSkinTemperature
+float
+Average skin temperature
+mfTotalSleepTime
+float
+Sleep time
+mfTotalDistance
+float
+Total distance
+mMapTimeStampPhysic
+Map<String,String>
+
+mstrActivityComment
+String
+
+miUV
+int
+
+miAvgHr
+int
+
+miGPSID
+int
+
+mstrImageURL
+String
+
+mnTrailType
+int
+
+mnWeatherType
+int
+
+mnLowTemp
+int
+
+mnHighTemp
+int
+
+	•	
+	•	7.9  SleepPercentage
+class name
+
+SleepPercentage
+
+attributes
+type
+description
+mfAwakePt
+float
+Awake percent
+mfLightPt
+float
+Light sleep percent
+mfMiddlePt
+float
+Middle sleep percent
+mfSoundPt
+float
+Deep sleep percent
+
+	•	7.10  SleepCycle
+class name
+
+SleepCycle
+
+attributes
+type
+description
+mnCycleNumber
+int
+The No. Of this Sleep cycle
+mlStartTime
+long
+The start time of this Sleep cycle
+mlEndTime
+long
+The end time of this Sleep cycle
+mnHeartRateLightSleep
+int
+Light sleep heart rate
+mfSkinTemperatureLightSleep
+int
+Light sleep skin temp
+mnHeartRateSoundSleep
+int
+Deep sleep heart rate
+mfSkinTemperatureSoundSleep
+float
+Deep sleep skin temp
+
+7.11 PERIPHERAL_GOGPS_UPSTREAMDATA
+类名
+PERIPHERAL_GOGPS_UPSTREAMDATA
+成员
+类型
+说明
+mSport_type
+int
+ Sport type
+timestamp
+long
+ timestamp
+secondindex
+int
+second , seconds of the movement
+speed
+float
+ speed
+longitude
+double
+longitude
+latitude
+double
+latitude
+altitude
+double
+Altitude(unused)
+distance_km
+int
+ 
+distance of the movement，scope：0-65535m
+distance_km_max
+int
+unused
+heartrate
+short
+ heart rate
+stamina
+short
+unused
+stamina_aerobic
+short
+unused
+stamina_anerobic
+short
+
+unused
+kcal
+int
+ 
+calories
+kcal_max
+int
+
+ unused
+cadance
+short
+
+unused
+deltadis
+float
+
+steps
+int
+
+steps
+swimtimeonelap
+long
+ 
+swim time of one lap
+swimstrokeonelap
+int
+
+ swim strokes of one lap
+swimtype
+int
+
+ swim type 
+INT_SWIMTYPE_UNKNOWN  //unknown
+INT_SWIMTYPE_FREESTYLE  //freestyle
+INT_SWIMTYPE_BREASTSTROKE //breast stroke
+ INT_SWIMTYPE_BACKSTROKE //back stroke
+INT_SWIMTYPE_BUTTERFLYSTROKE  //butterfly stroke
+INT_SWIMTYPE_MEDLEY//medley
+swimavgstrokefreqonelap
+int
+
+ Average stroke frequency of one lap
+swimmaxstrokefreqonelap
+int
+
+ Max stroke frequency of one lap
+swimswolfonelap
+int
+
+ Value of swolf of one lap
+swimavgpaceonelap
+int
+
+Average pace of one lap
+swimlapindex
+int
+
+Index of swim lap 
+
+
+7.12 PERIPHERAL_GOGPS_UP_STREAM_TRACK_INFO_V2
+类名
+PERIPHERAL_GOGPS_UP_STREAM_TRACK_INFO_V2
+成员
+类型
+说明
+type
+int
+Sport type
+timestamp
+long
+timestamp
+totalTime
+long
+
+ Total time
+totalDistance
+long
+ Total distance
+totalCal
+long
+Total calories
+swimtotallaps
+int
+Total swim laps
+swimtotalstrokes
+int
+Total swim strokes
+swimtype
+int
+
+ swim type 
+INT_SWIMTYPE_UNKNOWN  //unknown
+INT_SWIMTYPE_FREESTYLE  //freestyle
+INT_SWIMTYPE_BREASTSTROKE //breast stroke
+ INT_SWIMTYPE_BACKSTROKE //back stroke
+INT_SWIMTYPE_BUTTERFLYSTROKE  //butterfly stroke
+INT_SWIMTYPE_MEDLEY//medley
+swimavgstrokefreq
+int
+ Average stroke frequency
+swimmaxstrokefreq
+int
+ Max stroke frequency
+ swimavgswolf
+int
+Average swolf
+ swimavgpace
+int
+  Average pace
+
+
+Error description
+SDK method return value
+10000
+Failed to get upgrade package information
+10001
+Upgrade failed
+10002
+register failed
+10003
+unregistered failed
+
+server return
+4000
+Illegal Request Token
+4001
+Illegal request
+4002
+Token expired
+4003
+Illegal users
+4004
+Request Token can not be none
+4005
+Access Token can not be none
+4006
+Signature verification failed
+4007
+Time stamp verification failed
+4008
+Parameter can not be null
+4009
+Phone number format is incorrect
+4010
+Send message failed
+4011
+Mailbox or phone number already exists
+4014
+This username can not be used
+4015
+Time stamp format is incorrect
+6018
+Your account can not log in to this app
+8001
+Illegal request
+8002
+Illegal AppId
+8003
+AppId not match
+8004
+AppId is locked
+8006
+SDK illegal parameter
+8007
+SDK Secret wrong
+8008
+SDK ClingId wrong
+

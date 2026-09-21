@@ -1,55 +1,2305 @@
-I/flutter (13421): DailyData API response: {"status": "SUCCESS", "message": "Health variable added successfully", "data": {"health_id": 11933, "user_id": "102", "heart_rate": 74.0, "datetime_now": "2026-04-22"}}
-I/flutter (13421): NavMenu rebuilding with toggle states:
-I/flutter (13421): BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
-I/flutter (13421): 113.27....135.97
-I/flutter (13421): Uncaught platform error: Looking up a deactivated widget's ancestor is unsafe.
-I/flutter (13421): At this point the state of the widget's element tree is no longer stable.
-I/flutter (13421): To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
-✓ Built build/app/outputs/flutter-apk/app-debug.apk
-I/flutter (13421): Uncaught platform error: Looking up a deactivated widget's ancestor is unsafe.
-I/flutter (13421): At this point the state of the widget's element tree is no longer stable.
-I/flutter (13421): To safely refer to a widget's ancestor in its dispose() method, save a reference to the ancestor by calling dependOnInheritedWidgetOfExactType() in the widget's didChangeDependencies() method.
-Installing build/app/outputs/flutter-apk/app-debug.apk...
-D/FlutterJNI(24716): Beginning load of flutter...
-D/FlutterJNI(24716): flutter (null) was loaded normally!
-I/flutter (24716): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
-Debug service listening on ws://127.0.0.1:59710/ooBHRpFKJIg=/ws
-Syncing files to device I2203...
-I/FLTFireBGExecutor(24716): Creating background FlutterEngine instance, with args: [--start-paused, --enable-dart-profiling]
-D/FLTFireContextHolder(24716): received application context.
-D/[FBP-Android](24716): [FBP] onAttachedToEngine
-I/AdrenoVK-0(24716): QUALCOMM build          : 0a31cc5b53, I80d2918b26
-I/AdrenoVK-0(24716): Build Date              : 09/27/23
-I/AdrenoVK-0(24716): Shader Compiler Version : EV031.32.02.17
-I/AdrenoVK-0(24716): Local Branch            : 
-I/AdrenoVK-0(24716): Remote Branch           : 
-I/AdrenoVK-0(24716): Remote Branch           : 
-I/AdrenoVK-0(24716): Reconstruct Branch      : 
-I/AdrenoVK-0(24716): Build Config            : S P 10.0.7 AArch64
-I/AdrenoVK-0(24716): Driver Path             : /vendor/lib64/hw/vulkan.adreno.so
-I/flutter (24716): [IMPORTANT:flutter/shell/platform/android/android_context_vk_impeller.cc(62)] Using the Impeller rendering backend (Vulkan).
-I/Choreographer(24716): Skipped 41 frames!  The application may be doing too much work on its main thread.
-D/ProfileInstaller(24716): Installing profile for com.eugene.aspire
+/Users/santhilasmacmini/Documents/flutter/bin/flutter --no-color run --machine --track-widget-creation --device-id=00008101-001E688A010A601E --start-paused --dart-define=flutter.inspector.structuredErrors=true --devtools-server-address=http://127.0.0.1:9100 lib/main.dart
+Launching lib/main.dart on Naveen’s iPad in debug mode...
+Xcode is fetching Swift Package Manager dependencies. This may take several minutes...
+  Fetching from https://github.com/google/promises.git (cached)...
+  Fetching from https://github.com/google/gtm-session-fetcher.git (cached)...
+  Fetching from https://github.com/firebase/leveldb.git (cached)...
+  Fetching from https://github.com/google/grpc-binary.git (cached)...
+  Fetching from https://github.com/google/GoogleAppMeasurement.git (cached)...
+  Fetching from https://github.com/google/app-check.git (cached)...
+  Fetching from https://github.com/firebase/firebase-ios-sdk (cached)...
+  Fetching from https://github.com/google/abseil-cpp-binary.git (cached)...
+  Fetching from https://github.com/google/GoogleDataTransport.git (cached)...
+  Fetching from https://github.com/firebase/nanopb.git (cached)...
+  Fetching from https://github.com/apple/swift-protobuf.git (cached)...
+  Fetching from https://github.com/google/interop-ios-for-google-sdks.git (cached)...
+  Fetching from https://github.com/google/GoogleUtilities.git (cached)...
+To ensure your app continues to launch on upcoming iOS versions, UIScene lifecycle support will soon be required. Please see https://flutter.dev/to/uiscene-migration for the migration guide.
+
+The following plugins do not support Swift Package Manager for ios:
+  - flutter_local_notifications
+  - health
+  - mobile_scanner
+This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+Automatically signing iOS for device deployment using specified development team in Xcode project: J66P36JNBL
+The following target(s) do not support arm64 architecture, which is a requirement for Apple Silicon iOS 26+ simulators:
+  - GoogleMLKit (transitive dependency of Flutter plugin mobile_scanner)
+  - MLImage (transitive dependency of Flutter plugin mobile_scanner)
+  - MLKitBarcodeScanning (transitive dependency of Flutter plugin mobile_scanner)
+  - MLKitCommon (transitive dependency of Flutter plugin mobile_scanner)
+  - MLKitVision (transitive dependency of Flutter plugin mobile_scanner)
+  - mobile_scanner (Flutter plugin)
+  - mobile_scanner-mobile_scanner_privacy
+
+Please contact plugin maintainers to request arm64 support to continue to be able to use the plugin on a simulator.
+Running pod install...
+Running Xcode build...
+Xcode build done.                                           54.2s
+Installing and launching...
+Registering ClingSDK
+Adding observers for ClingSDK
+Start discovering Cling devices
+No last device found, starting scan...
+Start scanning...
+actionBloodPressureCalibration123
+蓝牙异常，请检查蓝牙状态(Bluetooth is abnormal, please check the Bluetooth status.)
+Debug service listening on ws://127.0.0.1:63145/Gqum6vjnuu4=/ws
+Syncing files to device Naveen’s iPad...
+Bluetooth state changed notification received
+Current phone BLE state: 5
+flutter: Cleared temporary local medicines on app start.
 [GETX] Instance "GetMaterialController" has been created
 [GETX] Instance "GetMaterialController" has been initialized
-I/Choreographer(24716): Skipped 84 frames!  The application may be doing too much work on its main thread.
-W/FinalizerDaemon(24716): type=1400 audit(0.0:636492): avc:  denied  { getopt } for  path="/dev/socket/usap_pool_primary" scontext=u:r:untrusted_app:s0:c238,c276,c512,c768 tcontext=u:r:zygote:s0 tclass=unix_stream_socket permissive=0 app=com.eugene.aspire
-I/FLTFireMsgService(24716): FlutterFirebaseMessagingBackgroundService started!
-I/ClingSDK(24716): 💾 ClingId saved in SharedPreferences=HICGE00008D0B066F5DE
-I/flutter (24716): 🔥 Android Saved clingId → HICGE00008D0B066F5DE
-I/flutter (24716): Permission status: AuthorizationStatus.authorized
-I/flutter (24716): ✅ Notification permission granted
-I/ClingSDK(24716): 🔄 Starting native 2-stage reconnect for clingId: HICGE00008D0B066F5DE
-I/ClingBleService(24716): stopDeviceLeScan entered.
-I/ClingSdk(24716): setUserId(int nUserId)  nUserId is 876355
-I/ClingSdk(24716): setUserId(int nUserId)  mUserid is 876355
-I/ClingSdk(24716): setUserId(int nUserId)  upm.mMemberId is 876355
-I/ClingCommunicatorService(24716): setSdkUserId() mnSDKUserId is 876355
-I/ClingBleService(24716): getConnectionState(): 0
-I/ClingBleService(24716): updateBondedDeviceList is in
-I/ClingBleService(24716): Start scan for 15 seconds
-I/ClingBleService(24716): scan for cling service 0000FFE0-0000-1000-8000-00805f9b34fb
-D/BluetoothLeScanner(24716): onScannerRegistered() - status=0 scannerId=9 mScannerId=0
-I/ClingBleService(24716): BluetoothLeScanner scan times: 1
-V/ImeFocusController(24716): onWindowFocus: DecorView@210c133[MainActivity] softInputMode=STATE_UNSPECIFIED|ADJUST_RESIZE|IS_FORWARD_NAVIGATION
-I/flutter (24716): FCM Token: fuqtDSjNRC-WsnYi9HNZC-:APA91bGpl1LqYnBOe6tVf62_jM_2s6tqV__U0CqTzgHBhmyK2M55lIRXUScd36eZk4zqjoYOwaTCYiakv9PfQiA1DSK0GpHVt5f_rLI8zCSz068SkDxU2RY
+flutter: Permission status: AuthorizationStatus.authorized
+flutter: ✅ Notification permission granted
+flutter: FCM Token: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+[GETX] GOING TO ROUTE /LoginScreen
+[GETX] REMOVING ROUTE /
+flutter: FCM Token stored: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+flutter: FCM Token: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+flutter: userData_login:{mobile_no: +19363645727, access_token: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU}
+flutter: 🌍 Region Debug Test Started
+flutter: ➡️ Device Locale: en_IN
+flutter: ➡️ Using VPN or No VPN
+flutter: ➡️ API URL: https://app.aspirehealthspan.com/aspire_api/login_resend_otp
+flutter: helllo1 https://app.aspirehealthspan.com/aspire_api/login_resend_otp
+flutter: ⏳ STATUS: 200
+flutter: 📩 RESPONSE RAW: {"status": "SUCCESS", "message": "Mobile OTP successfully sent", "data": {"mobile_no": "+19363645727", "mobile_otp": 67729, "user_type": "Admin"}}
+flutter: 📡 RESPONSE HEADERS: {access-control-allow-headers: Content-Type, connection: keep-alive, access-control-allow-credentials: true, date: Mon, 07 Sep 2026 07:24:21 GMT, access-control-allow-origin: https://aspirehealthspan.com, access-control-allow-methods: GET, POST, OPTIONS, content-length: 146, referrer-policy: same-origin, x-frame-options: SAMEORIGIN, content-type: application/json, x-content-type-options: nosniff, server: nginx/1.14.1}
+flutter: helllo2
+flutter: login_response: {"status": "SUCCESS", "message": "Mobile OTP successfully sent", "data": {"mobile_no": "+19363645727", "mobile_otp": 67729, "user_type": "Admin"}}
+flutter: LoginResponse: {"status": "SUCCESS", "message": "Mobile OTP successfully sent", "data": {"mobile_no": "+19363645727", "mobile_otp": 67729, "user_type": "Admin"}}
+flutter: helllo3
+flutter: Response: {"status": "SUCCESS", "message": "Mobile OTP successfully sent", "data": {"mobile_no": "+19363645727", "mobile_otp": 67729, "user_type": "Admin"}}
+flutter: helllo4
+flutter: USER TYPE: Admin
+[GETX] GOING TO ROUTE /MobileOtpScreen
+flutter: User: null
+flutter: mobileno: +19363645727
+flutter: 6
+flutter: 67
+flutter: 677
+flutter: 6772
+flutter: 67729
+flutter: 67729
+flutter: Button OTP: 67729
+flutter: FCM Token: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+flutter: OTP screen token read: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+flutter: url https://app.aspirehealthspan.com/aspire_api/mobile_otp_verified
+flutter: userType Admin
+flutter: ========== OTP VERIFY ==========
+flutter: Entered OTP : 67729
+flutter: Mobile No   : +19363645727
+flutter: User Type   : Admin
+flutter: Token       : dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU
+flutter: Request Body: {mobile_no: +19363645727, mobile_otp: 67729, access_token: dxLletdTwUCRl20ZVAI7pP:APA91bHomMfYHZQVl-qNB34SVelXkxY9X1UQ3J5pFiuiY9R__gfnGJLJadVW0dlskns6pTApHzZOpc9rHRRhQ-ViGNXjI_NX16yp7zzmF_ByAP5SkAFY_iU, user_type: Admin}
+flutter: login_otp_verify_response1:{"status": "SUCCESS", "message": "Mobile Otp Verified successfully", "user_id": 281, "name": "gokul", "mobile_no": "+19363645727", "email": "din@gmail.com", "profile_image": "None", "final_message": "Welcome to Aspire Healthspan"}
+flutter: OTP_Status Code : 200
+flutter: OTP_Response    : {"status": "SUCCESS", "message": "Mobile Otp Verified successfully", "user_id": 281, "name": "gokul", "mobile_no": "+19363645727", "email": "din@gmail.com", "profile_image": "None", "final_message": "Welcome to Aspire Healthspan"}
+flutter: Login response1:{"status": "SUCCESS", "message": "Mobile Otp Verified successfully", "user_id": 281, "name": "gokul", "mobile_no": "+19363645727", "email": "din@gmail.com", "profile_image": "None", "final_message": "Welcome to Aspire Healthspan"}
+flutter: login_otp_verify_success:{"status": "SUCCESS", "message": "Mobile Otp Verified successfully", "user_id": 281, "name": "gokul", "mobile_no": "+19363645727", "email": "din@gmail.com", "profile_image": "None", "final_message": "Welcome to Aspire Healthspan"}
+flutter: login_type:Admin
+[GETX] GOING TO ROUTE /BluetoothPair
+[GETX] REMOVING ROUTE /MobileOtpScreen
+[GETX] REMOVING ROUTE /LoginScreen
+flutter: print9
+flutter: print10
+flutter: BUILD _isScanning=false
+flutter: user_id:281
+flutter: user_id:281
+flutter: BUILD _isScanning=false
+Start scanning...
+flutter: C After invokeMethod
+Start scanning...
+flutter: C After invokeMethod
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141e4e1c0>"
+)
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141e4e1c0>",
+    "<ClingDeviceDiscoveryModel: 0x141e4f580>"
+)
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141e4e1c0>",
+    "<ClingDeviceDiscoveryModel: 0x141e4f580>",
+    "<ClingDeviceDiscoveryModel: 0x141e4c680>"
+)
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: print1
+flutter: Ble_DeviceId:GE 24D8
+flutter: DEVICE_ID (iOS): GE 24D8
+flutter: BUILD _isScanning=false
+flutter: ========== PAIR DEVICE API ==========
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/pair_device
+flutter: user_id: 281
+flutter: device_id: GE 24D8
+flutter: Request Body: {"user_id":"281","device_id":"GE 24D8"}
+flutter: ========== PAIR DEVICE RESPONSE ==========
+flutter: Status Code: 200
+flutter: Response Headers: {access-control-allow-headers: Content-Type, connection: keep-alive, access-control-allow-credentials: true, date: Mon, 07 Sep 2026 07:24:37 GMT, access-control-allow-origin: https://aspirehealthspan.com, access-control-allow-methods: GET, POST, OPTIONS, content-length: 99, referrer-policy: same-origin, x-frame-options: SAMEORIGIN, content-type: application/json, x-content-type-options: nosniff, server: nginx/1.14.1}
+flutter: Response Body: {"status": "SUCCESS", "message": "Device already paired", "user_id": "281", "device_id": "GE 24D8"}
+flutter: iOS → calling registerDevice (handles both new and already-paired devices correctly)
+Device ID received from Flutter: GE 24D8
+Registering device: 24D8
+New device or no stored device → registering for first time
+Registering device: 24D8
+Device registration initiated immediately for 24D8
+[1788765879.078] +++ Peripheral connected
+BLE>> +++ Peripheral connected
+Service connection state changed: 1, ClingBLEState(rawValue: 5)
+Syncing: {
+    current = 0;
+    total = 0;
+}
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+Set language succRegister Error: Optional(bind device failed)
+Device activation successful
+flutter: print12
+[GETX] REPLACE ROUTE /BluetoothPair
+[GETX] NEW ROUTE null
+flutter: 🔥 Sync Screen DeviceID = GE 24D8
+flutter: 🟢 Active MethodChannel: cling_sdk
+🔑 Calling downloadPhoneSettingFinished to unlock data pipeline...
+setup device config
+setup user profile
+Set language succ
+setup user language
+🚀 Triggering data sync after setup...
+flutter: Method call received: onDeviceConnected
+flutter: ✅ onDeviceConnected received — triggering sync now
+flutter: SYNC TIMEOUT: Sync started, 1-minute watchdog started
+flutter: SYNC TIMEOUT: Sync started, 1-minute watchdog started
+flutter: 📭 No pending Daily Data in Hive on sync screen.
+flutter: 🍎 iOS calling syncDeviceData()
+Service connection state changed: 0, ClingBLEState(rawValue: 5)
+Service connection state changed: 0, ClingBLEState(rawValue: 5)
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141e4e1c0>",
+    "<ClingDeviceDiscoveryModel: 0x141e4f580>",
+    "<ClingDeviceDiscoveryModel: 0x141e4c680>",
+    "<ClingDeviceDiscoveryModel: 0x141e4ce80>"
+)
+flutter: Method call received: onDevicesDiscovered
+[1788765890.265] +++ Peripheral connected
+BLE>> +++ Peripheral connected
+Service connection state changed: 1, ClingBLEState(rawValue: 5)
+ClingID: HICGE000E676869F24D8
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141e4e1c0>",
+    "<ClingDeviceDiscoveryModel: 0x141e4f580>",
+    "<ClingDeviceDiscoveryModel: 0x141e4c680>",
+    "<ClingDeviceDiscoveryModel: 0x141e4ce80>"
+)
+flutter: Method call received: onDevicesDiscovered
+Syncing: {
+    current = 0;
+    total = 0;
+}
+flutter: Method call received: onSyncProgress
+flutter: 📊 onSyncProgress received: {current: 0, total: 0}
+setup device config
+setup user profile
+setup user language
+Set language succSyncing: {
+    current = 2048;
+    total = 2048;
+}
+flutter: Method call received: onSyncProgress
+flutter: 📊 onSyncProgress received: {current: 2048, total: 2048}
+Set language succdaily total summary data:
+Systolic Blood Pressure: 0
+Diastolic Blood Pressure: 0
+daybeginTime: 1788719400
+formattedISTDaily: 2026-09-07 00:00:00
+iBPTime: 0
+Spo2: 0
+total sleep seconds: 0
+walk steps: 0, run steps: 0, total steps: 0
+total calories: 1
+distance: 0
+heart rate: 0
+sleepLight: 0
+sleepSound: 0
+sleepEfficent: 0.0
+heartRate: 0
+bWear: false
+weightkg: 0.0
+iWeightTime: 0
+flutter: Method call received: onDailyTotalReceived
+flutter: Method call received1: onDailyTotalReceived
+flutter: Daily Data Map: {is_wear: false, distanceTotal: 0, sleepEfficent: 0.0, iWeightTime: 0, heartRate: 0, runSteps: 0, sleepSound: 0, totalSteps: 0, weightkg: 0.0, totalSleep: 0, mid_sleep: 0, stress: 0.0, sleepLight: 0, mid_sleep_time: , daybeginTime: 1788719400, caloriesTotal: 1, walkSteps: 0, caloriesMetabolism: 1}
+flutter: Daily Data Keys: (is_wear, distanceTotal, sleepEfficent, ..., walkSteps, caloriesMetabolism)
+flutter: Raw heart rate value: 0
+flutter: Raw totalSteps value: 0
+flutter: Raw systolicBP value: null
+flutter: Raw diastolicBP value: null
+flutter: Raw totalSleep value: 0
+flutter: Raw totalSpo2 value: null
+flutter: Helooo123
+flutter: heartRate0
+flutter: systolicBP0
+flutter: diastolicBP0
+flutter: totalSteps0
+flutter: totalSleep0
+flutter: formattedDate12026-09-07
+flutter: formattedDate2026-09-07 12:54:52 PM
+flutter: total_spo20
+flutter: health_data:{heart_rate: 0, user_id: 281, datetime: 2026-09-07 12:54:52 PM, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, no_of_steps: 0, sleep: 0, oxygen: 0, weight: 50, datetime_now: 2026-09-07}
+🔑 Calling downloadPhoneSettingFinished to unlock data pipeline...
+setup device config
+setup user profile
+Set language succ
+setup user language
+---------------------minutedata---------------------------------------
+接收到分钟数据通知(recive minute data)=1788765780---0
+formattedIST: 2026-09-07 12:53:00
+shortHeartRate: 0
+walk steps: 0, run steps: 0
+bp_low: 0, bp_high: 0, spo2: 0
+shortSleepState: 1
+shortSleepSecond: 0
+bWear: false
+fspo2: 0.0
+Sleep State: Awake
+flutter: Method call received: onSyncDataReceived
+flutter: Method call received: onSyncDataReceived
+flutter: SYNC TIMEOUT: iOS minute sync data received, watchdog reset
+flutter: SYNC TIMEOUT: Sync started, 1-minute watchdog started
+flutter: 📦 Full onSyncDataReceived response: {timestamp: 1788765780, mid_sleep_time: , sleepState: 1, runSteps: 0, heartRate: 0, walkSteps: 0, mid_sleep: 0, bp_high: 0, sleepSeconds: 0, bp_low: 0, is_wear: false, spo2: 0, formattedIST: 2026-09-07 12:53:00, fspo2: 0.0}
+flutter: 📤 Sending raw bulk minute data to API
+flutter: status code: 201
+flutter: daily_response_data {status: SUCCESS, message: Health variable added successfully, data: {health_id: 28300, user_id: 281, heart_rate: 0, datetime_now: 2026-09-07}}
+flutter: DailyData sent successfully: {status: SUCCESS, message: Health variable added successfully, data: {health_id: 28300, user_id: 281, heart_rate: 0, datetime_now: 2026-09-07}}
+[GETX] REPLACE ROUTE null
+[GETX] NEW ROUTE /DashboardScreen
+flutter: Hello1
+flutter: Hello
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: false, HR: true,Steps: true,Sleep: true, Spo2: false,weight: true
+flutter: Flutter Error: NoSuchMethodError: The method 'toLowerCase' was called on null.
+Receiver: null
+Tried calling: toLowerCase()
+
+======== Exception caught by widgets library =======================================================
+The following NoSuchMethodError was thrown building Consumer<ToggleService>(dirty, dependencies: [MediaQuery, _InheritedProviderScope<ToggleService?>]):
+The method 'toLowerCase' was called on null.
+Receiver: null
+Tried calling: toLowerCase()
+
+The relevant error-causing widget was:
+  Consumer<ToggleService> Consumer:file:///Users/santhilasmacmini/Downloads/ahs_05.09.2026/lib/menu/NavMneu.dart:174:12
+When the exception was thrown, this was the stack:
+#0      Object.noSuchMethod (dart:core-patch/object_patch.dart:38:5)
+#1      _NavMenuState.build.<anonymous closure> (package:azpire_new/menu/NavMneu.dart:229:32)
+#2      Consumer.buildWithChild (package:provider/src/consumer.dart:179:19)
+#3      SingleChildStatelessWidget.build (package:nested/nested.dart:259:41)
+#4      StatelessElement.build (package:flutter/src/widgets/framework.dart:5889:49)
+#5      SingleChildStatelessElement.build (package:nested/nested.dart:279:18)
+#6      ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5817:15)
+#7      Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#8      ComponentElement._firstBuild (package:flutter/src/widgets/framework.dart:5799:5)
+#9      ComponentElement.mount (package:flutter/src/widgets/framework.dart:5793:5)
+#10     SingleChildWidgetElementMixin.mount (package:nested/nested.dart:222:11)
+...     Normal element mounting (43 frames)
+#53     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4587:20)
+#54     MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7264:36)
+#55     MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7279:32)
+...     Normal element mounting (32 frames)
+#87     Element.inflateWidget (package:flutter/src/widgets/framework.dart:4587:20)
+#88     MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7264:36)
+#89     MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7279:32)
+...     Normal element mounting (128 frames)
+#217    Element.inflateWidget (package:flutter/src/widgets/framework.dart:4587:20)
+#218    MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7264:36)
+#219    MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7279:32)
+...     Normal element mounting (9 frames)
+#228    Element.inflateWidget (package:flutter/src/widgets/framework.dart:4587:20)
+#229    MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7264:36)
+#230    MultiChildRenderObjectElement.mount (package:flutter/src/widgets/framework.dart:7279:32)
+...     Normal element mounting (194 frames)
+#424    Element.inflateWidget (package:flutter/src/widgets/framework.dart:4587:20)
+#425    MultiChildRenderObjectElement.inflateWidget (package:flutter/src/widgets/framework.dart:7264:36)
+#426    Element.updateChild (package:flutter/src/widgets/framework.dart:4059:18)
+#427    Element.updateChildren (package:flutter/src/widgets/framework.dart:4255:32)
+#428    MultiChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7295:17)
+#429    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#430    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#431    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#432    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#433    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#434    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#435    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#436    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#437    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#438    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#439    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#440    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#441    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#442    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#443    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#444    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#445    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#446    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#447    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#448    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#449    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#450    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#451    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#452    _InheritedNotifierElement.update (package:flutter/src/widgets/inherited_notifier.dart:108:11)
+#453    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#454    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#455    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#456    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#457    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#458    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#459    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#460    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#461    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#462    StatefulElement.update (package:flutter/src/widgets/framework.dart:6007:5)
+#463    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#464    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#465    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#466    SingleChildRenderObjectElement.update (package:flutter/src/widgets/framework.dart:7122:14)
+#467    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#468    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#469    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#470    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#471    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#472    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#473    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#474    ProxyElement.update (package:flutter/src/widgets/framework.dart:6149:5)
+#475    Element.updateChild (package:flutter/src/widgets/framework.dart:4037:15)
+#476    ComponentElement.performRebuild (package:flutter/src/widgets/framework.dart:5841:16)
+#477    StatefulElement.performRebuild (package:flutter/src/widgets/framework.dart:5982:11)
+#478    Element.rebuild (package:flutter/src/widgets/framework.dart:5529:7)
+#479    BuildScope._tryRebuild (package:flutter/src/widgets/framework.dart:2750:15)
+#480    BuildScope._flushDirtyElements (package:flutter/src/widgets/framework.dart:2807:11)
+#481    BuildOwner.buildScope (package:flutter/src/widgets/framework.dart:3111:18)
+#482    WidgetsBinding.drawFrame (package:flutter/src/widgets/binding.dart:1571:21)
+#483    RendererBinding._handlePersistentFrameCallback (package:flutter/src/rendering/binding.dart:509:5)
+#484    SchedulerBinding._invokeFrameCallback (package:flutter/src/scheduler/binding.dart:1430:15)
+#485    SchedulerBinding.handleDrawFrame (package:flutter/src/scheduler/binding.dart:1345:9)
+#486    SchedulerBinding._handleDrawFrame (package:flutter/src/scheduler/binding.dart:1198:5)
+#487    _invoke (dart:ui/hooks.dart:423:13)
+#488    PlatformDispatcher._drawFrame (dart:ui/platform_dispatcher.dart:447:5)
+#489    _drawFrame (dart:ui/hooks.dart:395:31)
+====================================================================================================
+[GETX] Instance "HeartRatecontroller" has been created
+[GETX] Instance "HeartRatecontroller" has been initialized
+[GETX] Instance "StepsController" has been created
+[GETX] Instance "StepsController" has been initialized
+[GETX] Instance "SleepController" has been created
+[GETX] Instance "SleepController" has been initialized
+[GETX] Instance "WeightController" has been created
+[GETX] Instance "WeightController" has been initialized
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: isLoggedIntrue
+flutter: Retrieved user_type in NavMenu: Admin
+flutter: USER ID = [281]
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: userid:281
+flutter: 🚀 Initializing sync (last sync: never)
+flutter: 📭 No pending Daily Data in Hive.
+flutter: 🍎 iOS → syncDeviceData()
+flutter: battery_percent:80
+flutter: ⏱️ Started standing 2-minute periodic sync timer
+flutter: dataList: []
+flutter: 📨 Raw Response Body: {"status": "SUCCESS", "user_id": "281", "device_id": 101, "message": "Minute Health variables added successfully", "test": {"user_id": "281", "data": []}}
+flutter: 📨 Status Code: 201
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: false, HR: true,Steps: true,Sleep: true, Spo2: false,weight: true
+Syncing: {
+    current = 0;
+    total = 0;
+}
+flutter: 📡 iOS Method: onSyncProgress
+flutter: 📥 Flutter MethodChannel received onSyncProgress: {current: 0, total: 0}
+flutter: 🔔 Dashboard received onSyncProgress: {current: 0, total: 0}
+setup device config
+setup user profile
+Set language succ
+setup user language
+Set language succSyncing: {
+    current = 2048;
+    total = 2048;
+}
+Sync Done notification received
+flutter: 📡 iOS Method: onSyncProgress
+flutter: 📥 Flutter MethodChannel received onSyncProgress: {current: 2048, total: 2048}
+flutter: 🔔 Dashboard received onSyncProgress: {current: 2048, total: 2048}
+flutter: 📡 iOS Method: onSyncProgress
+flutter: 📥 Flutter MethodChannel received onSyncProgress: {current: 100, total: 100, percentage: 100}
+flutter: 🔔 Dashboard received onSyncProgress: {current: 100, total: 100, percentage: 100}
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: false, HR: true,Steps: true,Sleep: true, Spo2: false,weight: true
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+[GETX] Instance "BloodPressureController" has been created
+[GETX] Instance "BloodPressureController" has been initialized
+[GETX] Instance "spo2Controller" has been created
+[GETX] Instance "spo2Controller" has been initialized
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:52 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:52 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: user_id:281
+Set language succ🚀 Triggering data sync after setup...
+flutter: 📡 iOS Method: onDeviceConnected
+flutter: ⏳ Skipping immediate sync; last sync was only 1s ago. Standing 2-min timer active.
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:52 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:52 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:52 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:52 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+daily total summary data:
+Systolic Blood Pressure: 0
+Diastolic Blood Pressure: 0
+daybeginTime: 1788719400
+formattedISTDaily: 2026-09-07 00:00:00
+iBPTime: 0
+Spo2: 0
+total sleep seconds: 0
+walk steps: 0, run steps: 0, total steps: 0
+total calories: 1
+distance: 0
+heart rate: 0
+sleepLight: 0
+sleepSound: 0
+sleepEfficent: 0.0
+heartRate: 0
+bWear: false
+weightkg: 0.0
+iWeightTime: 0
+flutter: 📡 iOS Method: onDailyTotalReceived
+flutter: 📝 Message: 📥 Received daily data
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: ✅ Stored daily data record
+flutter: 🔑 Key: 2026-09-07
+flutter:    heartRate: 0
+flutter:    totalSteps: 0
+flutter:    systolicBP: 0
+flutter:    diastolicBP: 0
+flutter:    totalSleep: 0
+flutter:    midSleep: 0
+flutter:    midSleepTime:
+flutter:    totalspo2: 0
+flutter:    datetime: 2026-09-07 12:54:55 PM
+flutter:    datetime_now: 2026-09-07
+flutter: 📦 Total pending daily records: 1
+flutter: heart_Rate:0
+flutter: total_Steps:0
+flutter: systolic_BP:0
+flutter: diastolic_BP:0
+flutter: total_Sleep:0
+flutter: mid_Sleep:0
+flutter: mid_Sleep_Time:
+flutter: total_spo2:0
+flutter: Userid:281
+flutter: Daily_URL:https://app.aspirehealthspan.com/aspire_api/health_variable/add
+flutter: daily
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: battery_percent:80
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: daily1
+flutter: Total_data:Instance of 'Response'
+flutter: Status Code: 201
+flutter: Raw Body: {"status": "SUCCESS", "message": "Health variable added successfully", "data": {"health_id": 28301, "user_id": "281", "heart_rate": 0, "datetime_now": "2026-09-07"}}
+flutter: DailyData API response: {"status": "SUCCESS", "message": "Health variable added successfully", "data": {"health_id": 28301, "user_id": "281", "heart_rate": 0, "datetime_now": "2026-09-07"}}
+flutter: ✅ Daily Data API success. Removing record [2026-09-07] from Hive.
+flutter: 🧹 Cleared daily data record [2026-09-07] from Hive.
+flutter: ✅ Sync complete from API
+flutter: 🔄 Refreshing dashboard after sync
+flutter: 🔄 Refreshing dashboard after sync
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: user_id:281
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/dashboard
+flutter: Recent Records GET URL: https://app.aspirehealthspan.com/aspire_api/recent_records?user_id=281
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: ✅ Successfully mirrored enabled data to Health Connect
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:55 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:55 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:55 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:55 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: userId: 281
+flutter: dashboard_api: {"status": "SUCCESS", "message": "Dashboard Details shows successfully", "name": "gokul Sankar ", "email": "din@gmail.com", "blood_pressure_systolic": 0, "blood_pressure_diastolic": 0, "heart_rate": 67, "daily_steps": 0, "sleep": "4h 56m", "oxygen": 0, "weight": 0, "bmi": 0, "collection_date": "2026-09-07 12:54:55 PM", "profile_image": "https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg", "week_range": "Sep 07, 2026", "start_of_week": "2026-09-07T00:00:00", "end_of_week": "2026-09-13T23:59:59.999", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "nudge": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought \u201cI don\u2019t have time\u201d shows u
+flutter: JsonResponse: {status: SUCCESS, message: Dashboard Details shows successfully, name: gokul Sankar , email: din@gmail.com, blood_pressure_systolic: 0, blood_pressure_diastolic: 0, heart_rate: 67, daily_steps: 0, sleep: 4h 56m, oxygen: 0, weight: 0, bmi: 0, collection_date: 2026-09-07 12:54:55 PM, profile_image: https://app.aspirehealthspan.com/media/profile_image/profile_image.jpeg, week_range: Sep 07, 2026, start_of_week: 2026-09-07T00:00:00, end_of_week: 2026-09-13T23:59:59.999, sleep_list: [{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}], nudge: User, your recent data doesn’t show anything concerning, but you logged 0 steps and 0 sleep, which often means tracking got skipped. When the thought “I don’t have time” shows up, label it “time-story” and keep moving. To stay in your routine and feel better physically or emotionally,
+flutter: userId1: 281
+flutter: userId2: 281
+flutter: Today medicines: 0
+flutter: day payload bp:{user_id: 281, date: 2026-09-07, type: daily}
+flutter: 📤 Sending request to: https://app.aspirehealthspan.com/aspire_api/daily_spo2_data
+flutter: 📦 Payload: {"user_id":"281","date":"2026-09-07","type":"daily"}
+flutter: Sending Day payload: {user_id: 281, date: 2026-09-07, filter: day}
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: recent_records response: {"status": "SUCCESS", "message": "Recent health records retrieved successfully", "user_id": 281, "data": {"heart_rate": {"recent_records": {"value": 83, "unit": "bpm", "status": "Resting - Normal", "target": 73}}, "blood_pressure": {"recent_records": {"systolic": 152, "diastolic": 92, "formatted": "152/92 mmHg", "unit": "mmHg", "status": "High", "target": "120/80"}}, "sleep": {"recent_records": {"total_hours": "4h 56m", "breakdown": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}]}}, "steps": {"recent_records": {"current": 3307, "target": 10000, "percentage": 33.1, "remaining_steps": 6693, "remaining_formatted": "6,693 steps remaining"}}, "nudge": {"sub_text": "", "nudge_text": "User, your recent data doesn\u2019t show anything concerning, but you logged 0 steps and 0 sleep,
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: battery_percent:80
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: HR Day chart: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "date": "2026-09-07", "heart_rate_sd_high": 81.93, "heart_rate_sd_low": 51.35, "target_heart_rate": 73, "recent_heart_rate": 83, "recent_datetime": "2026-09-07 09:48 AM", "hourly_heart_rate_avg": [{"hour": "01:00", "average_heart_rate": 63.42}, {"hour": "02:00", "average_heart_rate": 64.12}, {"hour": "03:00", "average_heart_rate": 59.17}, {"hour": "04:00", "average_heart_rate": 62.89}, {"hour": "05:00", "average_heart_rate": 60.3}, {"hour": "06:00", "average_heart_rate": 59.7}, {"hour": "07:00", "average_heart_rate": 62.21}, {"hour": "08:00", "average_heart_rate": 107.4}, {"hour": "09:00", "average_heart_rate": 103.95}, {"hour": "10:00", "average_heart_rate": 89.56}]}
+flutter: Day Chart Fetched Successfully:
+flutter: Formatted Date: Sep 07, 2026 – 12:00 AM
+flutter: Target Heart Rate: 73
+flutter: Chart Data Count: 10
+flutter: ✅ Day Chart API result: {chartData: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], reversetable: [Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData', Instance of 'HeartRateData'], date: Sep 07, 2026 – 12:00 AM, targetHeartRate: 73, recent_heart_rate: 83, recent_datetime: 2026-09-07 09:48 AM, sd_high: 81.93, sd_low: 51.35, has_data: true, no_data_message: }
+flutter: sd_low51.35 sd_high 81.93
+flutter: ✅ mainDate: null
+flutter: ✅ Day_hear_rate: 83
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: Request Payload: {user_id: 281, date: 2026-09-07}
+flutter: Response Status Code: 200
+flutter: Response Body: {"status": "SUCCESS", "type": "daily", "user_id": "281", "device_id": 101, "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app.", "date": "2026-09-07", "target_step": 10000, "recent_step": "0", "recent_miles": 0.0, "recent_cal_burn": 0.0, "recent_datetime": "", "step_intervals": [{"interval": "08:00", "total_steps": 402, "miles": 0.16, "cal_burn": 20.1}, {"interval": "09:00", "total_steps": 2132, "miles": 0.84, "cal_burn": 106.6}, {"interval": "10:00", "total_steps": 1688, "miles": 0.67, "cal_burn": 84.4}]}
+flutter: Steps Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 07, 2026, where data is available, or sync your wearable with the app., date: 2026-09-07, target_step: 10000, recent_step: 0, recent_miles: 0.0, recent_cal_burn: 0.0, recent_datetime: , step_intervals: [{interval: 08:00, total_steps: 402, miles: 0.16, cal_burn: 20.1}, {interval: 09:00, total_steps: 2132, miles: 0.84, cal_burn: 106.6}, {interval: 10:00, total_steps: 1688, miles: 0.67, cal_burn: 84.4}]}
+flutter: Parsed: hourStr=00:00, hour=0, steps=0, date=2026-09-07 00:00:00.000Z
+flutter: Parsed: hourStr=01:00, hour=1, steps=0, date=2026-09-07 01:00:00.000Z
+flutter: Parsed: hourStr=02:00, hour=2, steps=0, date=2026-09-07 02:00:00.000Z
+flutter: Parsed: hourStr=03:00, hour=3, steps=0, date=2026-09-07 03:00:00.000Z
+flutter: Parsed: hourStr=04:00, hour=4, steps=0, date=2026-09-07 04:00:00.000Z
+flutter: Parsed: hourStr=05:00, hour=5, steps=0, date=2026-09-07 05:00:00.000Z
+flutter: Parsed: hourStr=06:00, hour=6, steps=0, date=2026-09-07 06:00:00.000Z
+flutter: Parsed: hourStr=07:00, hour=7, steps=0, date=2026-09-07 07:00:00.000Z
+flutter: Parsed: hourStr=08:00, hour=8, steps=402, date=2026-09-07 08:00:00.000Z
+flutter: Parsed: hourStr=09:00, hour=9, steps=2132, date=2026-09-07 09:00:00.000Z
+flutter: Parsed: hourStr=10:00, hour=10, steps=1688, date=2026-09-07 10:00:00.000Z
+flutter: Parsed: hourStr=11:00, hour=11, steps=0, date=2026-09-07 11:00:00.000Z
+flutter: Parsed: hourStr=12:00, hour=12, steps=0, date=2026-09-07 12:00:00.000Z
+flutter: Parsed: hourStr=13:00, hour=13, steps=0, date=2026-09-07 13:00:00.000Z
+flutter: Parsed: hourStr=14:00, hour=14, steps=0, date=2026-09-07 14:00:00.000Z
+flutter: Parsed: hourStr=15:00, hour=15, steps=0, date=2026-09-07 15:00:00.000Z
+flutter: Parsed: hourStr=16:00, hour=16, steps=0, date=2026-09-07 16:00:00.000Z
+flutter: Parsed: hourStr=17:00, hour=17, steps=0, date=2026-09-07 17:00:00.000Z
+flutter: Parsed: hourStr=18:00, hour=18, steps=0, date=2026-09-07 18:00:00.000Z
+flutter: Parsed: hourStr=19:00, hour=19, steps=0, date=2026-09-07 19:00:00.000Z
+flutter: Parsed: hourStr=20:00, hour=20, steps=0, date=2026-09-07 20:00:00.000Z
+flutter: Parsed: hourStr=21:00, hour=21, steps=0, date=2026-09-07 21:00:00.000Z
+flutter: Parsed: hourStr=22:00, hour=22, steps=0, date=2026-09-07 22:00:00.000Z
+flutter: Parsed: hourStr=23:00, hour=23, steps=0, date=2026-09-07 23:00:00.000Z
+flutter: Interval: 08:00, Total Steps: 402
+flutter: Interval: 09:00, Total Steps: 2132
+flutter: Interval: 10:00, Total Steps: 1688
+flutter: Day Response: {status: SUCCESS, type: daily, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-03 03:22 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, systolic_sd_high: 0, systolic_sd_low: 0, diastolic_sd_high: 0, diastolic_sd_low: 0, target_diastolic_bp: 80, target_systolic_bp: 120, recent_diastolic_bp: 92, recent_systolic_bp: 152, recent_datetime: 2026-09-03 03:22 PM, recent_datetime_utc: 2026-09-03 09:52:00, bp_data: []}
+flutter: 0.0....0.0
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Day_sleep_chart_Api:{"user_id": "281", "device_id": 101, "has_data": true, "no_data_message": "", "target_sleep": "8 hr 5 mins", "sleep_data": {"monday": {"date": "2026-09-07", "sleep_summary": {"1": "0h 45m", "0": "0h 32m", "3": "2h 26m", "2": "2h 30m", "5": "2h 50m", "total": "4h 56m"}}}, "recent_datetime": "2026-09-07 09:48 AM", "sleep_list": [{"sleep_value": 2, "hours": "2h 30m", "percentage": "50.68%"}, {"sleep_value": 3, "hours": "2h 26m", "percentage": "49.32%"}, {"sleep_value": 4, "hours": "0h 0m", "percentage": "0.00%"}, {"sleep_value": 6, "hours": "4h 56m", "percentage": "100.00%"}], "date": "2026-09-07"}
+flutter: SleepList:[{sleep_value: 2, hours: 2h 30m, percentage: 50.68%}, {sleep_value: 3, hours: 2h 26m, percentage: 49.32%}, {sleep_value: 4, hours: 0h 0m, percentage: 0.00%}, {sleep_value: 6, hours: 4h 56m, percentage: 100.00%}]
+flutter: recentTotal:4h 56m
+flutter: ✅ Sleep Chart Data Loaded
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: 📥 Response Status Code: 200
+flutter: spo2 Response Body: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: API SUCCESS: {status: SUCCESS, type: daily_hourly, user_id: 281, device_id: 101, has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as 2026-09-06 07:01 PM, where data is available, or sync your wearable with the app., date: 2026-09-07, target_spo2_normal: 0, target_spo2_high: 0, recent_spo2: 98, recent_datetime: 2026-09-06 07:01 PM, hourly_spo2_data: []}
+flutter: 📊 SPO2 chart entries: 0
+flutter: Day Response Status: 200
+flutter: Day Response Body: {"status": "SUCCESS", "message": "No data available.", "has_data": false, "no_data_message": "No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app.", "week_weight": 0, "bmi": 0, "weight_target": 0, "bmi_target": 0, "week_date_time": "2026-09-04T05:07:26", "day_chart_weight": {}, "test": "2026-09-07"}
+flutter: Daily Weight Response: {status: SUCCESS, message: No data available., has_data: false, no_data_message: No data is available for the selected period. Please select another timeline, such as September 04, 2026, where data is available, or sync your wearable with the app., week_weight: 0, bmi: 0, weight_target: 0, bmi_target: 0, week_date_time: 2026-09-04T05:07:26, day_chart_weight: {}, test: 2026-09-07}
+flutter: Weight chart count: 0
+flutter: Weight chart data: []
+flutter: Day weight: 0.0
+flutter: Target weight: 0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: battery_percent:80
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+Deregistering device...
+Attempting to deregister device: HICGE000E676869F24D8
+Device deregistered successfully.
+flutter: Stored DeviceId: GE 24D8
+flutter: Stored user_id: 281
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: dergister_URL: https://app.aspirehealthspan.com/aspire_api/deregister_device
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+Service connection state changed: 0, ClingBLEState(rawValue: 5)
+Service connection state changed: 0, ClingBLEState(rawValue: 5)
+flutter: deviceId: GE 24D8
+flutter: userId: 281
+flutter: deregister_device_api: {"status": "SUCCESS", "message": "Device deregistered successfully", "user_id": "281", "device_id": "GE 24D8"}
+flutter: API Status: SUCCESS | Message: Device deregistered successfully
+flutter: print9
+flutter: print10
+flutter: BUILD _isScanning=false
+flutter: user_id:281
+flutter: user_id:281
+flutter: BUILD _isScanning=false
+Start scanning...
+flutter: C After invokeMethod
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>"
+)
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: Submit Nudge Response: {"success": false, "error": "name '_sub_answer_chain' is not defined"}
+flutter: Error submitting nudge: Exception: HTTP Error: 500
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>",
+    "<ClingDeviceDiscoveryModel: 0x141c10780>"
+)
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: BUILD _isScanning=false
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+flutter: Flutter Error: ListTile background color or ink splashes may be invisible.
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+
+======== Exception caught by Flutter framework =====================================================
+The following assertion was thrown:
+ListTile background color or ink splashes may be invisible.
+
+The ListTile is wrapped in a DecoratedBox that has a background color. Because ListTile paints its background and ink splashes on the nearest Material ancestor, this DecoratedBox will hide those effects.
+
+To fix this, wrap the ListTile in its own Material widget, or remove the background color from the intermediate DecoratedBox.
+
+ListTile: ListTile
+  isThreeLine: null
+  dense: null
+  visualDensity: null
+  shape: null
+  style: null
+  selectedColor: null
+  iconColor: null
+  textColor: null
+  titleTextStyle: null
+  subtitleTextStyle: null
+  leadingAndTrailingTextStyle: null
+  contentPadding: null
+  enabled: true
+  onTap: Closure: () => void
+  onLongPress: null
+  mouseCursor: null
+  selected: false
+  focusColor: null
+  hoverColor: null
+  focusNode: null
+  autofocus: false
+  tileColor: null
+  selectedTileColor: null
+  enableFeedback: null
+  horizontalTitleGap: null
+  minVerticalPadding: null
+  minLeadingWidth: null
+  titleAlignment: null
+DecoratedBox: DecoratedBox
+  bg: BoxDecoration(color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB), borderRadius: BorderRadius.circular(10.0))
+    color: Color(alpha: 1.0000, red: 1.0000, green: 1.0000, blue: 1.0000, colorSpace: ColorSpace.sRGB)
+    borderRadius: BorderRadius.circular(10.0)
+====================================================================================================
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: BUILD _isScanning=false
+INFO: Initialized TensorFlow Lite runtime.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Start scanning...
+flutter: C After invokeMethod
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>",
+    "<ClingDeviceDiscoveryModel: 0x141c10780>"
+)
+flutter: BUILD _isScanning=false
+flutter: BUILD _isScanning=false
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: [QR_DEBUG] Raw QR result:
+https://www.hicling.com/u?c=HICGE000E676869F24D8&m=D8249F8676E6&v=6.51
+flutter: [CLING_QR] Calling native registerDeviceByQr with raw scanCode
+[CLING_QR] Raw scan code received in iOS: https://www.hicling.com/u?c=HICGE000E676869F24D8&m=D8249F8676E6&v=6.51
+[CLING_QR] Calling registerDevice(byScanCode:userId:complete:) with: HICGE000E676869F24D8,6.51,D8249F8676E6,hicqrcode
+[CLING_QR] Registration callback: ClingId=HICGE000E676869F24D8, Mac=6.51, Version=D8249F8676E6
+[CLING_QR] SDK accepted QR: true
+[CLING_QR] Triggering actionRegisterDevice for suffix: 24D8
+Registering device: 24D8
+Device 24D8 not yet in cache → starting discovery and waiting for peripheral
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>",
+    "<ClingDeviceDiscoveryModel: 0x141c10780>"
+)
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>",
+    "<ClingDeviceDiscoveryModel: 0x141c10780>"
+)
+Device discovery refreshed: (
+    "<ClingDeviceDiscoveryModel: 0x141c10520>",
+    "<ClingDeviceDiscoveryModel: 0x141c10780>"
+)
+flutter: BUILD _isScanning=false
+flutter: ========== PAIR DEVICE API ==========
+flutter: URL: https://app.aspirehealthspan.com/aspire_api/pair_device
+flutter: user_id: 281
+flutter: device_id: HICGE000E676869F24D8
+flutter: Request Body: {"user_id":"281","device_id":"HICGE000E676869F24D8"}
+flutter: ========== PAIR DEVICE RESPONSE ==========
+flutter: Status Code: 200
+flutter: Response Headers: {access-control-allow-headers: Content-Type, connection: keep-alive, access-control-allow-credentials: true, date: Mon, 07 Sep 2026 07:25:28 GMT, access-control-allow-origin: https://aspirehealthspan.com, access-control-allow-methods: GET, POST, OPTIONS, content-length: 121, referrer-policy: same-origin, x-frame-options: SAMEORIGIN, content-type: application/json, x-content-type-options: nosniff, server: nginx/1.14.1}
+flutter: Response Body: {"status": "SUCCESS", "message": "Device Registered Successfully", "user_id": "281", "device_id": "HICGE000E676869F24D8"}
+flutter: print12
+[GETX] REPLACE ROUTE null
+[GETX] NEW ROUTE null
+flutter: 🔥 Sync Screen DeviceID = HICGE000E676869F24D8
+flutter: 🟢 Active MethodChannel: cling_sdk
+flutter: BUILD _isScanning=false
+flutter: BUILD _isScanning=false
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: ⏱️ Fallback: triggering syncDeviceData after 6s timeout
+flutter: SYNC TIMEOUT: Sync started, 1-minute watchdog started
+flutter: SYNC TIMEOUT: Sync started, 1-minute watchdog started
+flutter: 📭 No pending Daily Data in Hive on sync screen.
+flutter: 🍎 iOS calling syncDeviceData()
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0
+flutter: NavMenu rebuilding with toggle states:
+flutter: BP: true, HR: true,Steps: true,Sleep: true, Spo2: true,weight: true
+flutter: 0.0....0.0
+flutter: Weight chart data length: 0
+flutter: Weight target: 0.0

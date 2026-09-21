@@ -1,0 +1,34 @@
+--- ios/Runner/AppDelegate.swift
++++ ios/Runner/AppDelegate.swift
+@@ -2491,22 +2491,20 @@
+ //        // 1. Start scanning to re-discover the peripheral
+ //        self.bleModel?.setClingDeviceStyle(.GE)
+ //        self.bleModel?.startDiscoveryDevice()
+     private func connectDevice(deviceID: String) {
+-        if isConnecting { return }
+-        
+-        let trimmedDeviceID = String(deviceID.suffix(4))
+-
++        if isConnecting {
++            print("Already connecting, skipping...")
++            return
++        }
++        isConnecting = true
++        
+         UserDefaults.standard.set(deviceID, forKey: "clingid")
+         UserDefaults.standard.synchronize()
+ 
+         ClingBLEModel.updateBondUid(1001, clingID: deviceID)
+-        
+-        if ClingBLEModel.isDConnected() {
+-            self.methodChannel?.invokeMethod("onDeviceConnected", arguments: nil)
+-            return
+-        }
+-
+-        isConnecting = true
+ 
+         // 1. Start scanning to re-discover the peripheral
+         self.bleModel?.setClingDeviceStyle(.GE)
+         self.bleModel?.startDiscoveryDevice()
+         print("Started scanning to re-discover device: \(deviceID)")
+ 

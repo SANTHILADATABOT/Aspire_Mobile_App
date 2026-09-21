@@ -5,6 +5,7 @@ import 'package:azpire_new/Cling%20Connections/clingchannelHandler.dart';
 import 'package:azpire_new/View/bluetoothscreen.dart';
 import 'package:azpire_new/cling_ble_service.dart';
 import 'package:azpire_new/root/root.dart';
+import 'package:azpire_new/utils/appimages.dart';
 import 'package:azpire_new/utils/apptext.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
 import 'package:flutter/material.dart';
@@ -12,7 +13,9 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:intl/intl.dart';
+import 'package:percent_indicator/flutter_percent_indicator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../Cling Connections/sync_data.dart';
 import '../View/Dashboard_screen.dart';
 import '../utils/app_color.dart';
 
@@ -32,20 +35,27 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
   static const _minuteChannel = EventChannel('cling/minute_data');
   static const _dailyChannel = EventChannel('cling/daily_total');
   static const _syncStatusChannel = EventChannel('cling/sync_status');
-  String notificationMessage = "Waiting for data...";
+  // String notificationMessage = "Syncing Data";
+  String notificationMessage = "We are transferring the data from watch to Mobile";
+  double _syncProgress = 0.0;
+  int _syncPercentage = 0;
   Map<String, dynamic>? dailyData;
   Map<String, dynamic>? minuteDataList;
   List<Map<String, dynamic>> _bulkMinuteBuffer = [];
   Timer? _bulkSendTimer;
   Timer? _syncTimer;
+  Timer? _syncProgressTimer;
+  Timer? _syncTimeoutTimer;
   bool _hasNavigatedToDashboard = false; // Flag to track navigation
+  bool _hasNavigatedToBluetooth = false; // Flag to track Bluetooth navigation
   static const MethodChannel androidChannel = MethodChannel('cling/methods');
   StreamSubscription? _minuteSub;
   StreamSubscription? _dailySub;
   StreamSubscription? _syncStatusSub;
-
   static const _pairStatusChannel = EventChannel('cling/pair_status');
   StreamSubscription? _pairSub;
+  bool _isSyncCompleted = false;
+  bool _isSyncStarted = false;
 
 
   // @override
@@ -95,6 +105,197 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
   //   });
   // }
 
+  // void _startSyncProgressTimer() {
+  //   _syncProgressTimer?.cancel();
+  //   if (mounted) {
+  //     setState(() {
+  //       _syncProgress = 0.0;
+  //       _syncPercentage = 0;
+  //       notificationMessage = "Syncing Data";
+  //     });
+  //   }
+  //
+  //   _syncProgressTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+  //     if (!mounted) {
+  //       timer.cancel();
+  //       return;
+  //     }
+  //     if (_syncPercentage < 90) {
+  //       setState(() {
+  //         _syncPercentage = (_syncPercentage + 10).clamp(0, 90);
+  //         _syncProgress = _syncPercentage / 100.0;
+  //       });
+  //     } else {
+  //       timer.cancel();
+  //     }
+  //   });
+  // }
+
+  void _startSyncProgressTimer() {
+    // Already completed → NEVER reset to 0%
+    if (_isSyncCompleted) {
+      print("✅ Sync completed - ignoring progress restart");
+      return;
+    }
+
+    // Already started → don't restart/reset it
+    if (_isSyncStarted) {
+      print("⚠️ Sync already started - ignoring duplicate start");
+      return;
+    }
+
+    _isSyncStarted = true;
+
+    _syncProgressTimer?.cancel();
+
+    if (mounted) {
+      setState(() {
+        _syncPercentage = 0;
+        _syncProgress = 0.0;
+        //notificationMessage = "Syncing Data";
+        notificationMessage = "We are transferring the data from watch to Mobile";
+      });
+    }
+
+    _syncProgressTimer =
+        Timer.periodic(const Duration(milliseconds: 850), (timer) {
+          if (!mounted || _isSyncCompleted) {
+            timer.cancel();
+            return;
+          }
+
+          if (_syncPercentage < 90) {
+            setState(() {
+              _syncPercentage =
+                  (_syncPercentage + 10).clamp(0, 90);
+
+              _syncProgress =
+                  _syncPercentage / 100.0;
+            });
+          } else {
+            timer.cancel();
+          }
+        });
+  }
+  //
+  // void _completeSyncProgress() {
+  //   _syncProgressTimer?.cancel();
+  //   _syncProgressTimer = null;
+  //   if (mounted) {
+  //     setState(() {
+  //       _syncPercentage = 100;
+  //       _syncProgress = 1.0;
+  //       notificationMessage = "Sync completed";
+  //     });
+  //   }
+  // }
+
+  // void _completeSyncProgress() {
+  //   _isSyncCompleted = true;
+  //
+  //   _syncProgressTimer?.cancel();
+  //   _syncProgressTimer = null;
+  //
+  //   if (mounted) {
+  //     setState(() {
+  //       _syncPercentage = 100;
+  //       _syncProgress = 1.0;
+  //       notificationMessage = "Sync completed";
+  //     });
+  //   }
+  //
+  //   print("✅ Sync completed — progress locked at 100%");
+  // }
+
+  void _resetSyncTimeoutWatchdog() {
+    if (_isSyncCompleted || _hasNavigatedToDashboard || _hasNavigatedToBluetooth) {
+      return;
+    }
+    _syncTimeoutTimer?.cancel();
+    print("SYNC TIMEOUT: Sync started, 1-minute watchdog started");
+    _syncTimeoutTimer = Timer(const Duration(minutes: 1), _onSyncTimeout);
+  }
+
+  void _cancelSyncTimeoutWatchdog() {
+    _syncTimeoutTimer?.cancel();
+    _syncTimeoutTimer = null;
+  }
+
+  void _onSyncTimeout() {
+    if (_hasNavigatedToBluetooth || _hasNavigatedToDashboard || _isSyncCompleted || !mounted) {
+      return;
+    }
+    _hasNavigatedToBluetooth = true;
+    _cancelSyncTimeoutWatchdog();
+    print("SYNC TIMEOUT: No sync progress for 1 minute, navigating to Bluetooth screen");
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => BluetoothPair()),
+    );
+  }
+
+  void _completeSyncProgress() {
+    if (_isSyncCompleted) {
+      return;
+    }
+
+    // IMPORTANT: set this FIRST
+    _isSyncCompleted = true;
+
+    // Stop watchdog and progress timer immediately
+    _cancelSyncTimeoutWatchdog();
+    _syncProgressTimer?.cancel();
+    _syncProgressTimer = null;
+
+    if (mounted) {
+      setState(() {
+        _syncPercentage = 100;
+        _syncProgress = 1.0;
+        notificationMessage = "Sync completed";
+      });
+    }
+
+    print("✅ SYNC COMPLETE → 100%");
+  }
+
+  void _handleProgressUpdate(Map<String, dynamic> map) {
+    final String status = map['status']?.toString() ?? 'syncing';
+
+    double progress = 0.0;
+    if (map.containsKey('progress') && map['progress'] != null) {
+      progress = (map['progress'] as num).toDouble();
+    } else if (map.containsKey('current') && map.containsKey('total') && (map['total'] as num) > 0) {
+      progress = ((map['current'] as num).toDouble() / (map['total'] as num).toDouble()).clamp(0.0, 1.0);
+    }
+
+    int percentage = (progress * 100).round();
+    if (map.containsKey('percentage') && map['percentage'] != null) {
+      percentage = (map['percentage'] as num).toInt();
+    }
+
+    if (mounted) {
+      if (status == 'completed' || percentage >= 100) {
+        _completeSyncProgress();
+      } else if (status == 'error') {
+        _cancelSyncTimeoutWatchdog();
+        setState(() {
+          notificationMessage = map['message']?.toString() ?? "Sync failed";
+        });
+      } else {
+        print("SYNC TIMEOUT: Sync progress received, watchdog reset");
+        _resetSyncTimeoutWatchdog();
+        if (percentage > _syncPercentage && percentage < 90) {
+          setState(() {
+            _syncPercentage = percentage;
+            _syncProgress = percentage / 100.0;
+            //notificationMessage = "Syncing Data";
+            notificationMessage = "We are transferring the data from watch to Mobile";
+          });
+        }
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -106,8 +307,13 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
     }
     print("🟢 Active MethodChannel: ${platform.name}");
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      ClingChannelHandler().onSyncProgress = (data) {
+        print("🔥 ClingChannelHandler onSyncProgress: $data");
+        _handleProgressUpdate(data);
+      };
       if (Platform.isAndroid) {
         ClingChannelHandler().initialize();
+        _setupMethodChannelListener();
         _setupAndroidListeners();
         _syncDeviceData();
       } else if (Platform.isIOS) {
@@ -115,57 +321,27 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         _setupMethodChannelListener();
         // ✅ Wait for native "onDeviceConnected" signal.
         // If it doesn't arrive within 6 seconds, retry sync manually.
+        // _syncTimer = Timer(const Duration(seconds: 6), () {
+        //   print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
+        //   _syncDeviceData();
+        // });
         _syncTimer = Timer(const Duration(seconds: 6), () {
-          print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
-          _syncDeviceData();
+          if (!_isSyncCompleted && mounted) {
+            print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
+            _syncDeviceData();
+          } else {
+            print("✅ Sync already completed. Skipping fallback sync.");
+          }
         });
       }
     });
   }
 
-  // void _setupAndroidListeners() {
-  //
-  //   // 1️⃣ Listen for pair success
-  //   _pairSub = _pairStatusChannel
-  //       .receiveBroadcastStream()
-  //       .listen((event) async {
-  //
-  //     print("🔥 Pair success received from native: $event");
-  //
-  //     // Now device is 100% connected
-  //     print("🔥 Now calling loadDeviceData safely");
-  //
-  //     await androidChannel.invokeMethod("loadDeviceData");
-  //   });
-  //
-  //   // 2️⃣ Listen for daily data
-  //   _dailySub = _dailyChannel
-  //       .receiveBroadcastStream()
-  //       .listen((event) {
-  //
-  //     print("🟢 ANDROID DAILY TOTAL DATA RECEIVED");
-  //     print(event);
-  //
-  //     if (event is! Map) return;
-  //
-  //     final map = Map<String, dynamic>.from(event);
-  //
-  //     setState(() {
-  //       notificationMessage = "Sync completed";
-  //       dailyData = map;
-  //     });
-  //
-  //     if (!_hasNavigatedToDashboard) {
-  //       _hasNavigatedToDashboard = true;
-  //       _navigateToDashboard();
-  //     }
-  //   });
-  // }
-
-
-
   @override
   void dispose() {
+    _cancelSyncTimeoutWatchdog();
+    _syncProgressTimer?.cancel();
+    _syncProgressTimer = null;
     _syncTimer?.cancel();
     _bulkSendTimer?.cancel();
     _pairSub?.cancel();
@@ -177,23 +353,30 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
   }
 
   Future<void> _syncDeviceData() async {
-    // setState(() {
-    //   notificationMessage = "Syncing data...";
-    //   dailyData = null;
-    // });
+    // 🔒 Don't start/reset progress if sync is already completed
+    if (_isSyncCompleted) {
+      print("✅ Sync already completed");
+      return;
+    }
+
+    print("SYNC TIMEOUT: Sync started, 1-minute watchdog started");
+    _resetSyncTimeoutWatchdog();
+    _startSyncProgressTimer();
+    await retryPendingDailyData();
 
     try {
+      //_startSyncProgressTimer();
       if (Platform.isAndroid) {
-        print("🔁 Connecting by clingId (Two-part process via Native)");
-
-        setState(() {
-          notificationMessage = "Syncing data...";
-          dailyData = null;
-        });
-
-        await androidChannel.invokeMethod("autoReconnect", {
-          "clingId": widget.deviceID
-        });
+        final state = await ClingBleService.getConnectionState();
+        if (state == 3) {
+          print("✅ Device already connected, triggering loadDeviceData directly");
+          await androidChannel.invokeMethod("loadDeviceData");
+        } else {
+          print("🔁 Connecting by clingId (Two-part process via Native)");
+          await androidChannel.invokeMethod("autoReconnect", {
+            "clingId": widget.deviceID
+          });
+        }
       }
 
       if (Platform.isIOS) {
@@ -201,13 +384,23 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         await platform.invokeMethod('syncDeviceData');
       }
     } on PlatformException catch (e) {
-      setState(() {
-        notificationMessage = "Failed to sync data: ${e.message}";
-      });
+      // setState(() {
+      //   notificationMessage = "Failed to sync data: ${e.message}";
+      // });
+      if (mounted) {
+        setState(() {
+          notificationMessage = "Failed to sync data: ${e.message}";
+        });
+      }
     } catch (e) {
-      setState(() {
-        notificationMessage = "Sync error: $e";
-      });
+      if (mounted) {
+        setState(() {
+          notificationMessage = "Sync error: $e";
+        });
+      }
+      // setState(() {
+      //   notificationMessage = "Sync error: $e";
+      // });
     }
   }
 
@@ -221,9 +414,6 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
       print("🔥 Pair success received from native: $event");
 
       try {
-        // Ensure device is fully ready before loading data
-        // await Future.delayed(const Duration(milliseconds: 500));
-
         print("🔥 Calling loadDeviceData after pair success");
 
         await androidChannel.invokeMethod("loadDeviceData");
@@ -248,8 +438,9 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
 
       final map = Map<String, dynamic>.from(event);
 
+      _completeSyncProgress();
+
       setState(() {
-        notificationMessage = "Sync completed";
         dailyData = map;
       });
 
@@ -263,17 +454,44 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         int totalspo2 = (map['spo2']?? 0).toInt();
 
         print("🔥 CALLING API FROM EVENT CHANNEL");
-        print("HR: $heartRate, Steps: $totalSteps, SYS: $systolicBP, DIA: $diastolicBP, Sleep: $totalSleep, spo2:$totalspo2", );
+        print("HR: $heartRate, Steps: $totalSteps, SYS: $systolicBP, DIA: $diastolicBP, Sleep: $totalSleep, spo2:$totalspo2");
 
-        // ✅ Call API (MAIN FIX)
-        await _sendHeartRateToAPI(
-            heartRate,
-            totalSteps,
-            systolicBP,
-            diastolicBP,
-            totalSleep,
-            totalspo2
+        String dateNow = DateFormat('yyyy-MM-dd').format(DateTime.now());
+        String dateTime = DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now());
+        String key = dateNow;
+
+        Map<String, dynamic> dailyMap = {
+          "heartRate": heartRate,
+          "totalSteps": totalSteps,
+          "systolicBP": systolicBP,
+          "diastolicBP": diastolicBP,
+          "totalSleep": totalSleep,
+          "totalspo2": totalspo2,
+          "datetime": dateTime,
+          "datetime_now": dateNow,
+        };
+
+        // Save to Hive BEFORE API call
+        await _dailyRepository.saveDailyDataRecord(key, dailyMap);
+
+        // Call API
+        bool success = await _sendHeartRateToAPI(
+          heartRate,
+          totalSteps,
+          systolicBP,
+          diastolicBP,
+          totalSleep,
+          totalspo2,
+          customDate: dateTime,
+          customDateNow: dateNow,
         );
+
+        if (success) {
+          print("✅ Daily Data API success on sync screen. Removing key [$key] from Hive.");
+          await _dailyRepository.deleteDailyDataRecord(key);
+        } else {
+          print("❌ Daily Data API failed on sync screen. Retaining key [$key] in Hive for retry.");
+        }
 
       } catch (e) {
         print("⚠️ Error while sending daily data to API: $e");
@@ -287,13 +505,36 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
     }, onError: (error) {
       print("❌ Daily channel error: $error");
     });
+
+    // 3️⃣ Listen for sync status completion
+    _syncStatusSub = _syncStatusChannel
+        .receiveBroadcastStream()
+        .listen((event) {
+      print("🟢 Android sync status event: $event");
+      if (event != null && event.toString().contains("SYNC_COMPLETED")) {
+        if (mounted) {
+          setState(() {
+            _syncProgress = 1.0;
+            _syncPercentage = 100;
+            notificationMessage = "Sync completed";
+          });
+        }
+      }
+    });
   }
-
-
 
   void _setupMethodChannelListener() {
     platform.setMethodCallHandler((call) async {
       print("Method call received: ${call.method}");
+
+      // ✅ Handle real dynamic sync progress updates from Native Watch SDK
+      if (call.method == "onSyncProgress") {
+        print("📊 onSyncProgress received: ${call.arguments}");
+        if (call.arguments is Map) {
+          _handleProgressUpdate(Map<String, dynamic>.from(call.arguments));
+        }
+        return;
+      }
 
       // ✅ Native confirms BLE service is stable and data pipeline is unlocked
       if (call.method == "onDeviceConnected") {
@@ -301,12 +542,6 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         _syncTimer?.cancel(); // Cancel the fallback timer
         await _syncDeviceData();
         return;
-        // print("✅ onDeviceConnected received — cancelling fallback timer and triggering sync");
-        // _syncTimer?.cancel();
-        // if (!_hasNavigatedToDashboard && mounted) {
-        //   await _syncDeviceData();
-        // }
-        // return;
       }
 
       bool dataHandled = false;
@@ -315,7 +550,9 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         print("Method call received1: ${call.method}");
         if (!mounted) return;
         setState(() {
-          notificationMessage = "Received daily data";
+          notificationMessage = "Sync completed";
+          _syncProgress = 1.0;
+          _syncPercentage = 100;
           dailyData = Map<String, dynamic>.from(call.arguments);
         });
 
@@ -347,12 +584,30 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
           print("Heart rate key not found in dailyData!");
         }
 
-      } if (call.method == "onSyncDataReceived") {
+      } else if (call.method == "onSyncDataReceived") {
         print("Method call received: ${call.method}");
+        print("SYNC TIMEOUT: iOS minute sync data received, watchdog reset");
+        _resetSyncTimeoutWatchdog();
 
-        setState(() {
-          notificationMessage = "Received minute-level sync data";
-        });
+        // if (mounted && _syncProgress < 0.90) {
+        //   setState(() {
+        //     _syncProgress = (_syncProgress + 0.15).clamp(0.15, 0.90);
+        //     _syncPercentage = (_syncProgress * 100).round();
+        //     notificationMessage = "Syncing Data";
+        //   });
+        // }
+        if (mounted &&
+            !_isSyncCompleted &&
+            _syncProgress < 0.90) {
+          setState(() {
+            _syncProgress =
+                (_syncProgress + 0.15).clamp(0.15, 0.90);
+            _syncPercentage =
+                (_syncProgress * 100).round();
+            //notificationMessage = "Syncing Data";
+            notificationMessage = "We are transferring the data from watch to Mobile";
+          });
+        }
 
         try {
           var response = call.arguments;
@@ -409,7 +664,12 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
   }
 
 
+
+
   Future<void> sendBulkMinuteDataToApi(List<Map<String, dynamic>> dataList) async {
+
+
+
     final url = Uri.parse('$root/minute_health_variable/add');
 
     print("📤 Sending raw bulk minute data to API");
@@ -435,9 +695,56 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
     }
   }
 
-  Future<void> _sendHeartRateToAPI(int heartRate, int totalSteps, int systolicBP, int diastolicBP, int totalSleep,  int totalspo2,) async {
-    String formattedDate = DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now());
-    String formattedDate1 = DateFormat('yyyy-MM-dd').format(DateTime.now());
+  final HiveDailySyncRepository _dailyRepository = HiveDailySyncRepository();
+
+  Future<void> retryPendingDailyData() async {
+    try {
+      final pendingMap = await _dailyRepository.getPendingDailyRecords();
+      if (pendingMap.isEmpty) {
+        print("📭 No pending Daily Data in Hive on sync screen.");
+        return;
+      }
+
+      print("📤 Retrying ${pendingMap.length} pending Daily Data records from Hive on sync screen...");
+      for (var entry in pendingMap.entries) {
+        final key = entry.key;
+        final data = entry.value.data;
+
+        bool success = await _sendHeartRateToAPI(
+          (data['heartRate'] ?? 0).toInt(),
+          (data['totalSteps'] ?? 0).toInt(),
+          (data['systolicBP'] ?? 0).toInt(),
+          (data['diastolicBP'] ?? 0).toInt(),
+          (data['totalSleep'] ?? 0).toInt(),
+          (data['totalspo2'] ?? 0).toInt(),
+          customDate: data['datetime']?.toString(),
+          customDateNow: data['datetime_now']?.toString(),
+        );
+
+        if (success) {
+          print("✅ Retry SUCCESS for Daily Data record [$key] on sync screen. Removing from Hive.");
+          await _dailyRepository.deleteDailyDataRecord(key);
+        } else {
+          print("❌ Retry FAILED for Daily Data record [$key] on sync screen. Keeping in Hive.");
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error retrying pending Daily Data on sync screen: $e");
+    }
+  }
+
+  Future<bool> _sendHeartRateToAPI(
+    int heartRate,
+    int totalSteps,
+    int systolicBP,
+    int diastolicBP,
+    int totalSleep,
+    int totalspo2, {
+    String? customDate,
+    String? customDateNow,
+  }) async {
+    String formattedDate = customDate ?? DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now());
+    String formattedDate1 = customDateNow ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
     print("Helooo123");
     print("heartRate${heartRate.toString()}");
     print("systolicBP${systolicBP.toString()}");
@@ -453,7 +760,7 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
 
     final body = {
       "heart_rate": heartRate.toString(),
-      "user_id":user_id,
+      "user_id": user_id,
       "datetime": formattedDate,
       "blood_pressure_systolic": systolicBP.toString(),
       "blood_pressure_diastolic": diastolicBP.toString(),
@@ -472,86 +779,389 @@ class _SyncDataScreenState extends State<SyncDataScreen> {
         headers: {
           "Content-Type": "application/json"
         },
-        body: jsonEncode(body),// Send as form-data
+        body: jsonEncode(body),
       );
 
       final responseData = jsonDecode(response.body);
       print("status code: ${response.statusCode}");
       print("daily_response_data $responseData");
 
-      if (response.statusCode == 201 && responseData['status'] == 'SUCCESS') {
-        print("Heart rate sent successfully: $responseData");
+      if ((response.statusCode == 200 || response.statusCode == 201) &&
+          (responseData['status'] == 'SUCCESS' || responseData['status'] == 'success' || response.statusCode == 201 || response.statusCode == 200)) {
+        print("DailyData sent successfully: $responseData");
+        return true;
       } else {
         print("API error: ${responseData['message']}");
+        return false;
       }
     } catch (e) {
-      print("Error sending heart rate: $e");
+      print("Error sending DailyData: $e");
+      return false;
     }
   }
 
+
+
   void _navigateToDashboard() {
+    _cancelSyncTimeoutWatchdog();
     if (mounted) {
       Get.off(() => DashboardScreen(deviceID: widget.deviceID));
     }
   }
 
+  // @override
+  // Widget build(BuildContext context) {
+  //   return WillPopScope(
+  //     onWillPop: () async {
+  //       bool shouldExit = await showExitConfirmationDialog(context);
+  //       return shouldExit;
+  //     },
+  //     child: Scaffold(
+  //       //backgroundColor: Colors.white,
+  //       backgroundColor: AppColors.updatedcolor,
+  //       // appBar: AppBar(
+  //       //   backgroundColor: Colors.white,
+  //       //   title: Text(
+  //       //     AppText.sync_headings,
+  //       //     style: Apptextstyle.s18wbap,
+  //       //   ),
+  //       //   leading: IconButton(
+  //       //     onPressed: () {
+  //       //       Navigator.push(
+  //       //         context,
+  //       //         MaterialPageRoute(
+  //       //           builder: (context) => BluetoothPair(),
+  //       //         ),
+  //       //       );
+  //       //     },
+  //       //     icon: const Icon(Icons.arrow_back_ios),
+  //       //   ),
+  //       // ),
+  //       appBar: AppBar(
+  //         backgroundColor: AppColors.updatedcolor,
+  //         title: Text(
+  //           AppText.sync_headings,
+  //           style: Apptextstyle.s18wbcw,
+  //         ),
+  //         leading: IconButton(
+  //           onPressed: () {
+  //             Navigator.push(
+  //               context,
+  //               MaterialPageRoute(
+  //                 builder: (context) => BluetoothPair(),
+  //               ),
+  //             );
+  //           },
+  //           icon:  Icon(Icons.arrow_back_ios, color: AppColors.White),
+  //         ),
+  //       ),
+  //       body: Padding(
+  //         padding: const EdgeInsets.all(16.0),
+  //         child: Center(
+  //           child: Column(
+  //             //mainAxisAlignment: MainAxisAlignment.center,
+  //             mainAxisSize: MainAxisSize.min,
+  //             mainAxisAlignment: MainAxisAlignment.start,
+  //             children: [
+  //
+  //               // Syncing title
+  //               // Text(
+  //               //   (notificationMessage == "Waiting for data..." || notificationMessage == "Waiting for Data")
+  //               //       ? "Syncing Data"
+  //               //       : notificationMessage,
+  //               //   style: const TextStyle(
+  //               //     fontSize: 20,
+  //               //     fontWeight: FontWeight.bold,
+  //               //   ),
+  //               // ),
+  //               Text(
+  //                 notificationMessage,
+  //                 style: const TextStyle(
+  //                   fontSize: 18,
+  //                   fontWeight: FontWeight.bold,
+  //                   color: Colors.white
+  //                 ),
+  //                 textAlign: TextAlign.center,
+  //               ),
+  //               const SizedBox(height: 35),
+  //               SizedBox(
+  //                 width: 75,
+  //                 height: 75,
+  //                 child: Stack(
+  //                   alignment: Alignment.center,
+  //                   clipBehavior: Clip.none,
+  //                   children: [
+  //                     Positioned.fill(
+  //                       child: CircularProgressIndicator(
+  //                         value: _syncPercentage > 0 ? _syncPercentage / 100.0 : null,
+  //                         strokeWidth: 3.0,
+  //                         backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.15),
+  //                         valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6C5CE7)),
+  //                       ),
+  //                     ),
+  //                     Center(
+  //                       child: Image.asset(
+  //                         Appimages.watch_icon,
+  //                         width: 26,
+  //                         height: 26,
+  //                         fit: BoxFit.contain,
+  //                         color: const Color(0xFF6C5CE7),
+  //                       ),
+  //                     ),
+  //                     Positioned(
+  //                       bottom: -2,
+  //                       child: Container(
+  //                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+  //                         decoration: BoxDecoration(
+  //                           color: Colors.white,
+  //                           borderRadius: BorderRadius.circular(10),
+  //                           border: Border.all(color: const Color(0xFF6C5CE7), width: 1.2),
+  //                           boxShadow: [
+  //                             BoxShadow(
+  //                               color: Colors.black.withOpacity(0.06),
+  //                               blurRadius: 3,
+  //                               offset: const Offset(0, 1),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                         child: Text(
+  //                           "$_syncPercentage%",
+  //                           style: const TextStyle(
+  //                             fontSize: 10,
+  //                             fontWeight: FontWeight.bold,
+  //                             color: Color(0xFF6C5CE7),
+  //                             height: 1.1,
+  //                           ),
+  //                         ),
+  //                       ),
+  //                     ),
+  //                   ],
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 25),
+  //               Text(
+  //                 _syncPercentage == 100 || dailyData != null
+  //                     ? "Sync completed"
+  //                     : "Syncing...",
+  //                 style: TextStyle(
+  //                   fontSize: 15,
+  //                   color: Colors.white,
+  //                 ),
+  //                 textAlign: TextAlign.center,
+  //               ),
+  //
+  //               const SizedBox(height: 30),
+  //
+  //               // Existing data UI remains unchanged
+  //               if (dailyData != null)
+  //                 Column(
+  //                   children: dailyData!.entries.map((entry) {
+  //                     return Text(
+  //                       "${entry.key}: ${entry.value}",
+  //                       style: const TextStyle(fontSize: 16,color: Colors.white),
+  //                     );
+  //                   }).toList(),
+  //                 ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
   @override
   Widget build(BuildContext context) {
+    Size size = MediaQuery.of(context).size;
     return WillPopScope(
       onWillPop: () async {
         bool shouldExit = await showExitConfirmationDialog(context);
         return shouldExit;
       },
       child: Scaffold(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.updatedcolor,
         appBar: AppBar(
-          backgroundColor:Colors.white,
-          title: Text(AppText.sync_headings,
-            style: Apptextstyle.s18wbap,),
-          leading: IconButton(
-            onPressed: () {
-              Navigator.push(context, MaterialPageRoute(builder: (context) => BluetoothPair()));
-            },
-            icon: Icon(Icons.arrow_back_ios),
+          backgroundColor: AppColors.updatedcolor,
+          title: Align(
+            alignment: Alignment.center,
+            child: Text(
+              AppText.sync_headings,
+              style: Apptextstyle.s18wbcw,
+              textAlign: TextAlign.center,
+            ),
           ),
+          // leading: IconButton(
+          //   onPressed: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(
+          //         builder: (context) => BluetoothPair(),
+          //       ),
+          //     );
+          //   },
+          //   icon:  Icon(Icons.arrow_back_ios, color: AppColors.White),
+          // ),
         ),
         body: Padding(
           padding: const EdgeInsets.all(16.0),
           child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ElevatedButton(
-                  onPressed: _syncDeviceData,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.others, // Button background color
-                    foregroundColor: Colors.white, // Text (and icon) color
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10), // Rounded corners
-                    ),
+            child: Container(
+              width: size.width,
+              decoration: BoxDecoration(
+                color: AppColors.White,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Container(
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      // Syncing title
+                      Text(
+                        (notificationMessage == "Waiting for data..." || notificationMessage == "Waiting for Data")
+                            ? "Syncing Data"
+                            : notificationMessage,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 35),
+                      // Watch sync progress UI pattern matching Dashboard_screen
+                      // Stack(
+                      //   alignment: Alignment.center,
+                      //   children: [
+                      //     // SizedBox(
+                      //     //   width: 58,
+                      //     //   height: 58,
+                      //     //   child: CircularProgressIndicator(
+                      //     //     value: _syncPercentage > 0 ? _syncPercentage / 100.0 : null,
+                      //     //     strokeWidth: 6.0,
+                      //     //     valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6C5CE7)),
+                      //     //     backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.15),
+                      //     //   ),
+                      //     // ),
+                      //     // Image.asset(
+                      //     //   Appimages.watch_icon,
+                      //     //   width: 26,
+                      //     //   height: 26,
+                      //     //   fit: BoxFit.contain,
+                      //     // ),
+                      //     // Positioned(
+                      //     //   bottom: -2,
+                      //     //   left: 0,
+                      //     //   right: 0,
+                      //     //   child: Container(
+                      //     //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      //     //     decoration: BoxDecoration(
+                      //     //       color: Colors.white,
+                      //     //       borderRadius: BorderRadius.circular(12),
+                      //     //       border: Border.all(color: const Color(0xFF6C5CE7), width: 1.5),
+                      //     //     ),
+                      //     //     child: Text(
+                      //     //       "$_syncPercentage%",
+                      //     //       style: const TextStyle(
+                      //     //         fontSize: 13,
+                      //     //         fontWeight: FontWeight.bold,
+                      //     //         color: Color(0xFF6C5CE7),
+                      //     //       ),
+                      //     //     ),
+                      //     //   ),
+                      //     // ),
+                      //
+                      //   ],
+                      // ),
+                      SizedBox(
+                        width: 62,
+                        height: 62,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          clipBehavior: Clip.none,
+                          children: [
+                            Positioned.fill(
+                              child: CircularProgressIndicator(
+                                value: _syncPercentage > 0 ? _syncPercentage / 100.0 : null,
+                                strokeWidth: 3.0,
+                                backgroundColor: AppColors.updatedcolor.withOpacity(0.15),
+                                valueColor: const AlwaysStoppedAnimation<Color>(AppColors.updatedcolor),
+                              ),
+                            ),
+                            Center(
+                              child: Image.asset(
+                                Appimages.watch_icon,
+                                width: 26,
+                                height: 26,
+                                fit: BoxFit.contain,
+                                color: AppColors.updatedcolor,
+                              ),
+                            ),
+                            Positioned(
+                              bottom: -2,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(color: AppColors.updatedcolor, width: 1.2),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.06),
+                                      blurRadius: 3,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                                child: Text(
+                                  "$_syncPercentage%",
+                                  style: const TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppColors.updatedcolor,
+                                    height: 1.1,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 25),
+                      Text(
+                        _syncPercentage == 100 || dailyData != null
+                            ? "Sync completed"
+                            : "Syncing...",
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+
+                      const SizedBox(height: 30),
+
+                      // Existing data UI remains unchanged
+                      if (dailyData != null)
+                        Column(
+                          children: dailyData!.entries.map((entry) {
+                            return Text(
+                              "${entry.key}: ${entry.value}",
+                              style: const TextStyle(fontSize: 16),
+                            );
+                          }).toList(),
+                        ),
+                    ],
                   ),
-                  child: const Text("Sync Data"),
                 ),
-                SizedBox(height: 20),
-                Text(notificationMessage,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                SizedBox(height: 20),
-                dailyData != null
-                    ? Column(
-                  children: dailyData!.entries.map((entry) {
-                    return Text("${entry.key}: ${entry.value}",
-                        style: TextStyle(fontSize: 16));
-                  }).toList(),
-                )
-                    : CircularProgressIndicator(color: AppColors.others,strokeWidth: 2,),
-              ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
 
 
 }

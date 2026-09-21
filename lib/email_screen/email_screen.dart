@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:azpire_new/email_screen/verification_otp.dart';
 import 'package:azpire_new/root/root.dart';
 import 'package:azpire_new/Controller/email_controller.dart';
+import 'package:azpire_new/utils/app_color.dart' show AppColors;
 import 'package:azpire_new/utils/appimages.dart';
 import 'package:azpire_new/utils/apptext.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
@@ -72,21 +73,18 @@ class _EmailScreenState extends State<EmailScreen> {
    }
   }
 
-
-
-
   @override
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.updatedcolor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.updatedcolor,
         elevation: 1,
         leading: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15),
           child: IconButton(
-            icon: Icon(Icons.arrow_back_ios,size: 20,),
+            icon: Icon(Icons.arrow_back_ios,size: 20,color: AppColors.White,),
             onPressed: (){
               Get.back();
             },
@@ -94,48 +92,55 @@ class _EmailScreenState extends State<EmailScreen> {
         ),
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 50),
+        padding: EdgeInsets.symmetric(horizontal: 20),
         child: Center(
           child: Form(
             key: _formKey,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 80,),
-                Text(AppText.emailadddress,style: Apptextstyle.s13wbcgrey),
-                CustomTextfield(
-                  inputType: TextInputType.emailAddress,
-                  hinttext: '',
-                  icon: null,
-                  controller: emailcontroller,
-                  validator:  (value) {
-                    if (value == null || value.isEmpty) {
-                      return 'Please enter an email address';
-                    } else if (!RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$').hasMatch(value)) {
-                      return 'Please enter a valid email address';
-                    }
-                    return null;
-                  },),
-                SizedBox(height: 60,),
-                Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    child:  isLoading == false? MyButton(press: (){
+            child: Container(
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 80,),
+                    Text(AppText.emailadddress,style: Apptextstyle.s13wbcgrey),
+                    CustomTextfield(
+                      inputType: TextInputType.emailAddress,
+                      hinttext: '',
+                      icon: null,
+                      controller: emailcontroller,
+                      validator:  (value) {
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter an email address';
+                        } else if (!RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$').hasMatch(value)) {
+                          return 'Please enter a valid email address';
+                        }
+                        return null;
+                      },),
+                    SizedBox(height: 60,),
+                    Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20),
+                        child:  isLoading == false? MyButton(press: (){
 
-                      if (_formKey.currentState!.validate()) {
-                        emaillogin();
-                      }
-                    }, text: AppText.emailsendotp,
-                    ):
-                    Center(
-                      child: Image.asset(
-                        Appimages.applogo,
-                        height: size.height*0.07,
-                        fit: BoxFit.contain,
-                      ),
+                          if (_formKey.currentState!.validate()) {
+                            emaillogin();
+                          }
+                        }, text: AppText.emailsendotp,
+                        ):
+                        Center(
+                          child: Image.asset(
+                            Appimages.applogo,
+                            height: size.height*0.07,
+                            fit: BoxFit.contain,
+                          ),
+                        )
                     )
-                )
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

@@ -3,10 +3,12 @@ import 'package:animated_notch_bottom_bar/animated_notch_bottom_bar/animated_not
 import 'package:azpire_new/View/Dashboard_screen.dart';
 import 'package:azpire_new/View/profile.dart';
 import 'package:azpire_new/root/root.dart';
+import 'package:azpire_new/utils/app_color.dart';
 import 'package:azpire_new/utils/apptext.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
 import 'package:azpire_new/widgets/CustomBottomNavBar.dart';
 import 'package:flutter/material.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
@@ -43,6 +45,11 @@ bool is_loading = false;
 
     print("notify_usedId:$user_id");
 
+    String deviceId = prefs.getString('DeviceId') ?? "";
+    print("Stored DeviceId: $deviceId");
+    _registeredDevice = deviceId;
+    print("deviceID:$_registeredDevice");
+
     final Map<String, dynamic> userData = {
       'user_id': user_id,
     };
@@ -64,6 +71,7 @@ bool is_loading = false;
             // Parse the date and format it
             String formattedDate = _formatDate(data["date"]);
             notificationsList.add({
+              "id": data["id"].toString(),
               "date": formattedDate,
               "category": data["category"],
               "message": data["message"],
@@ -81,6 +89,48 @@ bool is_loading = false;
       }
     } catch (e) {
       print('Error fetching notifications: $e');
+    }
+  }
+
+  Future<void> _deleteNotification(String id, int index) async {
+
+
+    final String url = "$root/delete_notification";
+
+    try {
+      final response = await http.post(
+        Uri.parse(url),
+        body: {
+          "id":id,
+        },
+      );
+
+   print("delete_notify:${response.body}");
+
+      if (response.statusCode == 200) {
+        final jsonResponse = jsonDecode(response.body);
+
+        if (jsonResponse["status"] == "SUCCESS") {
+          setState(() {
+            notificationsList.removeAt(index);
+          });
+
+          Fluttertoast.showToast(
+            msg:jsonResponse["message"],
+            backgroundColor: Colors.black,
+            textColor: Colors.white,
+          );
+
+        } else {
+          Fluttertoast.showToast(
+            msg:jsonResponse["message"],
+            backgroundColor: Colors.black,
+            textColor: Colors.white,
+          );
+        }
+      }
+    } catch (e) {
+      print("notify_error:$e");
     }
   }
 
@@ -109,18 +159,19 @@ bool is_loading = false;
         return shouldExit;
       },
       child: Scaffold(
-        backgroundColor: Color(0xFFffffff),
+        backgroundColor: AppColors.updatedcolor,
         appBar: AppBar(
           centerTitle: true,
           title: Text(
-            AppText.notification_heading,
-            style:Apptextstyle.s18wbap,
+            AppText.Nudge ,
+            style:Apptextstyle.s18wbap.copyWith(color: AppColors.White),
           ),
-          backgroundColor: Color(0xFFffffff),
+          backgroundColor: AppColors.updatedcolor,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios),
+            icon: Icon(Icons.arrow_back_ios, color: AppColors.White),
             onPressed: () {
-              Get.to(() => DashboardScreen(deviceID: _registeredDevice ?? ''));
+              //Get.off(() => DashboardScreen(deviceID: _registeredDevice ?? ''));
+              Get.back();
             },
           ),
         ),
@@ -142,33 +193,88 @@ bool is_loading = false;
               margin: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
               child: Padding(
                 padding: const EdgeInsets.all(15.0),
+                // child: Column(
+                //   crossAxisAlignment: CrossAxisAlignment.start,
+                //   children: [
+                //     SizedBox(height: 5),
+                //     Text(
+                //       notificationsList[index]['category']!,
+                //       style: TextStyle(
+                //         fontSize: 16,
+                //         fontWeight: FontWeight.bold,
+                //         color: Color(0xFF365c7f),
+                //       ),
+                //     ),
+                //     SizedBox(height: 5),
+                //     Text(
+                //       notificationsList[index]['message']!,
+                //       style: TextStyle(
+                //         fontSize: 14,
+                //         color: Colors.black87,
+                //       ),
+                //     ),
+                //     SizedBox(height: 5),
+                //     Align(
+                //       alignment: Alignment.centerRight,
+                //       child: Text(
+                //         notificationsList[index]['date']!,
+                //         style: TextStyle(
+                //           fontSize: 14,
+                //           color: Colors.grey,
+                //         ),
+                //       ),
+                //     ),
+                //   ],
+                // ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 5),
-                    Text(
-                      notificationsList[index]['category']!,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF365c7f),
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            notificationsList[index]['category']!,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xFF365c7f),
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          //padding: EdgeInsets.zero,
+                          constraints:  BoxConstraints(),
+                          icon:  Icon(
+                            Icons.close,
+                            color: AppColors.greytext,
+                          ),
+                          onPressed: () {
+                            _deleteNotification(
+                              notificationsList[index]["id"]!,
+                              index,
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 5),
+                     SizedBox(height: 5),
                     Text(
                       notificationsList[index]['message']!,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 14,
                         color: Colors.black87,
                       ),
                     ),
-                    SizedBox(height: 5),
+
+                    const SizedBox(height: 10),
+
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
                         notificationsList[index]['date']!,
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: const TextStyle(
+                          fontSize: 13,
                           color: Colors.grey,
                         ),
                       ),
@@ -180,9 +286,9 @@ bool is_loading = false;
           },
         ),
         //bottomNavigationBar: CustomBottomNavBar(controller: _controller)
-        bottomNavigationBar: (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
-            ? CustomBottomNavBar(controller: _controller)
-            : null,
+        // bottomNavigationBar: (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
+        //     ? CustomBottomNavBar(controller: _controller)
+        //     : null,
       ),
     );
   }

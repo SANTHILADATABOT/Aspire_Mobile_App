@@ -13,8 +13,6 @@ class ClingBleService {
   static const _syncStatusChannel = EventChannel('cling/sync_status');
   static const _pairChannel = EventChannel('cling/pair_status');
 
-
-
   static Stream<List<Map<String, dynamic>>> scanResults() {
     return _scanChannel.receiveBroadcastStream().map((event) {
       return (event as List)
@@ -22,8 +20,6 @@ class ClingBleService {
           .toList();
     });
   }
-
-
 
   static Stream<Map<String, dynamic>> minuteDataStream() {
     return _minuteChannel.receiveBroadcastStream().map((event) {
@@ -82,20 +78,52 @@ class ClingBleService {
     await _methodChannel.invokeMethod('startScan');
   }
 
-  // static Future<void> connectToDevice(String mac) async {
-  //   await _methodChannel.invokeMethod('connect', {"name": mac});
-  // }
-
-  // static Future<void> connectToDevice(String deviceName) async {
-  //   print("📡 connectToDevice() called with NAME: $deviceName");
-  //   await _methodChannel.invokeMethod('connect', {"name": deviceName});
-  // }
-
   static Future<void> connectToDevice(String name) async {
     print("📡 connectToDevice() called with name: $name");
     await _methodChannel.invokeMethod('connect', {"name": name});
   }
 
+  static Future<void> autoReconnect(String clingId) async {
+    print("🔄 autoReconnect() called with clingId: $clingId");
+    if (Platform.isAndroid) {
+      try {
+        await _methodChannel.invokeMethod('autoReconnect', {"clingId": clingId});
+      } catch (e) {
+        print("❌ autoReconnect error: $e");
+      }
+    }
+  }
+
+  static Future<dynamic> registerDeviceByQr({required String scanCode}) async {
+    print("[CLING_QR] Calling native registerDeviceByQr with raw scanCode");
+    if (Platform.isAndroid) {
+      return await _methodChannel.invokeMethod('registerDeviceByQr', {
+        "scanCode": scanCode,
+      });
+    } else if (Platform.isIOS) {
+      return await _iosMethodChannel.invokeMethod('registerDeviceByQr', {
+        "scanCode": scanCode,
+      });
+    }
+  }
+
+  static Future<void> connectQrDevice({
+    required String qrPayload,
+    required String deviceId,
+  }) async {
+    print("📡 connectQrDevice() called with payload: $qrPayload, deviceId: $deviceId");
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('connectQrDevice', {
+        "qrPayload": qrPayload,
+        "deviceId": deviceId,
+      });
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('registerQrDevice', {
+        "qrPayload": qrPayload,
+        "deviceID": deviceId,
+      });
+    }
+  }
 
   static Future<void> deregisterDevice() async {
     await _methodChannel.invokeMethod('deregister');
@@ -105,50 +133,52 @@ class ClingBleService {
     await _methodChannel.invokeMethod('loadDeviceData');
   }
 
-
   static Future<void> stopScan() async {
     if (Platform.isAndroid) {
       await _methodChannel.invokeMethod('stopScan');
     }
-    // } else if (Platform.isIOS) {
-    //   await _iosMethodChannel.invokeMethod('stopScanning');
-    // }
   }
 
   static Future<void> clearNativeCache() async {
     if (Platform.isAndroid) {
       await _methodChannel.invokeMethod('clearNativeCache');
+    } else if (Platform.isIOS) {
+      // Routes to AppDelegate.clearNativeCache() on iOS:
+      // stops scan + disconnects + updateBondUid(0) + removeAllFoundDevice()
+      await _iosMethodChannel.invokeMethod('clearNativeCache');
     }
-    // else if (Platform.isIOS) {
-    //   await _iosMethodChannel.invokeMethod('clearNativeCache');
-    // }
   }
 
   // Add this method to check bond status
   static Future<Map<String, dynamic>> checkBondStatus() async {
     try {
-      final result =
-      await _methodChannel.invokeMethod<Map>('checkBonded');
+      if (Platform.isAndroid) {
+        final result =
+        await _methodChannel.invokeMethod<Map>('checkBonded');
 
-      return {
-        'isBonded': result?['isBonded'] ?? false,
-        'clingId': result?['clingId'] ?? '',
-      };
+        return {
+          'isBonded': result?['isBonded'] ?? false,
+          'clingId': result?['clingId'] ?? '',
+        };
+      } else if (Platform.isIOS) {
+        final result =
+        await _iosMethodChannel.invokeMethod<Map>('checkBonded');
+
+        return {
+          'isBonded': result?['isBonded'] ?? false,
+          'clingId': result?['clingId'] ?? '',
+        };
+      }
     } catch (e) {
       print('❌ Bond check failed: $e');
       return {'isBonded': false, 'clingId': ''};
     }
+    return {'isBonded': false, 'clingId': ''};
   }
 
   static Future<void> connectByClingId(String id) async {
     await _methodChannel.invokeMethod('connectByClingId', {"clingId": id});
   }
-
-
-
-  // static Future<void> connectByClingId(String clingId) async {
-  //   await _methodChannel.invokeMethod('connectByClingId', {"clingId": clingId});
-  // }
 
 // ---------------- Android / Pair Status ----------------
   static Stream<String> pairStatusStream() {
@@ -160,17 +190,233 @@ class ClingBleService {
   }
 
   static Future<int> getConnectionState() async {
-    final result =
-    await _methodChannel.invokeMethod<Map>('getConnectionState');
-
-    return result?['state'] ?? 0;
+    try {
+      if (Platform.isAndroid) {
+        final result =
+            await _methodChannel.invokeMethod<dynamic>('getConnectionState');
+        if (result is Map) {
+          final state = result['state'];
+          if (state is int) return state;
+          if (state != null) return int.tryParse(state.toString()) ?? 0;
+        }
+        return 0;
+      } else if (Platform.isIOS) {
+        final result =
+            await _iosMethodChannel.invokeMethod<dynamic>('getConnectionState');
+        if (result is Map) {
+          final state = result['state'];
+          if (state is int) return state;
+          if (state != null) return int.tryParse(state.toString()) ?? 0;
+        }
+        return 0;
+      }
+    } catch (e) {
+      print('❌ getConnectionState error: $e');
+    }
+    return 0;
   }
 
+  static Future<bool> isDeviceConnected() async {
+    final state = await getConnectionState();
+    return state == 3;
+  }
 
+  static Future<int?> getWatchBattery() async {
+    try {
+      if (Platform.isAndroid) {
+        final battery = await _methodChannel.invokeMethod('getWatchBattery');
+        if (battery != null) return int.tryParse(battery.toString());
+      } else if (Platform.isIOS) {
+        final battery = await _iosMethodChannel.invokeMethod('getWatchBattery');
+        if (battery != null) return int.tryParse(battery.toString());
+      }
+    } catch (e) {
+      print('❌ Error fetching watch battery: $e');
+    }
+    return null;
+  }
 
+  // ================== SMART ALARM ==================
 
+  static Future<void> addAlarm({
+    required int hour,
+    required int minute,
+    required String name,
+    required int weekday,
+    required bool repeatDaily,
+    required bool enable,
+  }) async {
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('addAlarm', {
+        'hour': hour,
+        'minute': minute,
+        'name': name,
+        'weekday': weekday,
+        'repeatDaily': repeatDaily,
+        'enable': enable,
+      });
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('addAlarm', {
+        'hour': hour,
+        'minute': minute,
+        'name': name,
+        'weekday': weekday,
+        'repeatDaily': repeatDaily,
+        'enable': enable,
+      });
+    }
+  }
 
+  static Future<void> removeAlarm({
+    required int hour,
+    required int minute,
+    required String name,
+    required int weekday,
+    required bool repeatDaily,
+  }) async {
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('removeAlarm', {
+        'hour': hour,
+        'minute': minute,
+        'name': name,
+        'weekday': weekday,
+        'repeatDaily': repeatDaily,
+      });
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('removeAlarm', {
+        'hour': hour,
+        'minute': minute,
+        'name': name,
+        'weekday': weekday,
+        'repeatDaily': repeatDaily,
+      });
+    }
+  }
 
+  static Future<void> clearAllAlarms() async {
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('clearAllAlarms');
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('clearAllAlarms');
+    }
+  }
+
+  static Future<void> saveAlarmsToNative(String alarmsJson) async {
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('saveAlarmsToNative', {
+        'alarmsJson': alarmsJson,
+      });
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('saveAlarmsToNative', {
+        'alarmsJson': alarmsJson,
+      });
+    }
+  }
+
+  static Future<String> loadAlarmsFromNative() async {
+    if (Platform.isAndroid) {
+      final result = await _methodChannel.invokeMethod<String>('loadAlarmsFromNative');
+      return result ?? '[]';
+    } else if (Platform.isIOS) {
+      final result = await _iosMethodChannel.invokeMethod<String>('loadAlarmsFromNative');
+      return result ?? '[]';
+    }
+    return '[]';
+  }
+
+  static Future<void> saveMedsAlarmsToNative(String alarmsJson) async {
+    if (Platform.isAndroid) {
+      await _methodChannel.invokeMethod('saveMedsAlarmsToNative', {
+        'alarmsJson': alarmsJson,
+      });
+    } else if (Platform.isIOS) {
+      await _iosMethodChannel.invokeMethod('saveMedsAlarmsToNative', {
+        'alarmsJson': alarmsJson,
+      });
+    }
+  }
+
+  static Future<String> loadMedsAlarmsFromNative() async {
+    if (Platform.isAndroid) {
+      final result = await _methodChannel.invokeMethod<String>('loadMedsAlarmsFromNative');
+      return result ?? '[]';
+    } else if (Platform.isIOS) {
+      final result = await _iosMethodChannel.invokeMethod<String>('loadMedsAlarmsFromNative');
+      return result ?? '[]';
+    }
+    return '[]';
+  }
+
+  static Future<void> deleteMedsReminder({
+    required int hour,
+    required int minute,
+  }) async {
+    try {
+      final jsonStr = await loadMedsAlarmsFromNative();
+      List<dynamic> list = jsonDecode(jsonStr);
+
+      list.removeWhere((alarm) =>
+      alarm['hour'] == hour &&
+          alarm['minute'] == minute);
+
+      await saveMedsAlarmsToNative(jsonEncode(list));
+
+      print("Medication reminder deleted from watch");
+    } catch (e) {
+      print("Error deleting medication reminder: $e");
+    }
+  }
+  static Future<Map<String, dynamic>> calibrateBloodPressure(
+      int systolic, int diastolic) async {
+    try {
+      if (Platform.isAndroid) {
+        final result =
+        await _methodChannel.invokeMethod<Map>('calibrateBloodPressure', {
+          'systolic': systolic,
+          'diastolic': diastolic,
+        });
+        return Map<String, dynamic>.from(result ?? {});
+      } else if (Platform.isIOS) {
+        final result = await _iosMethodChannel
+            .invokeMethod<Map>('calibrateBloodPressure', {
+          'systolic': systolic,
+          'diastolic': diastolic,
+        });
+        return Map<String, dynamic>.from(result ?? {});
+      }
+      return {
+        'success': false,
+        'errorCode': 'UNSUPPORTED_PLATFORM',
+        'message': 'Platform not supported'
+      };
+    } catch (e) {
+      print('❌ BP Calibration failed: $e');
+      return {
+        'success': false,
+        'errorCode': 'EXCEPTION',
+        'message': e.toString()
+      };
+    }
+  }
+  // static Future<void> deleteMedsReminder({
+  //   required String alarmGroupId,
+  // }) async {
+  //   try {
+  //     final jsonStr = await loadMedsAlarmsFromNative();
+  //
+  //     List<dynamic> list = jsonDecode(jsonStr);
+  //
+  //     list.removeWhere(
+  //           (alarm) => alarm["alarmGroupId"] == alarmGroupId,
+  //     );
+  //
+  //     await saveMedsAlarmsToNative(jsonEncode(list));
+  //
+  //     print("Medication reminder deleted from watch");
+  //   } catch (e) {
+  //     print("Error deleting medication reminder: $e");
+  //   }
+  // }
 
 
 

@@ -39,3 +39,37 @@ class MinuteDataAdapter extends TypeAdapter<MinuteData> {
           runtimeType == other.runtimeType &&
           typeId == other.typeId;
 }
+
+class DailyDataAdapter extends TypeAdapter<DailyData> {
+  @override
+  final int typeId = 1;
+
+  @override
+  DailyData read(BinaryReader reader) {
+    final numOfFields = reader.readByte();
+    final fields = <int, dynamic>{
+      for (int i = 0; i < numOfFields; i++) reader.readByte(): reader.read(),
+    };
+    return DailyData(
+      data: (fields[0] as Map).cast<String, dynamic>(),
+    );
+  }
+
+  @override
+  void write(BinaryWriter writer, DailyData obj) {
+    writer
+      ..writeByte(1)
+      ..writeByte(0)
+      ..write(obj.data);
+  }
+
+  @override
+  int get hashCode => typeId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DailyDataAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
+}

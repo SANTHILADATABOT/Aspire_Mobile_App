@@ -1,7 +1,6 @@
 
-import 'dart:convert';
 import 'package:azpire_new/Controller/EmailOTPController.dart';
-import 'package:azpire_new/View/bluetoothscreen.dart';
+import 'package:azpire_new/questionnaire/screens/questionnaire_check_loading_screen.dart';
 import 'package:azpire_new/root/root.dart';
 import 'package:azpire_new/Controller/email_controller.dart';
 import 'package:azpire_new/utils/app_color.dart';
@@ -90,7 +89,10 @@ class _VerificationOtpScreenState extends State<VerificationOtpScreen> {
 print("mobile_no ${data["mobile_no"]}");
       showToast(result['message']);
       _controller.pause();
-      Get.offAll(() => BluetoothPair());
+      Get.offAll(() => const QuestionnaireCheckLoadingScreen(
+            deviceId: '',
+            replaceAll: true,
+          ));
      // Get.to(() => DashboardScreen(deviceID: ''));
 
     } else {
@@ -385,109 +387,118 @@ print("mobile_no ${data["mobile_no"]}");
 
     // build your main content
     Widget content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Center(
         child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const SizedBox(height: 30),
-              InkWell(
-                onTap: () => Get.back(),
-                child: const Icon(Icons.arrow_back),
-              ),
-              const SizedBox(height: 30),
-              Text(AppText.verificationcode, style: Apptextstyle.s18wbcB),
-              const SizedBox(height: 10),
-              Text(AppText.emailsentotp, style: Apptextstyle.s14wncLb),
-              const SizedBox(height: 20),
-              // CustomPinCodeField(
-              //   appContext: context,
-              //   onChanged: (value) => print(value),
-              //   onCompleted: (value) {
-              //     setState(() => enteredOtp = value);
-              //     print(value);
-              //   },
-              // ),
-              CustomPinCodeField(
-                appContext: context,
-                onChanged: (value) {
-                  setState(() {
-                    enteredOtp = value;
-                    print(value); // ✅ keep state in sync
-                  });
-                },
-                onCompleted: (value) {
-                  setState(() {
-                    enteredOtp = value;
-                  });
-                  print(value);
-                },
-              ),
-              const SizedBox(height: 30),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: AppColors.White,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  resend
-                      ? GestureDetector(
-                    onTap: () {
-                      if (resend) {
-                        otp_resend();
-                      }
+                  const SizedBox(height: 30),
+                  InkWell(
+                    onTap: () => Get.back(),
+                    child: const Icon(Icons.arrow_back),
+                  ),
+                  const SizedBox(height: 30),
+                  Text(AppText.verificationcode, style: Apptextstyle.s18wbcB),
+                  const SizedBox(height: 10),
+                  Text(AppText.emailsentotp, style: Apptextstyle.s14wncLb),
+                  const SizedBox(height: 20),
+                  // CustomPinCodeField(
+                  //   appContext: context,
+                  //   onChanged: (value) => print(value),
+                  //   onCompleted: (value) {
+                  //     setState(() => enteredOtp = value);
+                  //     print(value);
+                  //   },
+                  // ),
+                  CustomPinCodeField(
+                    appContext: context,
+                    onChanged: (value) {
+                      setState(() {
+                        enteredOtp = value;
+                        print(value); // ✅ keep state in sync
+                      });
                     },
-                    child: Text(AppText.resendmobileotp,
-                        style: Apptextstyle.s14wncblue),
-                  )
-                      : const SizedBox(),
-                  Countdown(
-                    controller: _controller,
-                    seconds: 60,
-                    build: (_, double time) =>
-                        Text(
-                          formatTime(time),
-                          style: const TextStyle(
-                              fontSize: 14, fontFamily: "Inter"),
-                        ),
-                    interval: const Duration(seconds: 1),
-                    onFinished: () {
-                      setState(() => resend = true);
-                      otp_timeout();
-                      print('Timer is done!');
+                    onCompleted: (value) {
+                      setState(() {
+                        enteredOtp = value;
+                      });
+                      print(value);
                     },
+                  ),
+                  const SizedBox(height: 30),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      resend
+                          ? GestureDetector(
+                        onTap: () {
+                          if (resend) {
+                            otp_resend();
+                          }
+                        },
+                        child: Text(AppText.resendmobileotp,
+                            style: Apptextstyle.s14wncblue),
+                      )
+                          : const SizedBox(),
+                      Countdown(
+                        controller: _controller,
+                        seconds: 60,
+                        build: (_, double time) =>
+                            Text(
+                              formatTime(time),
+                              style: const TextStyle(
+                                  fontSize: 14, fontFamily: "Inter"),
+                            ),
+                        interval: const Duration(seconds: 1),
+                        onFinished: () {
+                          setState(() => resend = true);
+                          otp_timeout();
+                          print('Timer is done!');
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 60),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 50),
+                    child: !isLoading
+                        ? MyButton(
+                      // press: () async => otpverify(),
+                      press: () async {
+                        if (enteredOtp.trim().isEmpty) {
+                          showToast("Please enter OTP");
+                          return;
+                        }
+
+                        if (enteredOtp.length != 5) {
+                          showToast("Please enter a valid OTP");
+                          return;
+                        }
+
+                        otpverify();
+                      },
+
+                      text: AppText.SUBMIT,
+                    )
+                        : Center(
+                      child: Image.asset(
+                        Appimages.applogo,
+                        height: size.height * 0.07,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 60),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 50),
-                child: !isLoading
-                    ? MyButton(
-                  // press: () async => otpverify(),
-                  press: () async {
-                    if (enteredOtp.trim().isEmpty) {
-                      showToast("Please enter OTP");
-                      return;
-                    }
-
-                    if (enteredOtp.length != 5) {
-                      showToast("Please enter a valid OTP");
-                      return;
-                    }
-
-                    otpverify();
-                  },
-
-                  text: AppText.SUBMIT,
-                )
-                    : Center(
-                  child: Image.asset(
-                    Appimages.applogo,
-                    height: size.height * 0.07,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -532,7 +543,7 @@ print("mobile_no ${data["mobile_no"]}");
 
     // default (mobile)
     return Scaffold(
-      backgroundColor: AppColors.White,
+      backgroundColor: AppColors.updatedcolor,
       body: content,
     );
   }

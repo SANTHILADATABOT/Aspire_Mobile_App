@@ -8,10 +8,13 @@ import 'package:azpire_new/utils/apptextstyle.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:azpire_new/local_storage/dashboard_launch_state_service.dart';
 import '../web_app/platform_utils_io.dart';
 import 'syncing data screen.dart';
 import 'package:oktoast/oktoast.dart';
 import 'package:flutter/foundation.dart'; // for kIsWeb
+import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 
 class BluetoothPair extends StatefulWidget {
@@ -36,10 +39,19 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
   late final MethodChannel platform;
   Timer? _btStateTimer;
   bool _lastBtState = true;
+  bool _isScanning = false;
+  var user_id1;
+
+  // QR Scanning State
+  MobileScannerController? _qrController;
+  bool _isProcessingQr = false;
+  bool _cameraPermissionGranted = true;
+  bool _isTorchOn = false;
 
   @override
   void initState() {
     super.initState();
+    _listenForuserid();
     if (kIsWeb) {
       print("Running on Web - Bluetooth logic skipped");
       return;
@@ -58,6 +70,16 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
     _checkBluetoothOnEntry();
     _startBluetoothMonitoring();
     WidgetsBinding.instance.addObserver(this);
+
+    if (!kIsWeb) {
+      _qrController = MobileScannerController(
+        detectionSpeed: DetectionSpeed.noDuplicates,
+        facing: CameraFacing.back,
+        torchEnabled: false,
+      );
+      _checkCameraPermission();
+    }
+
     _scanSub?.cancel();
     if (isAndroid) {
       _scanSub = ClingBleService.scanResults().listen((results) {
@@ -72,6 +94,7 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
 
         setState(() {
           _devices = devices;
+          _isScanning = false;
         });
       });
     }
@@ -118,7 +141,8 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
 
         // ✅ Start scanning again
         await Future.delayed(const Duration(milliseconds: 300));
-        _startScanning();
+        //_startScanning();
+        _startScanning(showLoader: false);
       }
 
       _lastBtState = isOn;
@@ -154,7 +178,8 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
       // Start scanning here in case the native bluetoothOn event was fired
       // while the app was in the background and was never received by Flutter.
       await Future.delayed(const Duration(milliseconds: 300));
-      _startScanning();
+      //_startScanning();
+      _startScanning(showLoader: false);
     } else {
       _lastBtState = false;
       _showBluetoothPopup();
@@ -177,7 +202,8 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
       if (isOn == false) {
         _showBluetoothPopup();
       } else {
-        _startScanning();
+        //_startScanning();
+        _startScanning(showLoader: false);
       }
     } catch (e) {
       print("BT check error: $e");
@@ -210,21 +236,7 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
                 onPressed: () async {
                   Navigator.pop(context);
                   _isDialogOpen = false;
-
-                  if (isAndroid) {
-                    try {
-                      await const MethodChannel('cling/methods')
-                          .invokeMethod("openBluetoothSettings");
-                    } catch (e) {
-                      print("Error opening Bluetooth: $e");
-                    }
-                  } else if (isIOS) {
-                    try {
-                      await platform.invokeMethod("openBluetoothSettings");
-                    } catch (e) {
-                      print("Error opening Bluetooth settings: $e");
-                    }
-                  }
+                  await _openBluetoothSettings();
                 },
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
@@ -248,6 +260,34 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
     });
   }
 
+  Future<void> _openBluetoothSettings() async {
+    if (kIsWeb) return;
+    if (isAndroid) {
+      try {
+        await const MethodChannel('cling/methods')
+            .invokeMethod("openBluetoothSettings");
+      } catch (e) {
+        print("Error opening Bluetooth: $e");
+      }
+    } else if (isIOS) {
+      try {
+        await platform.invokeMethod("openBluetoothSettings");
+      } catch (e) {
+        print("Error opening Bluetooth settings: $e");
+      }
+    }
+  }
+  Future<void> _listenForuserid() async {
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    var user_id = prefs.getString('user_id') ?? "";
+    print("user_id:$user_id");
+    if (!mounted) return;
+    setState(() {
+      user_id1 = prefs.getString('user_id') ?? "";
+    });
+  }
+
+
   Future<void> _listenForPairEvents() async {
     print("print9");
     if (isAndroid) return;
@@ -265,6 +305,8 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
 
 
       setState(() {
+        user_id1 = prefs.getString('user_id') ?? "";
+
         _pairingStatus[deviceName] = AppText.paired; // ✅ correct key
         _registeredDevice = deviceName;
       });
@@ -295,11 +337,29 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
   }
 
   Future<void> _methodCallHandler(MethodCall call) async {
+    // if (call.method == "onDevicesDiscovered") {
+    //   setState(() {
+    //     _devices = List<String>.from(call.arguments);
+    //     _isScanning = false;
+    //   });
+    // }
+
     if (call.method == "onDevicesDiscovered") {
       setState(() {
         _devices = List<String>.from(call.arguments);
       });
-    } else if (call.method == "bluetoothOff") {
+
+      Future.delayed(const Duration(seconds: 2), () {
+        if (!mounted) return;
+
+        setState(() {
+          _isScanning = false;
+        });
+      });
+    }
+
+    else if (call.method == "bluetoothOff") {
+
       if (isAndroid) {
         await ClingBleService.stopScan();
       }
@@ -314,19 +374,41 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
         Navigator.of(context, rootNavigator: true).pop();
         _isDialogOpen = false;
       }
-      await Future.delayed(const Duration(milliseconds: 300));
-      _startScanning();
+      await Future.delayed(const Duration(milliseconds: 200));
+      //_startScanning();
+      _startScanning(showLoader: false);
     }
   }
 
-  Future<void>  _startScanning() async {
+  Future<void>  _startScanning({bool showLoader = true}) async {
 
     if (kIsWeb) {
       print("Web does not support Cling BLE scanning");
       return;
     }
 
+    //  if (showLoader) {
+    //    setState(() {
+    //   _isScanning = true;
+    //   _devices.clear();
+    //     });
+    // }
+
+    if (showLoader) {
+      print("A Before setState");
+
+      setState(() {
+        _isScanning = true;
+        // _devices.clear();
+      });
+
+      print("B After setState: $_isScanning");
+    }
+
+
     if (isAndroid) {
+
+
 
       final isOn = await platform.invokeMethod("isBluetoothOn");
 
@@ -353,14 +435,21 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
           );
         }
       }
+
+      // setState(() {
+      //   _isScanning = false;
+      // });
     }
     else if (isIOS) {
+
       // iOS scan
       try {
         await platform.invokeMethod('startScanning');
+        print("C After invokeMethod");
       } on PlatformException catch (e) {
         print("Failed to start scanning: ${e.message}");
       }
+
     } else {
       print("Scanning not supported on this platform");
     }
@@ -368,7 +457,6 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
 
   Future<void> _registerDevice(String deviceID) async {
     print("print1");
-
 
     if (isAndroid) {
       try {
@@ -380,8 +468,7 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
 
         final prefs = await SharedPreferences.getInstance();
         var user_id = prefs.getString('user_id') ?? "";
-        await prefs.setString('DeviceId', deviceID);
-        print("DEVICE_ID:$deviceID");
+
 
         final response = await pairDevice(user_id, deviceID);
 
@@ -408,9 +495,7 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
         if (statusCode != 200 ||
             status != "SUCCESS" ||
             apiDeviceId != deviceID.trim()) {
-
           showCustomToast(message);
-
 
           setState(() {
             _pairingStatus[deviceID] = AppText.failed;
@@ -421,7 +506,11 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
           return;
         }
 
+        await prefs.setString('DeviceId', deviceID);
+        print("DEVICE_ID (Android): $deviceID");
+
         showCustomToast(message);
+        await DashboardLaunchStateService.setSplashShown(false);
 
         setState(() {
           _pairingStatus[deviceID] = AppText.paired;
@@ -508,6 +597,7 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
         await Future.delayed(const Duration(seconds: 2));
         // ✅ SUCCESS CASE UI UPDATE
         showCustomToast(message);
+        await DashboardLaunchStateService.setSplashShown(false);
 
         setState(() {
           _pairingStatus[deviceID] = AppText.paired;
@@ -557,147 +647,628 @@ class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObser
     _minuteSub?.cancel();
     _syncSub?.cancel();
     _btStateTimer?.cancel();
+    _qrController?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  Future<void> _checkCameraPermission() async {
+    if (kIsWeb) return;
+    final status = await Permission.camera.status;
+    if (mounted) {
+      setState(() {
+        _cameraPermissionGranted = status.isGranted;
+      });
+    }
+  }
+
+  Future<void> _requestCameraPermission() async {
+    final status = await Permission.camera.request();
+    if (mounted) {
+      setState(() {
+        _cameraPermissionGranted = status.isGranted;
+      });
+    }
+    if (status.isPermanentlyDenied) {
+      openAppSettings();
+    }
+  }
+
+  Future<void> _handleQrCodeScanned(BarcodeCapture capture) async {
+    if (_isProcessingQr || isLoading || _hasNavigated) return;
+
+    final barcode = capture.barcodes.firstOrNull;
+    final rawCode = barcode?.rawValue?.trim();
+    if (rawCode == null || rawCode.isEmpty) return;
+
+    setState(() {
+      _isProcessingQr = true;
+      isLoading = true;
+    });
+
+    _qrController?.stop();
+
+    // Debug logging for raw QR string
+    print("[QR_DEBUG] Raw QR result:\n$rawCode");
+
+    await _registerQrDevice(rawCode);
+  }
+
+  Future<void> _registerQrDevice(String scanCode) async {
+    try {
+      // Extract device ID and expected BLE name from scanCode
+      String extractedId = "";
+      try {
+        if (scanCode.contains("?c=") || scanCode.contains("&c=")) {
+          final uri = Uri.parse(scanCode);
+          extractedId = uri.queryParameters['c'] ?? '';
+        } else if (scanCode.contains(",")) {
+          final parts = scanCode.split(",");
+          if (parts.isNotEmpty) extractedId = parts[0];
+        }
+      } catch (_) {}
+
+      String expectedName = "";
+      if (extractedId.length >= 4) {
+        final suffix = extractedId.substring(extractedId.length - 4);
+        expectedName = "GE $suffix";
+      }
+
+      // Pass the raw decoded QR string to native Cling SDK
+      await ClingBleService.registerDeviceByQr(scanCode: scanCode);
+
+      // Poll up to 10 seconds for native SDK to register and establish bond
+      String bondedClingId = "";
+      for (int i = 0; i < 20; i++) {
+        await Future.delayed(const Duration(milliseconds: 500));
+        try {
+          final bondInfo = await ClingBleService.checkBondStatus();
+          final bId = (bondInfo['clingId'] ?? '').toString();
+          final isBonded = bondInfo['isBonded'] == true;
+          if (isBonded && bId.isNotEmpty && bId != 'Cling Watch') {
+            bondedClingId = bId;
+            break;
+          }
+        } catch (_) {}
+      }
+
+      final targetId = bondedClingId.isNotEmpty
+          ? bondedClingId
+          : (expectedName.isNotEmpty
+              ? expectedName
+              : (extractedId.isNotEmpty ? extractedId : 'GE 19FF'));
+
+      showCustomToast("Device registered successfully");
+
+      final prefs = await SharedPreferences.getInstance();
+      var userId = prefs.getString('user_id') ?? "";
+
+      await prefs.setString('DeviceId', targetId);
+      await DashboardLaunchStateService.setSplashShown(false);
+
+      if (userId.isNotEmpty) {
+        try {
+          await pairDevice(userId, targetId);
+        } catch (e) {
+          print("pairDevice API background error: $e");
+        }
+      }
+
+      _registeredDevice = targetId;
+
+      if (!_hasNavigated && mounted) {
+        _hasNavigated = true;
+        _navigateToSyncScreen();
+      }
+
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          _isProcessingQr = false;
+        });
+      }
+    } on PlatformException catch (e) {
+      print("[CLING_QR] QR Registration Error: $e");
+      String errorMsg = "Invalid or unsupported Cling QR code";
+      if (e.code == "INVALID_CLING_QR" && e.message != null && e.message!.isNotEmpty) {
+        errorMsg = e.message!;
+      }
+      showCustomToast(errorMsg);
+
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          _isProcessingQr = false;
+        });
+      }
+      _qrController?.start();
+    } catch (e) {
+      print("[CLING_QR] QR General Error: $e");
+      showCustomToast("Unable to register watch. Please try again.");
+
+      if (mounted) {
+        setState(() {
+          isLoading = false;
+          _isProcessingQr = false;
+        });
+      }
+      _qrController?.start();
+    }
   }
 
 
   @override
   Widget build(BuildContext context) {
+    print("BUILD _isScanning=$_isScanning");
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       scaffoldMessengerKey: _scaffoldMessengerKey,
-      home: WillPopScope(
-        onWillPop: () async {
-          bool shouldExit = await showExitConfirmationDialog(context);
-          return shouldExit;
-        },
-        child: Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            centerTitle: true,
-            title: Text(AppText.SDK_headings,
-              style:Apptextstyle.s18wbap,),
-            backgroundColor:Colors.white,
-            leading: IconButton(
-              onPressed: () {
-                SystemNavigator.pop();
-              },
-              icon: Icon(Icons.arrow_back_ios),
-            ),
-          ),
-          body: Stack(
-            children: [
-
-              // 🔹 YOUR ORIGINAL UI
-              Column(
-                children: [
-                  SizedBox(height: 10,),
-                  ElevatedButton(
-                    onPressed: _startScanning,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.others,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text(AppText.scandevice),
+      home: DefaultTabController(
+        length: 2,
+        child: WillPopScope(
+          onWillPop: () async {
+            bool shouldExit = await showExitConfirmationDialog(context);
+            return shouldExit;
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.updatedcolor,
+            appBar: AppBar(
+              centerTitle: true,
+              title: Text(AppText.SDK_headings,
+                  style: Apptextstyle.s18wbap.copyWith(color: AppColors.White)),
+              backgroundColor: AppColors.updatedcolor,
+              // leading: IconButton(
+              //   onPressed: () {
+              //     SystemNavigator.pop();
+              //   },
+              //   icon: const Icon(Icons.arrow_back_ios, color: AppColors.White),
+              // ),
+              bottom: const TabBar(
+                indicatorColor: AppColors.updatedbuttoncolor,
+                indicatorWeight: 3,
+                labelColor: Colors.white,
+                unselectedLabelColor: Colors.white70,
+                labelStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                tabs: [
+                  Tab(
+                    icon: Icon(Icons.bluetooth),
+                    text: "Bluetooth",
                   ),
-                  SizedBox(height: 20,),
-                  ElevatedButton(
-                    onPressed: _navigateToSkip,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.others,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                    ),
-                    child: const Text(AppText.demo_mode),
-                  ),
-                  SizedBox(height: 20),
-
-                  Expanded(
-                    child: _devices.isEmpty
-                        ? Center(child: Text(AppText.nodevices))
-                        : ListView.builder(
-                      itemCount: _devices.length,
-                      itemBuilder: (context, index) {
-
-                        String deviceName;
-                        String deviceMac = "";
-
-                        final device = _devices[index];
-
-                        if( (!kIsWeb && isAndroid && device is Map<String, String>)){
-                          deviceName = device['name'] ?? "";
-                          deviceMac = device['mac'] ?? "";
-                        }
-                        else if (!kIsWeb && isIOS && device is String){
-                          deviceName = device;
-                        }
-                        else{
-                          deviceName = "";
-                        }
-
-                        return Column(
-                          children: [
-                            ListTile(
-                             title: Text(deviceName),
-
-                              subtitle: Text(
-                                _pairingStatus[deviceName] ?? AppText.notpaired,
-                                style: _pairingStatus[deviceName] == AppText.paired
-                                    ? Apptextstyle.s16wncGreen
-                                    : _pairingStatus[deviceName] == AppText.failed
-                                    ? Apptextstyle.s16wncR
-                                    : Apptextstyle.s16wncB,
-                              ),
-                              onTap: isLoading
-                                  ? null
-                                  : () => _registerDevice(deviceName),
-                              trailing: Icon(
-                                Icons.bluetooth,
-                                color: _pairingStatus[deviceName] == AppText.paired
-                                    ? AppColors.others
-                                    : _pairingStatus[deviceName] == AppText.failed
-                                    ? AppColors.Red
-                                    : AppColors.Grey,
-                              ),
-                            ),
-                            const Divider(height: 0.5, thickness: 0.5),
-                          ],
-                        );
-                      },
-                    ),
+                  Tab(
+                    icon: Icon(Icons.qr_code_scanner),
+                    text: "QR Scan",
                   ),
                 ],
               ),
+            ),
+            body: Stack(
+              children: [
+                TabBarView(
+                  children: [
+                    _buildBluetoothTab(),
+                    _buildQrScanTab(),
+                  ],
+                ),
 
-              // 🔥 FULL SCREEN CENTER LOADER
-              if (isLoading)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: Container(// optional dim
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppColors.others,
-                          strokeWidth: 3,
+                // 🔥 FULL SCREEN CENTER LOADER
+                if (isLoading)
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: Container(
+                        color: Colors.black26,
+                        child: const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.updatedbuttoncolor,
+                            strokeWidth: 3,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+
+  Widget _buildBluetoothTab() {
+    return Column(
+      children: [
+        const SizedBox(height: 10),
+        GestureDetector(
+          onTap: () => _startScanning(showLoader: true),
+          child: Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 12,
+            ),
+            decoration: BoxDecoration(
+              gradient: AppColors.button,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: const Text(
+              AppText.scandevice,
+              style: Apptextstyle.s16wbcW,
+            ),
+          ),
+        ),
+        const SizedBox(height: 20),
+        Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Align(
+              alignment: Alignment.centerLeft,
+              child:
+
+          Text(AppText.clickonthenamelistedbelow, style: Apptextstyle.s16wbcW,textAlign: TextAlign.left,)),
+        ),
+        if (user_id1 == "102" && user_id1 != "")
+          ElevatedButton(
+            onPressed: _navigateToSkip,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.others,
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10),
+              ),
+            ),
+            child: const Text(AppText.demo_mode),
+          ),
+        const SizedBox(height: 20),
+        Expanded(
+          child: _isScanning
+              ? const Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.updatedbuttoncolor,
+                    strokeWidth: 3,
+                  ),
+                )
+              : _devices.isEmpty
+                  ? const Center(
+                      child: Text(
+                        AppText.nodevices,
+                        style: Apptextstyle.s16wbcW,
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: _devices.length,
+                      itemBuilder: (context, index) {
+                        String deviceName;
+                        String deviceMac = "";
+
+                        final device = _devices[index];
+
+                        if ((!kIsWeb && isAndroid && device is Map<String, String>)) {
+                          deviceName = device['name'] ?? "";
+                          deviceMac = device['mac'] ?? "";
+                        } else if (!kIsWeb && isIOS && device is String) {
+                          deviceName = device;
+                        } else {
+                          deviceName = "";
+                        }
+
+                        return Padding(
+                          padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: AppColors.White,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Column(
+                              children: [
+                                ListTile(
+                                  title: Text(deviceName),
+                                  subtitle: Text(
+                                    _pairingStatus[deviceName] ?? AppText.readytopair,
+                                    style: _pairingStatus[deviceName] == AppText.paired
+                                        ? Apptextstyle.s16wncGreen
+                                        : _pairingStatus[deviceName] == AppText.failed
+                                            ? Apptextstyle.s16wncR
+                                            : Apptextstyle.s16wncB,
+                                  ),
+                                  onTap: isLoading ? null : () => _registerDevice(deviceName),
+                                  trailing: Icon(
+                                    Icons.bluetooth,
+                                    color: _pairingStatus[deviceName] == AppText.paired
+                                        ? AppColors.others
+                                        : _pairingStatus[deviceName] == AppText.failed
+                                            ? AppColors.Red
+                                            : AppColors.Grey,
+                                  ),
+                                ),
+                                const Divider(height: 0.5, thickness: 0.5),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+        ),
+        if (_lastBtState == true) _buildBottomUnpairCard(),
+      ],
+    );
+  }
+
+  Widget _buildQrScanTab() {
+    if (kIsWeb) {
+      return const Center(
+        child: Text("QR scanning is not supported on web", style: Apptextstyle.s16wbcW),
+      );
+    }
+
+    if (!_cameraPermissionGranted) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.camera_alt_outlined, size: 64, color: AppColors.White),
+              const SizedBox(height: 16),
+              const Text(
+                "Camera Permission Required",
+                style: Apptextstyle.s18wbap,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Please enable camera permission to scan your watch QR code.",
+                style: Apptextstyle.s15wbcW,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: _requestCameraPermission,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.updatedbuttoncolor,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: const Text("Grant Permission", style: Apptextstyle.s16wbcW),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return Stack(
+      children: [
+        if (_qrController != null)
+          MobileScanner(
+            controller: _qrController!,
+            onDetect: _handleQrCodeScanned,
+          ),
+
+        // Scanning Viewfinder Overlay
+        Center(
+          child: Container(
+            width: 260,
+            height: 260,
+            decoration: BoxDecoration(
+              border: Border.all(color: AppColors.updatedbuttoncolor, width: 2.5),
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: Stack(
+              children: [
+                // Corner markers
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: Colors.white, width: 4),
+                        left: BorderSide(color: Colors.white, width: 4),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: Colors.white, width: 4),
+                        right: BorderSide(color: Colors.white, width: 4),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  left: 0,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: Colors.white, width: 4),
+                        left: BorderSide(color: Colors.white, width: 4),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: Colors.white, width: 4),
+                        right: BorderSide(color: Colors.white, width: 4),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Guidance & Control Overlay
+        Positioned(
+          top: 24,
+          left: 16,
+          right: 16,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.black54,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: const Text(
+              "Point your camera at the QR code displayed on your watch",
+              style: TextStyle(color: Colors.white, fontSize: 14),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+
+        // Flashlight & Camera Flip Controls
+        Positioned(
+          bottom: 30,
+          left: 0,
+          right: 0,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                onPressed: () async {
+                  await _qrController?.toggleTorch();
+                  setState(() {
+                    _isTorchOn = !_isTorchOn;
+                  });
+                },
+                icon: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: _isTorchOn ? AppColors.updatedbuttoncolor : Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    _isTorchOn ? Icons.flash_on : Icons.flash_off,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 32),
+              IconButton(
+                onPressed: () async {
+                  await _qrController?.switchCamera();
+                },
+                icon: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: const BoxDecoration(
+                    color: Colors.black54,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.flip_camera_ios,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBottomUnpairCard() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.info_outline, color: AppColors.others, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    AppText.unpair_notice_title,
+                    style: Apptextstyle.s15wbcothers,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppText.unpair_notice_subtitle,
+              style: Apptextstyle.s13wbcgrey,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              AppText.unpair_steps_title,
+              style: Apptextstyle.s13wbcgrey.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 4),
+            Text(AppText.unpair_step_1, style: Apptextstyle.s13wbcgrey),
+            const SizedBox(height: 2),
+            Text(AppText.unpair_step_2, style: Apptextstyle.s13wbcgrey),
+            const SizedBox(height: 2),
+            Text(AppText.unpair_step_3, style: Apptextstyle.s13wbcgrey),
+            const SizedBox(height: 2),
+            Text(AppText.unpair_step_4, style: Apptextstyle.s13wbcgrey),
+            const SizedBox(height: 12),
+            Center(
+              child: ElevatedButton.icon(
+                onPressed: _openBluetoothSettings,
+                icon: const Icon(Icons.settings_bluetooth, color: Colors.white, size: 18),
+                label: const Text(
+                  AppText.open_bt_settings,
+                  style: Apptextstyle.s15wbcW,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.others,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }
+
 
 
 

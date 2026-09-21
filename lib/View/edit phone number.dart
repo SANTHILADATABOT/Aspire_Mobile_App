@@ -327,7 +327,12 @@ class _edit_phone_numberState extends State<edit_phone_number> {
             style: Apptextstyle.s18wbap
         ),
         backgroundColor: Color(0xFFffffff),
-
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back_ios, color: AppColors.updatedblack),
+          onPressed: () {
+            Get.back();
+          },
+        ),
       ),
       body:
       Padding(

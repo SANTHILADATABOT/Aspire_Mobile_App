@@ -19,7 +19,7 @@ import 'package:intl/intl.dart';
       'date': date,
       'type': type,
     };
-
+print("day payload bp:$payload");
     try {
       final response = await http.post(
         Uri.parse(url),
@@ -41,7 +41,8 @@ import 'package:intl/intl.dart';
         final double diastolic_sd_low = (jsonResponse['diastolic_sd_low'] as num?)?.toDouble() ?? 0.0;
         final String? recentdate = jsonResponse['recent_datetime']?.toString();
         final String? dateString = jsonResponse['date'];
-
+        final String? has_data = jsonResponse['has_data']?.toString();
+        final String? no_data_message = jsonResponse['no_data_message']?.toString();
         DateTime parsedDate = DateTime.tryParse(dateString ?? '') ?? DateTime.now();
         String formattedDate = DateFormat('MMM dd, yyyy – hh:mm a').format(parsedDate);
 
@@ -77,7 +78,12 @@ import 'package:intl/intl.dart';
             diastolic_sd_low: diastolic_sd_low,
           );
         }).toList();
+        final List<BloodPressureData> chartData1 =
+        List<BloodPressureData>.from(chartData);
 
+        chartData1.sort(
+              (a, b) => b.date.compareTo(a.date),
+        );
         // Sort by time just in case entries are unordered
         //chartData.sort((a, b) => a.date.compareTo(b.date));
 
@@ -85,10 +91,12 @@ import 'package:intl/intl.dart';
         int avgDiastolic = jsonResponse['recent_diastolic_bp']?.toInt() ?? 0;
 
         return {
+          'chartData': chartData,
+          "reversetable":chartData1,
           //'date': formattedDate,
           'dayBpSystolic': avgSystolic,
           'dayBpDiastolic': avgDiastolic,
-          'chartData': chartData,
+          //'chartData': chartData,
           'targetSystolic': targetSystolic,
           'diastolic_sd_high': diastolic_sd_high,
           'diastolic_sd_low': diastolic_sd_low,
@@ -96,6 +104,8 @@ import 'package:intl/intl.dart';
           'systolic_sd_low': systolic_sd_low,
           'targetDiastolic': targetDiastolic,
           'recent_datetime': recentdate,
+          "has_data":has_data,
+          "no_data_message":no_data_message,
         };
       } else {
         throw Exception('Failed Day Chart: ${response.statusCode}');
@@ -141,6 +151,8 @@ import 'package:intl/intl.dart';
           int targetSystolic = jsonResponse['target_systolic_bp'] ?? 120;
           int targetDiastolic = jsonResponse['target_diastolic_bp'] ?? 80;
           final String? recentdate = jsonResponse['recent_datetime']?.toString();
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           final double diastolic_sd_high = (jsonResponse['diastolic_sd_high'] as num?)?.toDouble() ?? 0.0;
           final double systolic_sd_low = (jsonResponse['systolic_sd_low'] as num?)?.toDouble() ?? 0.0;
           final double systolic_sd_high = (jsonResponse['systolic_sd_high'] as num?)?.toDouble() ?? 0.0;
@@ -152,7 +164,11 @@ import 'package:intl/intl.dart';
 
           //List<BloodPressureData> chartData = [];
 
+          // DateTime weekStart = DateFormat('yyyy-MM-dd').parse(jsonResponse['week_start']);
+
           DateTime weekStart = DateFormat('yyyy-MM-dd').parse(jsonResponse['week_start']);
+          weekStart = weekStart.subtract(Duration(days: weekStart.weekday % 7));
+
           Map<String, dynamic> dataMap = {
             for (var entry in weeklyData) entry['date']: entry
           };
@@ -184,12 +200,22 @@ import 'package:intl/intl.dart';
             ));
           }
 
+          //chartData = chartData.reversed.toList();
+          final List<BloodPressureData> chartData1 =
+          chartData
+              .where((item) => item.systolic != 0 && item.diastolic != 0)
+              .toList();
+
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
 
           int weeklySystolic = jsonResponse['recent_systolic_bp']?.toInt() ?? 0;
           int weeklyDiastolic = jsonResponse['recent_diastolic_bp']?.toInt() ?? 0;
 
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
             'weekBpSystolic': weeklySystolic,
             'weekBpDiastolic': weeklyDiastolic,
             'targetSystolic': targetSystolic,
@@ -200,6 +226,8 @@ import 'package:intl/intl.dart';
             'systolic_sd_high': systolic_sd_high,
             'systolic_sd_low': systolic_sd_low,
             'diastolic_sd_high': diastolic_sd_high,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -241,6 +269,8 @@ import 'package:intl/intl.dart';
           int targetSystolic = jsonResponse['target_systolic_bp'] ?? 120;
           int targetDiastolic = jsonResponse['target_diastolic_bp'] ?? 80;
           final String? recentDate = jsonResponse['recent_datetime']?.toString();
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           final double diastolic_sd_high = (jsonResponse['diastolic_sd_high'] as num?)?.toDouble() ?? 0.0;
           final double systolic_sd_low = (jsonResponse['systolic_sd_low'] as num?)?.toDouble() ?? 0.0;
           final double systolic_sd_high = (jsonResponse['systolic_sd_high'] as num?)?.toDouble() ?? 0.0;
@@ -284,13 +314,21 @@ import 'package:intl/intl.dart';
               diastolic_sd_high: isCurrentWeek ? diastolic_sd_high : 0,
               diastolic_sd_low: isCurrentWeek ? diastolic_sd_low : 0,
             ));
-          }
 
+          }
+          final List<BloodPressureData> chartData1 =
+          List<BloodPressureData>.from(chartData);
+
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           int monthlySystolic = jsonResponse['recent_systolic_bp']?.toInt() ?? 0;
           int monthlyDiastolic = jsonResponse['recent_diastolic_bp']?.toInt() ?? 0;
 
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
+           // 'chartData': chartData,
             'weekBpSystolic': monthlySystolic,
             'weekBpDiastolic': monthlyDiastolic,
             'targetSystolic': targetSystolic,
@@ -301,6 +339,8 @@ import 'package:intl/intl.dart';
             'systolic_sd_high': systolic_sd_high,
             'systolic_sd_low': systolic_sd_low,
             'diastolic_sd_high': diastolic_sd_high,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -342,6 +382,8 @@ import 'package:intl/intl.dart';
           int targetSystolic = jsonResponse['target_systolic_bp'] ?? 120;
           int targetDiastolic = jsonResponse['target_diastolic_bp'] ?? 80;
           final String? recentDate = jsonResponse['recent_datetime']?.toString();
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           final double diastolicSdHigh = (jsonResponse['diastolic_sd_high'] as num?)?.toDouble() ?? 0.0;
           final double systolicSdLow = (jsonResponse['systolic_sd_low'] as num?)?.toDouble() ?? 0.0;
           final double systolicSdHigh = (jsonResponse['systolic_sd_high'] as num?)?.toDouble() ?? 0.0;
@@ -368,12 +410,19 @@ import 'package:intl/intl.dart';
               systolic_sd_low: 0,
             ));
           });
+          final List<BloodPressureData> chartData1 =
+          List<BloodPressureData>.from(chartData);
 
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           int yearlySystolic = jsonResponse['recent_systolic_bp']?.toInt() ?? 0;
           int yearlyDiastolic = jsonResponse['recent_diastolic_bp']?.toInt() ?? 0;
 
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
+           // 'chartData': chartData,
             'weekBpSystolic': yearlySystolic,
             'weekBpDiastolic': yearlyDiastolic,
             'targetSystolic': targetSystolic,
@@ -384,6 +433,8 @@ import 'package:intl/intl.dart';
             'systolic_sd_high': systolicSdHigh,
             'systolic_sd_low': systolicSdLow,
             'diastolic_sd_high': diastolicSdHigh,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -411,6 +462,9 @@ import 'package:intl/intl.dart';
 
     print("Request Payload: $payload");
 
+    print("Selected toYear = $toYear");
+    print("Payload = ${jsonEncode(payload)}");
+
     try {
       final response = await http.post(
         Uri.parse(url),
@@ -431,7 +485,8 @@ import 'package:intl/intl.dart';
           int targetSystolic = jsonResponse['target_systolic_bp'] ?? 130;
           int targetDiastolic = jsonResponse['target_diastolic_bp'] ?? 80;
           final String? recentDate = jsonResponse['recent_datetime']?.toString();
-
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           // Initialize for last processed values
           double systolicAvg = 0.0;
           double diastolicAvg = 0.0;
@@ -467,12 +522,19 @@ import 'package:intl/intl.dart';
               systolic_sd_low: systolicSdLow,
             ));
           }
+          final List<BloodPressureData> chartData1 =
+          List<BloodPressureData>.from(chartData);
 
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           int yearlySystolic = jsonResponse['recent_systolic_bp']?.toInt() ?? 0;
           int yearlyDiastolic = jsonResponse['recent_diastolic_bp']?.toInt() ?? 0;
 
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
+           // 'chartData': chartData,
             'targetSystolic': targetSystolic,
             'targetDiastolic': targetDiastolic,
             'mainDate': '${jsonResponse['from_year']} to ${jsonResponse['to_year']}',
@@ -483,6 +545,8 @@ import 'package:intl/intl.dart';
             'systolic_sd_low': systolicSdLow,
             'diastolic_sd_high': diastolicSdHigh,
             'diastolic_sd_low': diastolicSdLow,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['error'] ?? jsonResponse['message']}');

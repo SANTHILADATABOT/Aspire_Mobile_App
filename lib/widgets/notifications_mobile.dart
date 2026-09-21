@@ -48,38 +48,79 @@ Future<void> initLocalNotifications() async {
 //     print("Error showing notification: $e\n$st");
 //   }
 // }
-
 Future<void> showNotification(String? title, String? body) async {
   if (kIsWeb) {
     print("Skipping local notifications on Web");
     return;
   }
 
-  final safeTitle = title ?? 'No Title';
-  final safeBody = body ?? 'No Body';
+  final safeTitle = title ?? 'Health Notification';
+  final safeBody = body ?? '';
 
   try {
-    const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+    final AndroidNotificationDetails androidDetails =
+    AndroidNotificationDetails(
       'your_channel_id',
-      'your_channel_name',
+      'Health Notifications',
+      channelDescription: 'Health Alerts',
       importance: Importance.max,
       priority: Priority.high,
+
+      // THIS IS THE IMPORTANT PART
+      styleInformation: BigTextStyleInformation(
+        safeBody,
+        contentTitle: safeTitle,
+        htmlFormatContentTitle: false,
+        htmlFormatBigText: false,
+      ),
     );
 
-    const NotificationDetails platformDetails = NotificationDetails(
+    final NotificationDetails platformDetails = NotificationDetails(
       android: androidDetails,
-      iOS: DarwinNotificationDetails(),
+      iOS: const DarwinNotificationDetails(),
     );
 
     await flutterLocalNotificationsPlugin.show(
-      0,
+      DateTime.now().millisecondsSinceEpoch ~/ 1000,
       safeTitle,
       safeBody,
       platformDetails,
-      payload: 'notification_payload',
     );
-  } catch (e, st) {
-    print("Error showing notification: $e\n$st");
+  } catch (e) {
+    print(e);
   }
 }
+// Future<void> showNotification(String? title, String? body) async {
+//   if (kIsWeb) {
+//     print("Skipping local notifications on Web");
+//     return;
+//   }
+//
+//   final safeTitle = title ?? 'No Title';
+//   final safeBody = body ?? 'No Body';
+//
+//   try {
+//     const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+//       'your_channel_id',
+//       'your_channel_name',
+//       importance: Importance.max,
+//       priority: Priority.high,
+//     );
+//
+//     const NotificationDetails platformDetails = NotificationDetails(
+//       android: androidDetails,
+//       iOS: DarwinNotificationDetails(),
+//     );
+//
+//     await flutterLocalNotificationsPlugin.show(
+//       0,
+//       safeTitle,
+//       safeBody,
+//       platformDetails,
+//       payload: 'notification_payload',
+//     );
+//   } catch (e, st) {
+//     print("Error showing notification: $e\n$st");
+//   }
+// }
 

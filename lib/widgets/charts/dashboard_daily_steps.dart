@@ -14,11 +14,13 @@ import 'package:shimmer/shimmer.dart';
 import 'package:azpire_new/root/root.dart';
 
 class StepsChart extends StatefulWidget {
+  const StepsChart({super.key});
+
   @override
-  _StepsChartState createState() => _StepsChartState();
+  StepsChartState createState() => StepsChartState();
 }
 
-class _StepsChartState extends State<StepsChart> {
+class StepsChartState extends State<StepsChart> {
   List<StepsData> _stepsData = [];
   final List<String> daysOfWeek = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   bool _isLoading = false;
@@ -27,34 +29,41 @@ class _StepsChartState extends State<StepsChart> {
   String? mainDate;
   int? _tappedIndex;
   int? _tappedSteps;
+  int? target_steps,max_steps, day_target_steps;
 
   @override
   void initState() {
     super.initState();
-    Week_Chart(); // Fetch data on init
+    Day_Chart(); // Fetch data on init
   }
 
-  Future<void> Week_Chart() async {
-    setState(() => _isLoading = true);
+  Future<void> Day_Chart({bool isSilent = false}) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
+    if (mounted && !isSilent && _stepsData.isEmpty) setState(() => _isLoading = true);
     try {
-      final result = await _stepscontroller.Week_Chart(
+      final result = await _stepscontroller.Day_Chart(
         userId: user_id,
         date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
       );
 
-      setState(() {
-        mainDate = result['mainDate'];
-        //stespsvalue = result['recent_step'];
-        //milesValue = result['miles'];
-        //calValue = result['calories'];
-        _stepsData = result['chartData'];
-      });
+      for (var entry in result['step_intervals']) {
+        print("Interval: ${entry['interval']}, Total Steps: ${entry['total_steps']}");
+      }
+
+      if (mounted) {
+        setState(() {
+          mainDate = result['mainDate'];
+          _stepsData = result['chartData'];
+          target_steps = result['targetsteps'];
+          day_target_steps = result['targetsteps'];
+          max_steps = result['maxSteps'];
+        });
+      }
     } catch (e) {
-      print('Error loading weekly steps: $e');
+      print('Error loading Daily steps: $e');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted && !isSilent) setState(() => _isLoading = false);
     }
   }
 
@@ -146,6 +155,23 @@ class _StepsChartState extends State<StepsChart> {
         axisLine: const AxisLine(width: 1, color: Colors.grey),
         majorGridLines: const MajorGridLines(width: 0),
         //title: AxisTitle(text: 'Days'),
+        minimum: 0,
+        maximum: 24,
+        interval: 2,
+        axisLabelFormatter: (AxisLabelRenderDetails args) {
+          final value = args.value.toInt();
+          final label = value.toString(); // ✅ Always plain number
+          return ChartAxisLabel(
+            label,
+            TextStyle(
+                fontSize: 9,
+                fontWeight: FontWeight.bold,
+                color: Colors.black
+              // fontWeight: FontWeight.bold, // Optional
+              //color: Colors.black,
+            ),
+          );
+        },
         labelStyle: TextStyle(
             fontSize: 9,
             fontWeight: FontWeight.bold,

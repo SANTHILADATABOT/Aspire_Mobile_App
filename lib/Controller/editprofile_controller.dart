@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:azpire_new/View/profile.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -134,6 +135,14 @@ class EditProfileController {
         required File? shopImage,
         required void Function(String) showToast,
       }) async {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showCustomToast("Please check your Wi-Fi or mobile data connection");
+      return;
+    }
+
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
 
@@ -192,7 +201,8 @@ class EditProfileController {
           if (data['status'] == 'SUCCESS') {
             debugPrint('Profile updated successfully: $data');
             showToast('Profile Updated Successfully');
-            Get.to(() => Profile());
+            //Get.to(() => Profile());
+            Navigator.pop(context);
           } else {
             print('API response status: ${data['status']}');
             showToast('Failed to update profile. Please try again.');

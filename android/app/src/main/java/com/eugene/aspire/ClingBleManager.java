@@ -182,6 +182,7 @@ public class ClingBleManager {
     public static void connect(String name) {
 
         Log.e(TAG, "🔗 CONNECT CALLED with name → " + name);
+        MainActivity.mbDeviceConnecting = true;
 
         ClingSdk.stopScan();
         // Disconnect from any previously bound native device before connecting to a new one
@@ -192,7 +193,8 @@ public class ClingBleManager {
         BluetoothDevice device = deviceMap.get(name);
 
         if (device == null) {
-            Log.e(TAG, "❌ Device not found");
+            Log.w(TAG, "⚠️ Device not in cache map, falling back to connectQrDevice for name: " + name);
+            connectQrDevice(name, name);
             return;
         }
 
@@ -211,9 +213,162 @@ public class ClingBleManager {
                     @Override
                     public void onRegisterDeviceFailed(int code, String msg) {
                         Log.e(TAG, "❌ Register failed: " + msg);
+                        MainActivity.mbDeviceConnecting = false;
                     }
                 }
         );
+    }
+
+    // ================== REGISTER QR ==================
+
+    public static String formatScanCode(String rawCode) {
+        if (rawCode == null || rawCode.trim().isEmpty()) return "";
+        rawCode = rawCode.trim();
+        if (rawCode.contains("hicqrcode")) {
+            return rawCode;
+        }
+        if (rawCode.contains("hicling.com") || rawCode.contains("?c=") || rawCode.contains("&c=") || rawCode.startsWith("http")) {
+            try {
+                android.net.Uri uri = android.net.Uri.parse(rawCode);
+                String c = uri.getQueryParameter("c");
+                String m = uri.getQueryParameter("m");
+                String v = uri.getQueryParameter("v");
+                if (c != null && !c.isEmpty()) {
+                    return c + "," + (v != null ? v : "") + "," + (m != null ? m : "") + ",hicqrcode";
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "Error parsing QR URL: " + e.getMessage());
+            }
+        }
+        return rawCode;
+    }
+
+    public static String extractClingId(String rawCode) {
+        if (rawCode == null || rawCode.trim().isEmpty()) return "";
+        rawCode = rawCode.trim();
+        if (rawCode.contains("hicling.com") || rawCode.contains("?c=") || rawCode.contains("&c=") || rawCode.startsWith("http")) {
+            try {
+                android.net.Uri uri = android.net.Uri.parse(rawCode);
+                String c = uri.getQueryParameter("c");
+                if (c != null && !c.isEmpty()) return c;
+            } catch (Exception ignored) {}
+        }
+        if (rawCode.contains(",")) {
+            String[] parts = rawCode.split(",");
+            if (parts.length > 0 && !parts[0].isEmpty()) return parts[0];
+        }
+        return rawCode;
+    }
+
+    public static boolean registerDeviceByQr(String scanCode) {
+        Log.i(TAG, "[CLING_QR] Calling registerDeviceByQr with raw scanCode: " + scanCode);
+        MainActivity.mbDeviceConnecting = true;
+        ClingSdk.stopScan();
+        ClingSdk.disconnectDevice(true);
+        ClingSdk.setUserId(USER_ID);
+
+        String formattedCode = formatScanCode(scanCode);
+        String clingId = extractClingId(scanCode);
+        Log.i(TAG, "[CLING_QR] Formatted scan code: " + formattedCode + ", clingId: " + clingId);
+
+        boolean success = false;
+        if (formattedCode.contains("hicqrcode")) {
+            success = ClingSdk.registerDeviceByScanCode(formattedCode, USER_ID);
+            Log.i(TAG, "[CLING_QR] ClingSdk.registerDeviceByScanCode returned: " + success);
+        }
+
+        // Trigger BLE discovery connect for target device / suffix
+        connectQrDevice(formattedCode, clingId);
+
+        return success || (clingId != null && !clingId.isEmpty());
+    }
+
+    // ================== CONNECT QR ==================
+
+    public static void connectQrDevice(String qrPayload, String deviceId) {
+        Log.e(TAG, "🔗 CONNECT QR CALLED with payload → " + qrPayload + ", deviceId → " + deviceId);
+        MainActivity.mbDeviceConnecting = true;
+
+        ClingSdk.stopScan();
+        ClingSdk.disconnectDevice(true);
+        ClingSdk.setUserId(USER_ID);
+
+        final String targetName = (deviceId != null && !deviceId.isEmpty()) ? deviceId : qrPayload;
+        final String suffix4 = (targetName != null && targetName.length() >= 4)
+                ? targetName.substring(targetName.length() - 4)
+                : targetName;
+
+        // 1. If device is in deviceMap, register directly
+        BluetoothDevice device = targetName != null ? deviceMap.get(targetName) : null;
+        if (device != null) {
+            Log.e(TAG, "🚀 Registering cached device directly: " + targetName);
+            ClingSdk.registerDevice(
+                    USER_ID,
+                    device,
+                    new OnBleListener.OnRegisterDeviceListener() {
+                        @Override
+                        public void onRegisterDeviceSucceed() {
+                            Log.e(TAG, "✅ Register success");
+                        }
+
+                        @Override
+                        public void onRegisterDeviceFailed(int code, String msg) {
+                            Log.e(TAG, "❌ Register failed: " + msg);
+                        }
+                    }
+            );
+            return;
+        }
+
+        // 2. If device not in map, start a fast discovery scan matching targetName or suffix
+        Log.i(TAG, "🔍 Target device not yet in map, running discovery scan for target: " + targetName + ", suffix: " + suffix4);
+        ClingSdk.setClingDeviceType(ClingSdk.CLING_DEVICE_TYPE_ALL);
+        ClingSdk.startScan(10000, new OnBleListener.OnScanDeviceListener() {
+            @Override
+            public void onBleScanUpdated(Object o) {
+                if (o == null) return;
+                ArrayList<BluetoothDeviceInfo> devices = (ArrayList<BluetoothDeviceInfo>) o;
+                for (BluetoothDeviceInfo d : devices) {
+                    BluetoothDevice dev = d.getmBleDevice();
+                    if (dev == null) continue;
+                    String devName = dev.getName();
+                    String devMac = dev.getAddress();
+                    if (devName != null) {
+                        deviceMap.put(devName, dev);
+                        boolean matchesName = targetName != null && devName.equalsIgnoreCase(targetName);
+                        boolean matchesSuffix = suffix4 != null && (devName.endsWith(suffix4) || devName.contains(suffix4));
+                        boolean matchesMac = devMac != null && targetName != null &&
+                                (devMac.equalsIgnoreCase(targetName) || devMac.replace(":", "").equalsIgnoreCase(targetName));
+
+                        if (matchesName || matchesSuffix || matchesMac) {
+                            Log.i(TAG, "🎯 Found target device in scan: " + devName + " (MAC=" + devMac + ")");
+                            ClingSdk.stopScan();
+                            final String finalDevName = devName;
+                            ClingSdk.registerDevice(
+                                    USER_ID,
+                                    dev,
+                                    new OnBleListener.OnRegisterDeviceListener() {
+                                        @Override
+                                        public void onRegisterDeviceSucceed() {
+                                            Log.e(TAG, "✅ Register success for dev: " + finalDevName);
+                                            notifyPaired(finalDevName);
+                                        }
+
+                                        @Override
+                                        public void onRegisterDeviceFailed(int code, String msg) {
+                                            Log.e(TAG, "❌ Register failed: " + msg);
+                                            MainActivity.mbDeviceConnecting = false;
+                                        }
+                                    }
+                            );
+                            return;
+                        }
+                    }
+                }
+            }
+        });
+
+
     }
     // ================== PAIR EVENT ==================
 
@@ -230,40 +385,41 @@ public class ClingBleManager {
         }
     }
 
-    // ================== DEREGISTER ==================
 
-    public static void deregisterDevice() {
 
-        Log.i(TAG, "🔴 DEREGISTER CALLED");
+public static void deregisterDevice() {
 
-        // 1. Clear local local map
-        deviceMap.clear();
+    Log.i(TAG, "🔴 DEREGISTER CALLED");
 
-        // 2. Stop any active scanning
-        ClingSdk.stopScan();
+    // 1. Clear local local map
+    deviceMap.clear();
 
-        // 3. Perform SDK deregistration (while potentially still connected)
-        ClingSdk.deregisterDevice(
-                new OnBleListener.OnDeregisterDeviceListener() {
+    // 2. Stop any active scanning
+    ClingSdk.stopScan();
 
-                    @Override
-                    public void onDeregisterDeviceSucceed() {
-                        Log.i(TAG, "✅ Device deregistered successfully");
-                        // 4. Force permanent disconnect ONLY after deregister signals are sent
-                        ClingSdk.disconnectDevice(false);
-                        // 5. Clear SDK internal database to simulate uninstall amnesia
-                        ClingSdk.clearDatabase();
-                    }
+    // 3. Perform SDK deregistration (while potentially still connected)
+    ClingSdk.deregisterDevice(
+            new OnBleListener.OnDeregisterDeviceListener() {
 
-                    @Override
-                    public void onDeregisterDeviceFailed(int code, String msg) {
-                        Log.e(TAG, "❌ Deregister failed: " + code + " " + msg);
-                        // Even if it fails, we should probably disconnect if force unpairing
-                        ClingSdk.disconnectDevice(false);
-                    }
+                @Override
+                public void onDeregisterDeviceSucceed() {
+                    Log.i(TAG, "✅ Device deregistered successfully");
+                    // 4. Force permanent disconnect ONLY after deregister signals are sent
+                    ClingSdk.disconnectDevice(false);
+                    // 5. Clear SDK internal database to simulate uninstall amnesia
+                    ClingSdk.clearDatabase();
                 }
-        );
-    }
+
+                @Override
+                public void onDeregisterDeviceFailed(int code, String msg) {
+                    Log.e(TAG, "❌ Deregister failed: " + code + " " + msg);
+                    // Even if it fails on BLE packet exchange, disconnect and clear internal database
+                    ClingSdk.disconnectDevice(false);
+                    ClingSdk.clearDatabase();
+                }
+            }
+    );
+}
 
     // ================== CLEAR NATIVE CACHE (LOGOUT) ==================
 
@@ -274,5 +430,6 @@ public class ClingBleManager {
         ClingSdk.disconnectDevice(false);
         // Force the SDK Native database to forget GE F5DE
         ClingSdk.clearDatabase();
+        //MainActivity.mbDeviceConnecting = false;
     }
 }

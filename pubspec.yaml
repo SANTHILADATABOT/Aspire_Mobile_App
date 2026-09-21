@@ -33,7 +33,9 @@ dependencies:
   flutter_otp_text_field: ^1.0.1
   fl_chart: ^0.69.0
   provider: ^6.0.0
-  http: ^0.13.3
+  http: ^1.6.0
+  timezone: ^0.9.4
+  flutter_timezone: ^5.1.0
 #  fluttertoast: ^8.2.8
   fluttertoast: ^9.0.0
   flutter_advanced_drawer: ^1.3.6
@@ -81,6 +83,12 @@ dependencies:
   precached_network_image: ^1.3.0
   health: ^13.2.1
   huawei_health: ^6.16.0+300
+  expandable_page_view: ^1.3.0
+  flutter_time_picker_spinner: ^2.0.0
+  flutter_typeahead: ^6.0.0
+  flutter_screenutil: ^5.9.3
+  internet_connection_checker_plus: ^3.1.1
+  mobile_scanner: ^6.0.4
 
 
 dev_dependencies:
@@ -118,6 +126,7 @@ flutter:
   assets:
     - assets/gif/
     - assets/animations/Animation - 1745240530481.json
+    - assets/animations/
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

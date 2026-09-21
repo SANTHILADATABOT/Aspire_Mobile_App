@@ -1,0 +1,25 @@
+--- ios/Runner/AppDelegate.swift
++++ ios/Runner/AppDelegate.swift
+@@ -438,20 +438,21 @@
+     private func connectDevice(deviceID: String) {
+         if isConnecting { return }
+-        isConnecting = true
+         
++        let trimmedDeviceID = String(deviceID.suffix(4))
++
+         UserDefaults.standard.set(deviceID, forKey: "clingid")
+         UserDefaults.standard.synchronize()
+ 
+-        ClingBLEModel.updateBondUid(1001, clingID: deviceID)
++        ClingBLEModel.updateBondUid(1001, clingID: trimmedDeviceID)
++
++        if ClingBLEModel.isDConnected() {
++            self.methodChannel?.invokeMethod("onDeviceConnected", arguments: nil)
++            return
++        }
++        
++        isConnecting = true
++
+         self.bleModel?.setClingDeviceStyle(.deviceAll)
+         self.bleModel?.startDiscoveryDevice()
+ 

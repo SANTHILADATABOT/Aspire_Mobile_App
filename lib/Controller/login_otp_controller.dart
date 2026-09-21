@@ -5,13 +5,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:azpire_new/View/bluetoothscreen.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timer_count_down/timer_controller.dart';
+import 'package:azpire_new/questionnaire/screens/questionnaire_check_loading_screen.dart';
 import 'package:oktoast/oktoast.dart';
 import '../root/root.dart';
 
@@ -113,6 +114,14 @@ class LoginOtpController {
     required CountdownController controller,
     required String newotp,
   }) async {
+
+    // final bool hasInternet = await checkInternetConnection();
+    //
+    // if (!hasInternet) {
+    //   showCustomToast("Please check your Wi-Fi or mobile data connection");
+    //   return;
+    // }
+
     final String url = '$root/login_resend_otp';
     final Map<String, String> userData = {
       'mobile_no': mobileno,
@@ -229,6 +238,13 @@ class LoginOtpController {
     String? newOtp, required String user, required String mobileOTP,
   }) async {
 
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showCustomToast("Please check your Wi-Fi or mobile data connection");
+      return;
+    }
+
     if (enteredOtp == null || enteredOtp.trim().isEmpty) {
       showToast("Please enter OTP");
       return;
@@ -259,22 +275,47 @@ print("userType $userType");
     };
 
     try {
+
+      print("========== OTP VERIFY ==========");
+      print("Entered OTP : $enteredOtp");
+      print("Mobile No   : $mobileno");
+      print("User Type   : $userType");
+      print("Token       : $token");
+      print("Request Body: $userData");
+
+      // final response = await http.post(
+      //     Uri.parse(url),
+      //     headers: {
+      //       'Content-Type': 'application/x-www-form-urlencoded',
+      //     },
+      //     body: userData)
+      //     .timeout(Duration(seconds: 10),
+      //   onTimeout: () {
+      //     // Just show toast, no need to throw
+      //     //showCustomToast("Time Out");
+      //     // Return a dummy response so code continues
+      //     throw TimeoutException("Request Timeout");
+      //   },
+      // );
+
       final response = await http.post(
-          Uri.parse(url),
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-          },
-          body: userData)
-          .timeout(Duration(seconds: 10),
+        Uri.parse(url),
+        headers: {
+          "Content-Type": "application/json",
+           "Accept": "application/json",
+        },
+        body: jsonEncode(userData),
+      ).timeout(
+        const Duration(seconds: 10),
         onTimeout: () {
-          // Just show toast, no need to throw
-          //showCustomToast("Time Out");
-          // Return a dummy response so code continues
           throw TimeoutException("Request Timeout");
         },
       );
 
       print("login_otp_verify_response1:${response.body}");
+
+      print("OTP_Status Code : ${response.statusCode}");
+      print("OTP_Response    : ${response.body}");
 
       if (response.statusCode == 200) {
         print("Login response1:${response.body}");
@@ -301,11 +342,17 @@ print("userType $userType");
 
           showToast("OTP Verified Successfully");
           controller.pause();
-          //Get.to(()=> DashboardScreen(deviceID: ''));
-          Get.offAll(() => BluetoothPair());
-        } else {
-          showToast("OTP Mismatch. Please try again.");
+          Get.offAll(() => const QuestionnaireCheckLoadingScreen(
+                deviceId: '',
+                replaceAll: true,
+              ));
         }
+        else {
+          showToast(jsonResponse["message"] ?? "OTP verification failed");
+        }
+        // } else {
+        //   showToast("OTP Mismatch. Please try again.");
+        // }
       } else {
         showToast("Request failed with status: ${response.statusCode}");
       }
@@ -325,6 +372,14 @@ print("userType $userType");
   }
 
   Future<void> otpTimeout({required String mobileno}) async {
+
+    // final bool hasInternet = await checkInternetConnection();
+    //
+    // if (!hasInternet) {
+    //   showCustomToast("Please check your Wi-Fi or mobile data connection");
+    //   return;
+    // }
+
     final String url = '$root/otp_timeout';
 
     final Map<String, String> userData = {

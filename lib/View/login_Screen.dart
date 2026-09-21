@@ -191,7 +191,7 @@ class _LoginScreenState extends State<LoginScreen> {
           FocusScope.of(context).unfocus();
         },
         child: Scaffold(
-          backgroundColor: AppColors.White,
+          backgroundColor: AppColors.updatedcolor,
           body: Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.0),
             child: Center(
@@ -207,84 +207,102 @@ class _LoginScreenState extends State<LoginScreen> {
                       //   height: size.height * 0.15,
                       //   fit: BoxFit.cover,
                       // ):
-                      Image.asset(
-                        "assets/gif/logo.gif",
-                        height: size.height * 0.15,
-                        fit: BoxFit.cover,
-                      ),
-                      SizedBox(height: 20),
-                      Text(AppText.aspireTitle,
-                          style: Apptextstyle.s20wbcothers),
-                      SizedBox(height: 30),
-                      Text(
-                       AppText.login,
-                        style: Apptextstyle.s20wbcothers
-                      ),
-                      SizedBox(height: 40),
-                      Align(
-                        alignment: Alignment.centerLeft,
+                      Container(
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 30.0),
-                          child: Text(
-                           AppText.mobileno,
-                            style: Apptextstyle.s13wbcgery,
+
+                          padding: const EdgeInsets.all(8.0),
+                          child: Image.asset(
+                            "assets/gif/logo.gif",
+                            height: size.height * 0.15,
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 30),
+                      SizedBox(height: 20),
+                      Text(AppText.aspireTitle,
+                          style: Apptextstyle.s20wbcothers.copyWith(color: AppColors.White)),
+                      SizedBox(height: 30),
+                      Container(
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+
                         child: Column(
                           children: [
-                          CustomPhoneField(
-                          initialCountryCode: AppText.country,
-                          isPhoneValid: _isPhoneValid,
-                          onChanged: (number, isValid) {
-                            setState(() {
-                              completePhoneNumber = number;
-                              _isPhoneValid = isValid;
-                            });
-                          }, onEnterPressed: () {
-                            login();
-                          },
-                        ),
-                            SizedBox(height: 25),
-                            isLoading == false
-                                ? MyButton(
-                              press: () {
-                                login();
-                              },
-                              text: AppText.generateotp,
-                            )
-                                : Center(child: Image.asset(
-                              Appimages.applogo,
-                              height: size.height*0.07,
-                              fit: BoxFit.contain,
-                            ),),
+
                             SizedBox(height: 20),
-                            Text(AppText.OR, style: Apptextstyle.s16wncothers),
-                            SizedBox(height: 20),
-                            GestureDetector(
-                              onTap: () {
-                                Get.to(() => EmailScreen());
-                              },
-                              child: TextTitle(
-                                  title: AppText.emailsignup,
-                                  color: AppColors.others),
+                            Text(
+                             AppText.login,
+                              style: Apptextstyle.s20wbcothers
                             ),
-                            SizedBox(height: 100),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(AppText.dontHaveAccount,
-                                    style: Apptextstyle.s13wbcgrey),
-                                TextButton(
-                                    onPressed: () {
-                                      Get.to(() => SignupScreen());
+                            SizedBox(height: 20),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                                child: Text(
+                                 AppText.mobileno,
+                                  style: Apptextstyle.s13wbcgery,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 30),
+                              child: Column(
+                                children: [
+                                CustomPhoneField(
+                                initialCountryCode: AppText.country,
+                                isPhoneValid: _isPhoneValid,
+                                onChanged: (number, isValid) {
+                                  setState(() {
+                                    completePhoneNumber = number;
+                                    _isPhoneValid = isValid;
+                                  });
+                                }, onEnterPressed: () {
+                                  login();
+                                },
+                              ),
+                                  SizedBox(height: 25),
+                                  isLoading == false
+                                      ? MyButton(
+                                    press: () {
+                                      login();
                                     },
-                                    child: Text(AppText.SIGNUP,
-                                        style: Apptextstyle.s13wncblue))
-                              ],
-                            )
+                                    text: AppText.generateotp,
+                                  )
+                                      : Center(child: Image.asset(
+                                    Appimages.applogo,
+                                    height: size.height*0.07,
+                                    fit: BoxFit.contain,
+                                  ),),
+                                  SizedBox(height: 20),
+                                  Text(AppText.OR, style: Apptextstyle.s16wncothers),
+                                  SizedBox(height: 20),
+                                  GestureDetector(
+                                    onTap: () {
+                                      Get.to(() => EmailScreen());
+                                    },
+                                    child: TextTitle(
+                                        title: AppText.emailsignup,
+                                        color: AppColors.others),
+                                  ),
+                                  SizedBox(height: 100),
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(AppText.dontHaveAccount,
+                                          style: Apptextstyle.s13wbcgrey),
+                                      TextButton(
+                                          onPressed: () {
+                                            Get.to(() => SignupScreen());
+                                          },
+                                          child: Text(AppText.SIGNUP,
+                                              style: Apptextstyle.s13wncblue))
+                                    ],
+                                  )
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       )

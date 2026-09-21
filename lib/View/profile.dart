@@ -4,6 +4,7 @@ import 'package:animated_notch_bottom_bar/animated_notch_bottom_bar/animated_not
 import 'package:azpire_new/View/Dashboard_screen.dart';
 import 'package:azpire_new/Controller/profile_controller.dart';
 import 'package:azpire_new/View/edit_profile.dart';
+import 'package:azpire_new/utils/app_color.dart';
 import 'package:azpire_new/utils/appimages.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
 import 'package:azpire_new/widgets/CustomBottomNavBar.dart';
@@ -90,16 +91,17 @@ class _ProfileState extends State<Profile> {
     Size size = MediaQuery.of(context).size;
 
     return WillPopScope(
-      // onWillPop: () async {
-      //   Get.to(() => DashboardScreen(deviceID: _registeredDevice!));
-      //   return true;
-      // },
       onWillPop: () async {
-        bool shouldExit = await showExitConfirmationDialog(context);
-        return shouldExit;
+        //Get.to(() => DashboardScreen(deviceID: _registeredDevice!));
+       Get.back();
+        return true;
       },
+      // onWillPop: () async {
+      //   bool shouldExit = await showExitConfirmationDialog(context);
+      //   return shouldExit;
+      // },
       child: Scaffold(
-          backgroundColor: Color(0xFFffffff),
+          backgroundColor: AppColors.updatedcolor,
         appBar: AppBar(
           centerTitle: true,
           title: Row(
@@ -108,34 +110,47 @@ class _ProfileState extends State<Profile> {
               Text(
                 textAlign: TextAlign.center,
                 AppText.profile,
-                style:Apptextstyle.s18wbap
+                style:Apptextstyle.s18wbap.copyWith(color: AppColors.White)
               ),
-              TextButton(
-                onPressed: () { Get.to(() => EditProfile()); },
-                child: Text( AppText.edit,
-                  style:Apptextstyle.s18wbap
-                // style: TextStyle(
-                //   color: Color(0xFF0D37CD),
-                //   fontSize: 17,
-                // ),),
-              ),
+              GestureDetector(
+                onTap: () {
+                  Get.to(() => EditProfile());
+                  //Get.back();
+                },
+                child: Container(
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(4),gradient: AppColors.button,),
+                  child:
+                  // Text(
+                    // onPressed: () { Get.to(() => EditProfile()); },
+                    // child:
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+                      child: Text( AppText.edit,
+                        style:Apptextstyle.s18wbap.copyWith(color: AppColors.White)
+                      // style: TextStyle(
+                      //   color: Color(0xFF0D37CD),
+                      //   fontSize: 17,
+                      // ),),
+                                        // ),
+                                        ),
+                    ),
+                ),
               )
             ],
           ),
-          backgroundColor: Color(0xFFffffff),
+          backgroundColor:AppColors.updatedcolor,
           leading: IconButton(
-            icon: Icon(Icons.arrow_back_ios),
+            icon: Icon(Icons.arrow_back_ios, color: AppColors.White),
             onPressed: () {
-              Get.to(() => DashboardScreen(deviceID:_registeredDevice ?? ''));
-
+              Get.back();
             },
           ),
         ),
         body: isLoading ? buildShimmer() : buildProfileDetails(context),
           // bottomNavigationBar: CustomBottomNavBar(controller: _controller)
-        bottomNavigationBar: (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
-            ? CustomBottomNavBar(controller: _controller)
-            : null,
+        // bottomNavigationBar: (!kIsWeb && (Platform.isAndroid || Platform.isIOS))
+        //     ? CustomBottomNavBar(controller: _controller)
+        //     : null,
       ),
     );
   }
@@ -211,12 +226,13 @@ class _ProfileState extends State<Profile> {
             SizedBox(height: 20),
             Container(
             decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(25)),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xffbae9f7), Color(0xffbcf5e6)],
-          ),
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+          color: AppColors.White,
+          // gradient: LinearGradient(
+          //   begin: Alignment.topLeft,
+          //   end: Alignment.bottomRight,
+          //   colors: [Color(0xffbae9f7), Color(0xffbcf5e6)],
+          // ),
         ),
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -227,8 +243,8 @@ class _ProfileState extends State<Profile> {
                     profilelist(AppText.DOB, dob),
                     profilelist(AppText.age, age),
                     profilelist(AppText.sex, sex),
-                    profilelist(AppText.height, height),
-                    profilelist(AppText.weightkg, weight),
+                    // profilelist(AppText.height, height),
+                    // profilelist(AppText.weightkg, weight),
                     profilelist(AppText.mobno, mobile_no),
                     profilelist(AppText.email, email),
                   ],
@@ -251,7 +267,7 @@ class _ProfileState extends State<Profile> {
             children: [
               Text(
                 title,
-                style: TextStyle(fontWeight: FontWeight.w400, fontSize: 15),
+                style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
               ),
               Container(
                 width: 180,
@@ -259,7 +275,7 @@ class _ProfileState extends State<Profile> {
                   alignment: Alignment.centerRight,
                   child: Text(
                     value ?? '',
-                    style: TextStyle(fontWeight: FontWeight.w400,fontSize: 15,color: Colors.grey.shade700,),
+                    style: TextStyle(fontWeight: FontWeight.w500,fontSize: 15,color: Colors.grey.shade700,),
                   ),
                 ),
               ),

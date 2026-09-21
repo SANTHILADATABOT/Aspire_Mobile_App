@@ -15,267 +15,14 @@ import 'package:hive/hive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:azpire_new/Controller/AdminController.dart';
 
-// class SyncService {
-//
-//   Timer? _periodicSyncTimer; // 2-minute periodic sync timer
-//   final Duration periodicSyncDuration = Duration(minutes: 2);
-//   Timer? _debounceTimer;
-//   final Duration debounceDuration = Duration(seconds: 5);
-//   bool isSyncInProgress = false;
-//   final Function(String) updateMessage;
-//   final Function(Map<String, dynamic>) onDailyDataReceived;
-//   final VoidCallback onSyncComplete;
-//   final bool shouldSync;
-//   static const platform = MethodChannel('cling_sdk');
-//   Timer? _retrySyncTimer;
-//   final Duration retryDuration = Duration(minutes: 5);
-//
-//
-//   SyncService({
-//     required this.updateMessage,
-//     required this.onDailyDataReceived,
-//     required this.onSyncComplete,
-//     required this.shouldSync,
-//   });
-//
-//   void startSync() async {
-//     if (!shouldSync || isSyncInProgress) return;
-//
-//     isSyncInProgress = true;
-//
-//     final clingHandler = ClingChannelHandler();
-//
-//     clingHandler.onDailyData = (data) async {
-//       updateMessage("📥 Received daily data");
-//
-//       onDailyDataReceived(data);
-//
-//       await _sendHeartRateToAPI(
-//         heartRate: data['heartRate']?.toInt() ?? 0,
-//         totalSteps: data['totalSteps']?.toInt() ?? 0,
-//         systolicBP: data['iBPHigh']?.toInt() ?? 0,
-//         diastolicBP: data['iBPLow']?.toInt() ?? 0,
-//         totalSleep: data['totalSleep']?.toInt() ?? 0,
-//         totalspo2: data['spo2']?.toInt() ?? 0
-//       );
-//     };
-//
-//     clingHandler.onMinuteData = (List<dynamic> list) async {
-//       if (list.isEmpty) return;
-//
-//       final box = await Hive.openBox<MinuteData>('minute_data_box');
-//       final newItems = list.map((e) => MinuteData(data: Map<String, dynamic>.from(e))).toList();
-//       await box.addAll(newItems);
-//
-//       print("✅ Stored ${newItems.length} minute records in Hive");
-//
-//       await _triggerDebouncedSync();
-//       await _twominutessync();
-//       // ⏳ Start debounce logic
-//     };
-//   }
-//
-//
-//
-//   Future<void> syncDeviceData() async {
-//     try {
-//       await platform.invokeMethod('syncDeviceData');
-//     } on PlatformException catch (e) {
-//       print("Failed to sync data: ${e.message}");
-//     }
-//   }
-//
-//   Future <void> _twominutessync() async{
-//     print(" Started 2-minute sync timer");
-//     _periodicSyncTimer?.cancel(); // Cancel if already running
-//
-//     _periodicSyncTimer = Timer.periodic(periodicSyncDuration, (timer) async {
-//       print("2-minute timer triggered syncDeviceData");
-//       await syncDeviceData();
-//       await _syncHiveDataToApi();
-//     });
-//
-//
-//   }
-//
-//
-//   Future <void> _triggerDebouncedSync() async {
-//     _debounceTimer?.cancel();
-//     _debounceTimer = Timer(debounceDuration, () async {
-//       print("No new data in last 3 seconds — syncing to API");
-//       await _syncHiveDataToApi();
-//     });
-//   }
-//
-//   Future<void> _syncHiveDataToApi() async {
-//     final box = await Hive.openBox<MinuteData>('minute_data_box');
-//     final allData = box.values.map((e) => e.data).toList();
-//
-//     if (allData.isEmpty) {
-//       isSyncInProgress = false;
-//       return;
-//     }
-//
-//     final success = await sendBulkMinuteDataToApi(allData);
-//
-//     if (success) {
-//       print("✅ Sync success: $success");
-//       await box.clear();
-//       print("Cleared synced data from Hive:$success");
-//       onSyncComplete();
-//
-//       // Cancel any scheduled retry on success
-//       _retrySyncTimer?.cancel();
-//       _retrySyncTimer = null;
-//     } else {
-//       print("Sync failed, retrying in 5 minutes...");
-//       // Cancel existing retry timer if it's already running
-//       _retrySyncTimer?.cancel();
-//
-//       // Schedule retry after 5 minutes
-//       _retrySyncTimer = Timer(retryDuration, () async {
-//         print("Retrying sync after 5 minutes...");
-//         await _syncHiveDataToApi();
-//       });
-//     }
-//
-//     isSyncInProgress = false;
-//   }
-//
-//
-//   Future<void> _sendHeartRateToAPI({
-//     required int heartRate,
-//     required int totalSteps,
-//     required int systolicBP,
-//     required int diastolicBP,
-//     required int totalSleep,
-//     required int totalspo2,
-//   }) async {
-//     final SharedPreferences prefs = await SharedPreferences.getInstance();
-//     var user_id = prefs.getString('user_id') ?? "";
-//     print("sendHeartRateToAPI");
-//     final url = Uri.parse("$root/health_variable/add");
-//
-//     final body = {
-//       "heart_rate": heartRate.toString(),
-//       "user_id": user_id,
-//       "datetime": DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now()),
-//       "blood_pressure_systolic": systolicBP.toString(),
-//       "blood_pressure_diastolic": diastolicBP.toString(),
-//       "no_of_steps": totalSteps.toString(),
-//       "sleep": totalSleep.toString(),
-//       "spo2" : totalspo2.toString(),
-//
-//       "weight": "50",
-//       "datetime_now": DateFormat('yyyy-MM-dd').format(DateTime.now()),
-//     };
-//
-//     print("spo2_data:$body");
-//
-//     try {
-//       final response = await http.post(
-//         url,
-//         headers: {"Content-Type": "application/x-www-form-urlencoded"},
-//         body: body,
-//       );
-//
-//       print("DailyData API response: ${response.body}");
-//
-//       if (response.statusCode == 200 || response.statusCode == 201) {
-//         final jsonResponse = jsonDecode(response.body);
-//
-//         if (jsonResponse['status'] == 'SUCCESS') {
-//           print("DailyData data sent successfully: ${jsonResponse['message'] ?? 'Success'}");
-//         } else {
-//           print("API responded but status is not SUCCESS: ${jsonResponse['status']}");
-//         }
-//       } else {
-//         print("Retry after 5 minutes if the request fails: ${response.statusCode}");
-//         // Retry after 5 minutes if the request fails
-//         await _retrySendHeartRateToAPI(heartRate, totalSteps, systolicBP, diastolicBP, totalSleep,totalspo2);
-//       }
-//     } catch (e) {
-//       print("Error sending DailyData: $e");
-//       // // Retry after 5 minutes if there is an error
-//       // await _retrySendHeartRateToAPI(heartRate, totalSteps, systolicBP, diastolicBP, totalSleep);
-//     }
-//   }
-//
-//   Future<void> _retrySendHeartRateToAPI(
-//       int heartRate,
-//       int totalSteps,
-//       int systolicBP,
-//       int diastolicBP,
-//       int totalSleep,
-//       int totalspo2
-//       ) async {
-//     print("Retrying in 5 minutes...");
-//     // Wait for 5 minutes before retrying the API call
-//     await Future.delayed(Duration(minutes: 5));
-//     // Retry sending the heart rate data
-//     await _sendHeartRateToAPI(
-//       heartRate: heartRate,
-//       totalSteps: totalSteps,
-//       systolicBP: systolicBP,
-//       diastolicBP: diastolicBP,
-//       totalSleep: totalSleep,
-//       totalspo2: totalspo2
-//     );
-//   }
-//
-//
-//   Future<bool> sendBulkMinuteDataToApi(List<Map<String, dynamic>> dataList) async {
-//     print("sendBulkMinuteDataToApi");
-//     final SharedPreferences prefs = await SharedPreferences.getInstance();
-//     var user_id = prefs.getString('user_id') ?? "";
-//     final url = Uri.parse('$root/minute_health_variable/add');
-//
-//     try {
-//       final response = await http.post(
-//         url,
-//         headers: {"Content-Type": "application/json"},
-//         body: jsonEncode({"user_id": user_id, "data": dataList}),
-//       );
-//
-//       print("Minute data API response: ${response.body}");
-//
-//       if (response.statusCode == 200 || response.statusCode == 201) {
-//         final jsonResponse = jsonDecode(response.body);
-//
-//         if (jsonResponse['status'] == "SUCCESS") {
-//           print("Success message: ${jsonResponse['message'] ?? 'Data sent successfully'}");
-//           return true;
-//         } else {
-//           print("API responded but status is not SUCCESS: ${jsonResponse['status']}");
-//           return false;
-//         }
-//       } else {
-//         print("Failed to send data. Status code: ${response.statusCode}");
-//         return false;
-//       }
-//     } catch (e) {
-//       print("Error sending minute data: $e");
-//       return false;
-//     }
-//   }
-//
-//
-//   void dispose() {
-//     _debounceTimer?.cancel();
-//     _periodicSyncTimer?.cancel();
-//     _retrySyncTimer?.cancel();
-//   }
-// }
+
 
 class SyncService {
-  Timer? _periodicSyncTimer; // 2-minute periodic sync timer
-  final Duration periodicSyncDuration = const Duration(minutes: 2);
+  static Timer? _periodicSyncTimer; // 2-minute periodic sync timer
+  static DateTime? _lastSyncTime;
+  static const Duration periodicSyncDuration = Duration(minutes: 2);
 
-  Timer? _debounceTimer;
-  final Duration debounceDuration = const Duration(seconds: 5);
-
-  bool isSyncInProgress = false;
-  bool _isTwoMinTimerStarted = false;
+  final SyncManager _syncManager = SyncManager();
 
   final Function(String) updateMessage;
   final Function(Map<String, dynamic>) onDailyDataReceived;
@@ -286,13 +33,12 @@ class SyncService {
 // 🤖 Android
   static const MethodChannel _androidChannel = MethodChannel('cling/methods');
 
-  Timer? _retrySyncTimer;
-  final Duration retryDuration = const Duration(minutes: 5);
   StreamSubscription? _minuteSub;
   StreamSubscription? _dailySub;
   static const _minuteChannel = EventChannel('cling/minute_data');
   static const _dailyChannel = EventChannel('cling/daily_total');
   final VoidCallback onDashboardRefresh;
+  final Function(bool)? onSyncStateChanged;
 
   SyncService({
     required this.updateMessage,
@@ -300,7 +46,10 @@ class SyncService {
     required this.onSyncComplete,
     required this.shouldSync,
     required this.onDashboardRefresh,
+    this.onSyncStateChanged,
   });
+
+  final HiveDailySyncRepository _dailyRepository = HiveDailySyncRepository();
 
   // 🔹 ENTRY POINT
   void startSync() async {
@@ -314,46 +63,37 @@ class SyncService {
 
       onDailyDataReceived(data);
 
-      await _sendHeartRateToAPI(
-        heartRate: data['heartRate']?.toInt() ?? 0,
-        totalSteps: data['totalSteps']?.toInt() ?? 0,
-        systolicBP: data['iBPHigh']?.toInt() ?? 0,
-        diastolicBP: data['iBPLow']?.toInt() ?? 0,
-        totalSleep: data['totalSleep']?.toInt() ?? 0,
-        totalspo2: data['spo2']?.toInt() ?? 0,
-      );
+      await _processDailyData(data);
 
       // 🔗 Mirror to Health Connect (Android compliance) - NON-BLOCKING
       _syncToHealthConnectBackground(data);
+
+      onDashboardRefresh();
     };
 
     // ---------------- MINUTE DATA ----------------
     clingHandler.onMinuteData = (List<dynamic> list) async {
       if (list.isEmpty) return;
 
-      final box = await Hive.openBox<MinuteData>('minute_data_box');
-
-      final newItems = list
-          .map((e) => MinuteData(data: Map<String, dynamic>.from(e)))
-          .toList();
-
-      await box.addAll(newItems);
-
-      print("✅ Stored ${newItems.length} minute records in Hive");
-
-      // Keep only 1 week data
-      // await _retainOneWeekData(box);
-
-      // Debounced API sync
-      await _triggerDebouncedSync();
+      await _syncManager.processIncomingBatch(list, _apiUploaderWrapper);
 
       // 🔗 Mirror bulk data to Health Connect - NON-BLOCKING
-      _syncBulkToHealthConnectBackground(newItems.map((e) => e.data).toList());
+      final newItemsList = list.map((e) => Map<String, dynamic>.from(e)).toList();
+      _syncBulkToHealthConnectBackground(newItemsList);
     };
 
-    // 🔥 NEW: Trigger first sync and start periodic timer immediately
-    print("🚀 Initializing startup sync and starting 2-minute timer");
-    await syncDeviceData();
+    // 🔥 Trigger immediate sync ONLY if never synced or >2 mins (120s) since last sync
+    final now = DateTime.now();
+    final bool shouldTriggerImmediate = _lastSyncTime == null ||
+        now.difference(_lastSyncTime!).inSeconds >= 120;
+
+    if (shouldTriggerImmediate) {
+      print("🚀 Initializing sync (last sync: ${_lastSyncTime != null ? '${now.difference(_lastSyncTime!).inSeconds}s ago' : 'never'})");
+      _lastSyncTime = now;
+      await syncDeviceData();
+    } else {
+      print("⏳ Skipping immediate sync; last sync was only ${now.difference(_lastSyncTime!).inSeconds}s ago. Standing 2-min timer active.");
+    }
     _startTwoMinuteTimerOnce();
   }
 
@@ -396,14 +136,13 @@ class SyncService {
     return null;
   }
 
-  // // ---------------- WATCH SYNC COMPLETED ----------------
-  // clingHandler.onWatchSyncCompleted = () {
-  //   print("⌚ Watch sync completed");
-  //   _startTwoMinuteTimerOnce();
-  // };
-
   Future<void> syncDeviceData() async {
     try {
+      onSyncStateChanged?.call(true);
+
+      // 🔁 Retry any pending Daily Data records stored in Hive
+      await retryPendingDailyData();
+
       if (isIOS) {
         print("🍎 iOS → syncDeviceData()");
         await platform.invokeMethod('syncDeviceData');
@@ -413,100 +152,148 @@ class SyncService {
       }
     } on PlatformException catch (e) {
       print("Failed to sync data: ${e.message}");
+      onSyncStateChanged?.call(false);
     }
+  }
+
+  Future<bool> _apiUploaderWrapper(List<Map<String, dynamic>> dataList) async {
+    final success = await sendBulkMinuteDataToApi(dataList);
+    if (success) {
+      _lastSyncTime = DateTime.now();
+      onSyncComplete();
+      onDashboardRefresh();
+    }
+    return success;
+  }
+
+  Future<void> flushPendingDataAndRefresh() async {
+    print("🚀 Flushing any pending data from Hive and refreshing dashboard");
+    await _syncManager.uploadPendingBatches(_apiUploaderWrapper);
+    onDashboardRefresh();
   }
 
   // 🔹 START 2-MIN TIMER (ONLY ONCE)
   void _startTwoMinuteTimerOnce() {
-    if (_isTwoMinTimerStarted) return;
+    if (_periodicSyncTimer != null && _periodicSyncTimer!.isActive) return;
 
-    print("⏱️ Started 2-minute sync timer");
-    _isTwoMinTimerStarted = true;
+    print("⏱️ Started standing 2-minute periodic sync timer");
 
     _periodicSyncTimer = Timer.periodic(periodicSyncDuration, (timer) async {
-      print("⏰ 2-minute timer triggered");
-
+      print("⏰ 2-minute periodic sync timer triggered");
+      _lastSyncTime = DateTime.now();
       await syncDeviceData();
-      await _syncHiveDataToApi();
+      await _syncManager.uploadPendingBatches(_apiUploaderWrapper);
     });
   }
 
-  // 🔹 DEBOUNCE API CALL
-  Future<void> _triggerDebouncedSync() async {
-    _debounceTimer?.cancel();
-    _debounceTimer = Timer(debounceDuration, () async {
-      print("No new data in last 5 seconds — syncing to API");
-      await _syncHiveDataToApi();
-    });
-  }
+  Future<void> _processDailyData(Map<String, dynamic> data) async {
+    int heartRate = (data['heartRate'] ?? 0).toInt();
+    int totalSteps = (data['totalSteps'] ?? 0).toInt();
+    int systolicBP = (data['iBPHigh'] ?? 0).toInt();
+    int diastolicBP = (data['iBPLow'] ?? 0).toInt();
+    int totalSleep = (data['totalSleep'] ?? 0).toInt();
+    int totalspo2 = (data['spo2'] ?? 0).toInt();
+    int midSleep = (data['mid_sleep'] ?? 0).toInt();
+    String midSleepTime = (data['mid_sleep_time'] ?? "").toString();
 
-  // 🔹 HIVE → BULK API
-  Future<void> _syncHiveDataToApi() async {
-    if (isSyncInProgress) {
-      print("⏳ Sync already in progress");
-      return;
-    }
+    String dateNow = DateFormat('yyyy-MM-dd').format(DateTime.now());
+    String dateTime = DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now());
+    String key = dateNow;
 
-    isSyncInProgress = true;
+    Map<String, dynamic> dailyMap = {
+      "heartRate": heartRate,
+      "totalSteps": totalSteps,
+      "systolicBP": systolicBP,
+      "diastolicBP": diastolicBP,
+      "totalSleep": totalSleep,
+      "midSleep": midSleep,
+      "midSleepTime": midSleepTime,
+      "totalspo2": totalspo2,
+      "datetime": dateTime,
+      "datetime_now": dateNow,
+    };
 
-    final box = await Hive.openBox<MinuteData>('minute_data_box');
-    final allData = box.values.map((e) => e.data).toList();
+    // 1. SAVE to Hive BEFORE API call
+    await _dailyRepository.saveDailyDataRecord(key, dailyMap);
 
-    if (allData.isEmpty) {
-      print("📭 No minute data available in Hive");
-      isSyncInProgress = false;
-      return;
-    }
+    // 2. Call Daily Data API
+    bool success = await _sendHeartRateToAPI(
+      heartRate: heartRate,
+      totalSteps: totalSteps,
+      systolicBP: systolicBP,
+      diastolicBP: diastolicBP,
+      totalSleep: totalSleep,
+      midSleep: midSleep,
+      midSleepTime: midSleepTime,
+      totalspo2: totalspo2,
+      customDate: dateTime,
+      customDateNow: dateNow,
+    );
 
-    print("📤 Sending ${allData.length} minute records to API");
-
-    final success = await sendBulkMinuteDataToApi(allData);
-
-    // if (success) {
-    //   print("✅ Sync success");
-    //   await box.clear();
-    //   print("🧹 Cleared synced data from Hive");
-    //
-    //   onSyncComplete();
-    //
-    //   _retrySyncTimer?.cancel();
-    //   _retrySyncTimer = null;
-    // }
-
+    // 3. Delete from Hive ONLY after API SUCCESS
     if (success) {
-      print("✅ Sync success");
-      await box.clear();
-
-      print("🧹 Cleared synced data from Hive");
-
+      print("✅ Daily Data API success. Removing record [$key] from Hive.");
+      _lastSyncTime = DateTime.now();
+      await _dailyRepository.deleteDailyDataRecord(key);
       onSyncComplete();
-
-      // 🔥 ADD THIS
       onDashboardRefresh();
-
-      _retrySyncTimer?.cancel();
-      _retrySyncTimer = null;
     } else {
-      print("❌ Sync failed, retrying in 5 minutes");
-
-      _retrySyncTimer?.cancel();
-      _retrySyncTimer = Timer(retryDuration, () async {
-        print("🔁 Retrying sync after 5 minutes");
-        await _syncHiveDataToApi();
-      });
+      print("❌ Daily Data API failed. Retaining record [$key] in Hive for retry.");
     }
-
-    isSyncInProgress = false;
   }
 
-  // 🔹 DAILY DATA API (UNCHANGED)
-  Future<void> _sendHeartRateToAPI({
+  Future<void> retryPendingDailyData() async {
+    try {
+      final pendingMap = await _dailyRepository.getPendingDailyRecords();
+      if (pendingMap.isEmpty) {
+        print("📭 No pending Daily Data in Hive.");
+        return;
+      }
+
+      print("📤 Retrying ${pendingMap.length} pending Daily Data records from Hive...");
+      for (var entry in pendingMap.entries) {
+        final key = entry.key;
+        final data = entry.value.data;
+
+        bool success = await _sendHeartRateToAPI(
+          heartRate: (data['heartRate'] ?? 0).toInt(),
+          totalSteps: (data['totalSteps'] ?? 0).toInt(),
+          systolicBP: (data['systolicBP'] ?? 0).toInt(),
+          diastolicBP: (data['diastolicBP'] ?? 0).toInt(),
+          totalSleep: (data['totalSleep'] ?? 0).toInt(),
+          midSleep: (data['midSleep'] ?? 0).toInt(),
+          midSleepTime: (data['midSleepTime'] ?? "").toString(),
+          totalspo2: (data['totalspo2'] ?? 0).toInt(),
+          customDate: data['datetime']?.toString(),
+          customDateNow: data['datetime_now']?.toString(),
+        );
+
+        if (success) {
+          print("✅ Retry SUCCESS for Daily Data record [$key]. Removing from Hive.");
+          await _dailyRepository.deleteDailyDataRecord(key);
+          onSyncComplete();
+          onDashboardRefresh();
+        } else {
+          print("❌ Retry FAILED for Daily Data record [$key]. Keeping in Hive.");
+        }
+      }
+    } catch (e) {
+      print("⚠️ Error retrying pending Daily Data: $e");
+    }
+  }
+
+  // 🔹 DAILY DATA API
+  Future<bool> _sendHeartRateToAPI({
     required int heartRate,
     required int totalSteps,
     required int systolicBP,
     required int diastolicBP,
     required int totalSleep,
     required int totalspo2,
+    int midSleep = 0,
+    String midSleepTime = "",
+    String? customDate,
+    String? customDateNow,
   }) async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
@@ -516,6 +303,8 @@ class SyncService {
     print("systolic_BP:$systolicBP");
     print("diastolic_BP:$diastolicBP");
     print("total_Sleep:$totalSleep");
+    print("mid_Sleep:$midSleep");
+    print("mid_Sleep_Time:$midSleepTime");
     print("total_spo2:$totalspo2");
     print("Userid:$user_id");
 
@@ -533,15 +322,16 @@ class SyncService {
         body: jsonEncode({
           "heart_rate": heartRate,
           "user_id": user_id,
-          "datetime":
-              DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now()),
+          "datetime": customDate ?? DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now()),
           "blood_pressure_systolic": systolicBP,
           "blood_pressure_diastolic": diastolicBP,
           "no_of_steps": totalSteps,
           "sleep": totalSleep,
+          "mid_sleep": midSleep,
+          "mid_sleep_time": midSleepTime,
           "oxygen": totalspo2,
           "weight": 50,
-          "datetime_now": DateFormat('yyyy-MM-dd').format(DateTime.now()),
+          "datetime_now": customDateNow ?? DateFormat('yyyy-MM-dd').format(DateTime.now()),
         }),
       );
 
@@ -553,12 +343,15 @@ class SyncService {
 
       if (response.statusCode == 200 || response.statusCode == 201) {
         print("DailyData API response: ${response.body}");
+        return true;
       } else {
         print(
             "❌ DailyData Error ${response.statusCode}: ${response.body} :${response.statusCode}");
+        return false;
       }
     } catch (e) {
       print("Error sending DailyData: $e");
+      return false;
     }
   }
 
@@ -569,6 +362,8 @@ class SyncService {
 
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
+    String deviceId = prefs.getString('DeviceId') ?? "";
+    print("Stored DeviceId: $deviceId");
 
     final url = Uri.parse('$root/minute_health_variable/add');
     print("minuteurl:$url");
@@ -577,6 +372,8 @@ class SyncService {
       print("minutedata123456");
       print("userid: $user_id");
       print("data: $dataList");
+
+
       // final response = await http.post(
       //   url,
       //   headers: {"Content-Type": "application/json"},
@@ -589,6 +386,7 @@ class SyncService {
             body: jsonEncode({
               "user_id": user_id,
               "data": dataList,
+              "device_id":deviceId
             }),
           )
           .timeout(Duration(minutes: 5));
@@ -608,80 +406,201 @@ class SyncService {
     }
   }
 
-  // Future<bool> sendBulkMinuteDataToApi(
-  //     List<Map<String, dynamic>> dataList) async {
-  //   print("sendBulkMinuteDataToApi START");
-  //
-  //   final SharedPreferences prefs = await SharedPreferences.getInstance();
-  //   var user_id = prefs.getString('user_id') ?? "";
-  //
-  //   final url = Uri.parse('$root/minute_health_variable/add');
-  //   print("API URL: $url");
-  //
-  //   // 🔥 Split data into chunks (important for performance)
-  //   const int chunkSize = 20;
-  //   bool allSuccess = true;
-  //
-  //   try {
-  //     for (int i = 0; i < dataList.length; i += chunkSize) {
-  //       final chunk = dataList.sublist(
-  //         i,
-  //         i + chunkSize > dataList.length ? dataList.length : i + chunkSize,
-  //       );
-  //
-  //       print("Sending chunk ${i ~/ chunkSize + 1}");
-  //       print("Chunk size: ${chunk.length}");
-  //
-  //       final bodyData = {
-  //         "user_id": user_id,
-  //         "data": chunk,
-  //       };
-  //
-  //       final response = await http
-  //           .post(
-  //         url,
-  //         headers: {"Content-Type": "application/json"},
-  //         body: jsonEncode(bodyData),
-  //       )
-  //           .timeout(const Duration(seconds: 30)); // ⏱ timeout added
-  //
-  //       // ✅ Proper logging
-  //       print("Status Code: ${response.statusCode}");
-  //       print("Minute Response Body: ${response.body}");
-  //
-  //       if (response.statusCode == 200 || response.statusCode == 201) {
-  //         if (response.body.isEmpty) {
-  //           print("⚠️ Empty response body");
-  //           allSuccess = false;
-  //           continue;
-  //         }
-  //
-  //         final jsonResponse = jsonDecode(response.body);
-  //
-  //         if (jsonResponse['status'] != "SUCCESS") {
-  //           print("❌ API returned failure: ${jsonResponse}");
-  //           allSuccess = false;
-  //         }
-  //       } else {
-  //         print("❌ HTTP Error ${response.statusCode}: ${response.body}");
-  //         allSuccess = false;
-  //       }
-  //     }
-  //
-  //     print("sendBulkMinuteDataToApi END");
-  //     return allSuccess;
-  //   } catch (e) {
-  //     print("🔥 Exception: $e");
-  //     return false;
-  //   }
-  // }
-
   void dispose() {
-    _debounceTimer?.cancel();
-    _periodicSyncTimer?.cancel();
-    _retrySyncTimer?.cancel();
     _minuteSub?.cancel();
     _dailySub?.cancel();
-    print("🧹 SyncService disposed and timers/subscriptions cancelled");
+    print("🧹 SyncService instance disposed (standing 2-min sync timer preserved)");
   }
 }
+
+// -----------------------------------------------------------------------------
+// NEW SYNC MANAGEMENT CLASSES
+// -----------------------------------------------------------------------------
+
+class HiveSyncRepository {
+  static const String boxName = 'minute_data_box';
+
+  // Future<void> saveBatch(List<Map<String, dynamic>> dataList) async {
+  //   final box = await Hive.openBox<MinuteData>(boxName);
+  //
+  //   // Save items with their timestamp as the key to prevent duplicates
+  //   for (var data in dataList) {
+  //     if (data['timestamp'] != null) {
+  //       final String key = data['timestamp'].toString();
+  //       await box.put(key, MinuteData(data: data));
+  //     }
+  //   }
+  //
+  //   print("✅ Stored ${dataList.length} minute records in Hive. Total pending in Hive: ${box.length}");
+  //
+  // }
+
+  Future<void> saveBatch(List<Map<String, dynamic>> dataList) async {
+    final box = await Hive.openBox<MinuteData>(boxName);
+
+    int storedCount = 0;
+
+    for (var data in dataList) {
+      if (data['timestamp'] != null) {
+        final String key = data['timestamp'].toString();
+
+        await box.put(
+          key,
+          MinuteData(data: data),
+        );
+
+        storedCount++;
+
+        print("✅ Stored minute data record");
+        print("🔑 Key: $key");
+
+        data.forEach((dataKey, value) {
+          print("   $dataKey: $value");
+        });
+
+        print("--------------------------------");
+      }
+    }
+
+    print("📦 Stored minute records in this batch: $storedCount");
+    print("📦 Total pending minute records: ${box.length}");
+  }
+
+  Future<Map<String, MinuteData>> getPendingBatches() async {
+    final box = await Hive.openBox<MinuteData>(boxName);
+    final Map<String, MinuteData> pending = {};
+    for (var key in box.keys) {
+      final value = box.get(key);
+      if (value != null) {
+        pending[key.toString()] = value;
+      }
+    }
+    return pending;
+  }
+
+  Future<void> deleteBatch(List<String> keys) async {
+    final box = await Hive.openBox<MinuteData>(boxName);
+    await box.deleteAll(keys);
+    print("🧹 Cleared ${keys.length} synced records from Hive.");
+  }
+
+  Future<void> clear() async {
+    final box = await Hive.openBox<MinuteData>(boxName);
+    await box.clear();
+  }
+}
+
+class SyncManager {
+  final HiveSyncRepository _repository = HiveSyncRepository();
+  bool _isSyncInProgress = false;
+  bool _hasPendingUploadRequest = false;
+
+  Future<void> storeBatch(List<dynamic> rawData) async {
+    final List<Map<String, dynamic>> newItems = 
+        rawData.map((e) => Map<String, dynamic>.from(e)).toList();
+    await _repository.saveBatch(newItems);
+  }
+
+  Future<void> uploadPendingBatches(
+      Future<bool> Function(List<Map<String, dynamic>>) apiUploader) async {
+    
+    if (_isSyncInProgress) {
+      print("⏳ Sync already in progress, queuing next pass.");
+      _hasPendingUploadRequest = true;
+      return;
+    }
+
+    _isSyncInProgress = true;
+
+    try {
+      while (true) {
+        _hasPendingUploadRequest = false;
+        final pendingData = await _repository.getPendingBatches();
+        
+        if (pendingData.isEmpty) {
+          print("📭 No pending minute data available in Hive.");
+          break;
+        }
+
+        print("📤 Attempting to upload ${pendingData.length} pending minute records to API...");
+        
+        final List<Map<String, dynamic>> allDataToUpload = 
+            pendingData.values.map((e) => e.data).toList();
+            
+        final success = await apiUploader(allDataToUpload);
+
+        if (success) {
+          print("✅ Sync success. Removing uploaded records from Hive.");
+          await _repository.deleteBatch(pendingData.keys.toList());
+        } else {
+          print("❌ Sync failed. Records remain in Hive. Will retry next cycle.");
+          break;
+        }
+      }
+    } catch (e) {
+      print("❌ Error during uploadPendingBatches: $e");
+    } finally {
+      _isSyncInProgress = false;
+      if (_hasPendingUploadRequest) {
+        _hasPendingUploadRequest = false;
+        uploadPendingBatches(apiUploader);
+      }
+    }
+  }
+
+  Future<void> processIncomingBatch(
+      List<dynamic> rawData, 
+      Future<bool> Function(List<Map<String, dynamic>>) apiUploader) async {
+    // 1. Immediately store the batch locally
+    await storeBatch(rawData);
+    
+    // 2. Try to upload all pending batches
+    await uploadPendingBatches(apiUploader);
+  }
+}
+
+class HiveDailySyncRepository {
+  static const String boxName = 'daily_data_box';
+
+  //   final box = await Hive.openBox<DailyData>(boxName);
+  //   await box.put(key, DailyData(data: data));
+  //   print("✅ Stored daily data record in Hive [$key]. Total pending daily records: ${box.length}");
+  // }
+
+  Future<void> saveDailyDataRecord(
+      String key, Map<String, dynamic> data) async {
+    final box = await Hive.openBox<DailyData>(boxName);
+
+    await box.put(key, DailyData(data: data));
+
+    print("✅ Stored daily data record");
+    print("🔑 Key: $key");
+
+    data.forEach((dataKey, value) {
+      print("   $dataKey: $value");
+    });
+
+    print(
+      "📦 Total pending daily records: ${box.length}",
+    );
+  }
+
+  Future<Map<String, DailyData>> getPendingDailyRecords() async {
+    final box = await Hive.openBox<DailyData>(boxName);
+    final Map<String, DailyData> pending = {};
+    for (var key in box.keys) {
+      final value = box.get(key);
+      if (value != null) {
+        pending[key.toString()] = value;
+      }
+    }
+    return pending;
+  }
+
+  Future<void> deleteDailyDataRecord(String key) async {
+    final box = await Hive.openBox<DailyData>(boxName);
+    await box.delete(key);
+    print("🧹 Cleared daily data record [$key] from Hive.");
+  }
+}
+

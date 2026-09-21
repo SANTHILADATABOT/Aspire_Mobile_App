@@ -1,6 +1,7 @@
 import 'package:azpire_new/utils/app_color.dart';
 import 'package:azpire_new/utils/apptextstyle.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class MedicalDisclaimerDialog extends StatelessWidget {
   @override
@@ -33,14 +34,44 @@ class MedicalDisclaimerDialog extends StatelessWidget {
   }
 }
 
-class DisclaimerFooter extends StatelessWidget {
+
+class DisclaimerFooter extends StatefulWidget {
+  //final user_id;
+
+  const DisclaimerFooter({super.key, });
+
+  @override
+  State<DisclaimerFooter> createState() => _DisclaimerFooterState();
+}
+
+class _DisclaimerFooterState extends State<DisclaimerFooter> {
+
+  var user_id;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    userdata();
+    super.initState();
+  }
+
+  Future<void>userdata() async {
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    user_id = prefs.getString('user_id');
+    print("userid:$user_id");
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
       child: Column(
         mainAxisSize: MainAxisSize.min,
+       // mainAxisAlignment: MainAxisAlignment.center,
         children: [
+          if(user_id=="102")
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -51,7 +82,77 @@ class DisclaimerFooter extends StatelessWidget {
                   "Data synced with Apple Health",
                   style: TextStyle(
                     fontSize: 13,
-                    color: Colors.black87,
+                    color: AppColors.White,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 8),
+          Center(
+            child: Text(
+              "Disclaimer: For fitness and wellness use only. Not for medical diagnosis.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                color: AppColors.White,
+                //fontStyle: FontStyle.italic,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+class DisclaimerFooter2 extends StatefulWidget {
+  //final user_id;
+
+  const DisclaimerFooter2({super.key, });
+
+  @override
+  State<DisclaimerFooter2> createState() => _DisclaimerFooter2State();
+}
+
+class _DisclaimerFooter2State extends State<DisclaimerFooter2> {
+
+  var user_id;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    userdata();
+    super.initState();
+  }
+
+  Future<void>userdata() async {
+
+    final SharedPreferences prefs = await SharedPreferences.getInstance();
+    user_id = prefs.getString('user_id');
+    print("all_userid:$user_id");
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if(user_id == "102")
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.favorite, color: Colors.redAccent, size: 16),
+              SizedBox(width: 6),
+              Flexible(
+                child: Text(
+                  "Data synced with Apple Health",
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.black,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -64,8 +165,8 @@ class DisclaimerFooter extends StatelessWidget {
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 11,
-              color: Colors.grey.shade600,
-              fontStyle: FontStyle.italic,
+              color: Colors.black,
+              //fontStyle: FontStyle.italic,
             ),
           ),
         ],

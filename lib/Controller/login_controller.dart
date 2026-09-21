@@ -1,6 +1,7 @@
 
 import 'dart:convert';
 //  import 'platform_utils.dart';
+import 'package:azpire_new/connection_checker/checking_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:http/http.dart' as http;
@@ -163,6 +164,14 @@ class LoginController {
     //required String userType,
   }) async
   {
+
+    final bool hasInternet = await checkInternetConnection();
+
+    if (!hasInternet) {
+      showCustomToast("Please check your Wi-Fi or mobile data connection");
+      return;
+    }
+
     final String url = '$root/login_resend_otp';
 
 

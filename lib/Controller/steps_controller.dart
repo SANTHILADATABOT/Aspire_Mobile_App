@@ -59,6 +59,8 @@ class StepsController extends GetxController{
         if (jsonResponse['status'] == "SUCCESS") {
           final List<dynamic> stepEntries = jsonResponse['step_intervals'] ??
               [];
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           final String? dateString = jsonResponse['date'];
           final String recentSteps = jsonResponse['recent_step'] ?? 0;
           final String? recentdate = jsonResponse['recent_datetime']
@@ -67,10 +69,8 @@ class StepsController extends GetxController{
           double r_miles = jsonResponse['recent_miles'].toDouble() ?? 0.0;
           double r_calories = jsonResponse['recent_cal_burn'].toDouble() ?? 0.0;
 
-         r_miles = double.parse(r_miles.toStringAsFixed(1));
-          r_calories = double.parse(r_calories.toStringAsFixed(1));
-
-
+        // r_miles = double.parse(r_miles.toStringAsFixed(1));
+         r_calories = double.parse(r_calories.toStringAsFixed(1));
 
 
           DateTime parsedDate = DateTime.tryParse(dateString ?? '') ??
@@ -180,18 +180,34 @@ class StepsController extends GetxController{
               targetsteps: target_steps,
             ));
           }
+          // final List<StepsData> chartData1 =
+          // List<StepsData>.from(chartData);
+          //
+          // chartData1.sort(
+          //       (a, b) => b.date.compareTo(a.date),
+          // );
 
+          final List<StepsData> chartData1 = chartData
+              .where((item) => item.steps > 0)
+              .toList();
+
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
 
           return {
             'date': formattedDate,
             'recentSteps': recentSteps,
             'chartData': chartData,
+            "reversetable":chartData1,
             'step_intervals': stepEntries,
             'recent_datetime': recentdate,
             'targetsteps': target_steps,
             'maxSteps': max_steps,
             'miles': r_miles,         // ✅ added
-            'calories': r_calories,   // ✅ added
+            'calories': r_calories,
+            "has_data":has_data,
+            "no_data_message":no_data_message,// ✅ added
           };
 
         }
@@ -237,7 +253,8 @@ class StepsController extends GetxController{
         if (jsonResponse['status'] == "SUCCESS") {
           List<dynamic> weeklyData = jsonResponse['weekly_step_data'];
           List<StepsData> chartData = [];
-
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           String recentSteps = jsonResponse['recent_step'] ?? 0;
           String? recentdate = jsonResponse['recent_datetime']?.toString();
           int target_steps = jsonResponse['target_step'] ?? 10000;
@@ -245,7 +262,7 @@ class StepsController extends GetxController{
           double r_calories = jsonResponse['recent_cal_burn'].toDouble() ?? 0.0;
           int dailyavgSteps = jsonResponse['daily_avg_steps'] ?? 0;
 
-          r_miles = double.parse(r_miles.toStringAsFixed(1));
+          //r_miles = double.parse(r_miles.toStringAsFixed(1));
           r_calories = double.parse(r_calories.toStringAsFixed(1));
 
           final Set<String> seenDays = {}; // Track unique day names
@@ -285,8 +302,24 @@ class StepsController extends GetxController{
             }
           }
 
+          // Sort from Sunday -> Saturday
+          chartData.sort((a, b) {
+            int dayOrder(DateTime date) => date.weekday % 7;
+            return dayOrder(a.date).compareTo(dayOrder(b.date));
+          });
+
+          final List<StepsData> chartData1 =
+          List<StepsData>.from(chartData);
+          chartData1.removeWhere((item) => item.steps == 0);
+
+// Latest date first
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
+
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
             'recent_step': recentSteps,
             'mainDate': '${jsonResponse['week_start']} to ${jsonResponse['week_end']}',
             'recent_datetime': recentdate,
@@ -294,7 +327,9 @@ class StepsController extends GetxController{
             'maxSteps':max_steps,
             'miles': r_miles,         // ✅ added
             'calories': r_calories,
-            'daily_avg_steps':dailyavgSteps
+            'daily_avg_steps':dailyavgSteps,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -334,7 +369,8 @@ class StepsController extends GetxController{
 
         if (jsonResponse['status'] == "SUCCESS") {
           Map<String, dynamic> monthlyData = jsonResponse['monthly_step_data'];
-
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           List<StepsData> chartData = [];
 
           String recentSteps = jsonResponse['recent_step'] ?? 0;
@@ -344,7 +380,7 @@ class StepsController extends GetxController{
           double r_calories = (jsonResponse['recent_cal_burn'] as num?)?.toDouble() ?? 0.0;
           int dailyavgSteps = jsonResponse['daily_avg_steps'] ?? 0;
 
-          r_miles = double.parse(r_miles.toStringAsFixed(1));
+          //r_miles = double.parse(r_miles.toStringAsFixed(1));
           r_calories = double.parse(r_calories.toStringAsFixed(1));
 
           final Set<String> seenDays = {};
@@ -383,9 +419,15 @@ class StepsController extends GetxController{
               }
             }
           });
+          final List<StepsData> chartData1 =
+          List<StepsData>.from(chartData);
 
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
             'recent_step': recentSteps,
             'mainDate': '${jsonResponse['month_start']} to ${jsonResponse['month_end']}',
             'recent_datetime': recentdate,
@@ -393,7 +435,9 @@ class StepsController extends GetxController{
             'maxSteps': max_steps,
             'miles': r_miles,
             'calories': r_calories,
-            'daily_avg_steps':dailyavgSteps
+            'daily_avg_steps':dailyavgSteps,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -434,7 +478,8 @@ class StepsController extends GetxController{
 
         if (jsonResponse['status'] == "SUCCESS") {
           Map<String, dynamic> yearlyData = jsonResponse['yearly_step_data'];
-
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           List<StepsData> chartData = [];
 
           String recentSteps = jsonResponse['recent_step'] ?? 0;
@@ -444,7 +489,7 @@ class StepsController extends GetxController{
           double rCalories = (jsonResponse['recent_cal_burn'] as num?)?.toDouble() ?? 0.0;
           int dailyavgSteps = jsonResponse['daily_avg_steps'] ?? 0;
 
-          rMiles = double.parse(rMiles.toStringAsFixed(1));
+          //rMiles = double.parse(rMiles.toStringAsFixed(1));
           rCalories = double.parse(rCalories.toStringAsFixed(1));
 
           int maxSteps = 0;
@@ -476,7 +521,12 @@ class StepsController extends GetxController{
               ));
             }
           });
+          final List<StepsData> chartData1 =
+          List<StepsData>.from(chartData);
 
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           // Safely parse year from input date
           final DateTime parsedDate = date.length == 7
               ? DateTime.parse('$date-01') // Convert yyyy-MM to yyyy-MM-dd
@@ -484,6 +534,7 @@ class StepsController extends GetxController{
 
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
             'recent_step': recentSteps,
             'mainDate': 'Year: ${parsedDate.year}',
             'recent_datetime': recentDate,
@@ -491,7 +542,9 @@ class StepsController extends GetxController{
             'maxSteps': maxSteps,
             'miles': rMiles,
             'calories': rCalories,
-            'daily_avg_steps':dailyavgSteps
+            'daily_avg_steps':dailyavgSteps,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');
@@ -530,7 +583,8 @@ class StepsController extends GetxController{
 
         if (jsonResponse['status'] == "SUCCESS") {
           Map<String, dynamic> multiYearData = jsonResponse['multiyear_step_data'];
-
+          final String? has_data = jsonResponse['has_data']?.toString();
+          final String? no_data_message = jsonResponse['no_data_message']?.toString();
           List<StepsData> chartData = [];
 
           String recentSteps = jsonResponse['recent_step'] ?? 0;
@@ -540,7 +594,7 @@ class StepsController extends GetxController{
           double rCalories = (jsonResponse['recent_cal_burn'] as num?)?.toDouble() ?? 0.0;
           int dailyavgSteps = jsonResponse['daily_avg_steps'] ?? 0;
 
-          rMiles = double.parse(rMiles.toStringAsFixed(1));
+          //₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹₹rMiles = double.parse(rMiles.toStringAsFixed(1));
           rCalories = double.parse(rCalories.toStringAsFixed(1));
 
 
@@ -573,9 +627,15 @@ class StepsController extends GetxController{
               ));
             }
           });
+          final List<StepsData> chartData1 =
+          List<StepsData>.from(chartData);
 
+          chartData1.sort(
+                (a, b) => b.date.compareTo(a.date),
+          );
           return {
             'chartData': chartData,
+            "reversetable":chartData1,
             'recent_step': recentSteps,
             'mainDate': 'Years:${toYear}',
             'recent_datetime': recentDate,
@@ -583,7 +643,9 @@ class StepsController extends GetxController{
             'maxSteps': maxSteps,
             'miles': rMiles,
             'calories': rCalories,
-            'daily_avg_steps':dailyavgSteps
+            'daily_avg_steps':dailyavgSteps,
+            "has_data":has_data,
+            "no_data_message":no_data_message,
           };
         } else {
           throw Exception('API Error: ${jsonResponse['message']}');

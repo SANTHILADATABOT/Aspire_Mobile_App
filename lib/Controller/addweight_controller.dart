@@ -83,7 +83,7 @@ class AddWeightController extends GetxController{
     required void Function(String) showToast,
     required VoidCallback weightChartCallback,
   }) async {
-    final String url = "https://app.aspirehealthspan.ai/aspire_api/add_weight";
+    final String url = "$root/add_weight";
 
     if (dateController.text == "Select Date") {
       showToast("Please select a valid date.");

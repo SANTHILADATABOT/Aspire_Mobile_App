@@ -14,11 +14,13 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 
 
 class BloodOxygenChartPage extends StatefulWidget {
+  const BloodOxygenChartPage({super.key});
+
   @override
-  State<BloodOxygenChartPage> createState() => _BloodOxygenChartPageState();
+  State<BloodOxygenChartPage> createState() => BloodOxygenChartPageState();
 }
 
-class _BloodOxygenChartPageState extends State<BloodOxygenChartPage>
+class BloodOxygenChartPageState extends State<BloodOxygenChartPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<BloodOxygenData> chartData = [];
@@ -30,36 +32,54 @@ class _BloodOxygenChartPageState extends State<BloodOxygenChartPage>
   int? targetNormal;
   int? targetHigh;
 
-  Future<void> Week_Chart() async {
-    setState(() => _isLoading = true);
+  String formatDateTime(String input) {
+    try {
+      input = input.trim().replaceAll('--', '-'); // Clean up if necessary
+      DateTime dateTime = DateFormat("yyyy-MM-dd hh:mm a").parse(input);
+      return DateFormat("MMM dd, yyyy HH:mm").format(
+          dateTime); // "May 12, 2025 8.58 AM"
+    } catch (e) {
+      print("Error formatting date: $e");
+      return input; // Fallback to raw input if parsing fails
+    }
+  }
+
+  Future<void> Day_Chart({bool isSilent = false}) async {
+    if (mounted && !isSilent && chartData.isEmpty) setState(() => _isLoading = true);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
     try {
-      final result = await _spo2controller.Week_Chart(
+      final result = await _spo2controller.fetchDayChart(
         userId: user_id,
         date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
+        type: 'daily',
       );
 
-      // final String? recentRaw = result['recent_datetime']; // Note the correct key: recentDatetime
-      // final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
-      //     ? recentRaw
-      //     : result['mainDate'];
-      //
-      // final String formattedDate = formatDateTime(rawDate);
+      final String? recentRaw = result['recentDatetime'];
+      final String rawDate = (recentRaw != null && recentRaw.trim().isNotEmpty)
+          ? recentRaw
+          : result['mainDate'];
 
+      final String formattedDate = formatDateTime(rawDate);
 
-      setState(() {
-        mainDate = result['mainDate'];;
-        targetNormal = result['target_spo2_normal'];
-        targetHigh = result['target_spo2_high'];
-        //recentSpo2 = result['weekspo2'];
-        chartData = result['chartData'];
-      });
+      if (mounted) {
+        setState(() {
+          mainDate = formattedDate;
+          targetNormal = result['targetNormal'];
+          targetHigh = result['targetHigh'];
+          double rawSpo2 =
+              double.tryParse(result['recentSpo2'].toString()) ?? 0;
+
+          double finalSpo2 =
+          rawSpo2 > 100 ? rawSpo2 / 10 : rawSpo2;
+
+          chartData = result['chartData'];
+        });
+      }
     } catch (e) {
-      print('Error loading weekly SPO2 data: $e');
-    }
-    finally {
-      setState(() => _isLoading = false);
+      print('Error fetching SPO2 data: $e');
+    } finally {
+      if (mounted && !isSilent) setState(() => _isLoading = false);
     }
   }
 
@@ -68,7 +88,9 @@ class _BloodOxygenChartPageState extends State<BloodOxygenChartPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    Week_Chart(); // Fetch data on init
+    Day_Chart(); // Fetch data on init
+    mainDate = DateFormat('MMMM dd, yyyy').format(DateTime.now());
+    selectedDate = DateTime.now();
   }
 
   @override
@@ -133,22 +155,19 @@ class _BloodOxygenChartPageState extends State<BloodOxygenChartPage>
                textStyle: TextStyle(
                    color: Colors.white,
                    fontWeight: FontWeight.bold
-               )
+               ),
+             format: 'point.x : point.y %',
            ),
            primaryXAxis: CategoryAxis(
              title: AxisTitle(text: ''),
-             majorGridLines: const MajorGridLines(width: 0),
-             majorTickLines: MajorTickLines(width: 0),
-             labelPlacement: LabelPlacement.onTicks,
-             interval: 1,
-             maximumLabels: 7,
-             edgeLabelPlacement: EdgeLabelPlacement.shift,
-             labelStyle: const TextStyle(
-
-                 fontSize: 9,
+             labelStyle: TextStyle(fontSize: 9,
                  fontWeight: FontWeight.bold,
-                 color: Colors.black// Ensures no spacing
+                 color: Colors.black
              ),
+             majorTickLines: MajorTickLines(width: 0),
+             majorGridLines: MajorGridLines(width: 0),
+             labelPlacement: LabelPlacement.onTicks,
+             edgeLabelPlacement: EdgeLabelPlacement.shift,
            ),
            primaryYAxis: NumericAxis(
              labelStyle: const TextStyle(
@@ -172,6 +191,7 @@ class _BloodOxygenChartPageState extends State<BloodOxygenChartPage>
            ),
            series: <CartesianSeries>[
              SplineSeries<BloodOxygenData, String>(
+               splineType: SplineType.monotonic,
                name: 'SpO₂',
                dataSource: chartData,
                xValueMapper: (BloodOxygenData data, _) => data.day,

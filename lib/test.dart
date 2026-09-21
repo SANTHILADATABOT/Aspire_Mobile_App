@@ -1,1431 +1,1007 @@
-//
-//
-//
-//
-//
-//
-// package com.eugene.aspire;
-//
-// import android.os.Handler;
-// import android.os.Looper;
-// import android.util.Log;
-// import android.bluetooth.BluetoothDevice;
-//
-// import com.hicling.clingsdk.ClingSdk;
-// import com.hicling.clingsdk.bleservice.BluetoothDeviceInfo;
-// import com.hicling.clingsdk.listener.OnBleListener;
-//
-// import java.util.ArrayList;
-// import java.util.HashMap;
-// import java.util.List;
-// import java.util.Map;
-//
-// import io.flutter.plugin.common.EventChannel;
-// import android.content.Context;
-//
-// public class ClingBleManager {
-//
-//   private static final String TAG = "CLING_MANAGER";
-//   private static final int USER_ID = 876355;
-//
-//   private static final Map<String, BluetoothDevice> deviceMap = new HashMap<>();
-//   private static final Handler mainHandler = new Handler(Looper.getMainLooper());
-//
-//   private static EventChannel.EventSink scanSink;
-//   private static EventChannel.EventSink minuteSink;
-//   private static EventChannel.EventSink syncStatusSink;
-//   private static EventChannel.EventSink pairStatusSink;
-//
-//   private static EventChannel.EventSink dailySink;
-//
-//   // ================== SINK SETTERS ==================
-//
-//   public static void setEventSink(EventChannel.EventSink sink) {
-//     scanSink = sink;
-//   }
-//
-//
-//   public static void setMinuteEventSink(EventChannel.EventSink sink) {
-//     minuteSink = sink;
-//   }
-//
-//   public static void setSyncStatusSink(EventChannel.EventSink sink) {
-//     syncStatusSink = sink;
-//   }
-//
-//   public static void setPairStatusSink(EventChannel.EventSink sink) {
-//     pairStatusSink = sink;
-//   }
-//
-//   public static EventChannel.EventSink getMinuteEventSink() {
-//     return minuteSink;
-//   }
-//
-//   public static EventChannel.EventSink getSyncStatusSink() {
-//     return syncStatusSink;
-//   }
-//
-//   public static void setDailyEventSink(EventChannel.EventSink sink) {
-//     dailySink = sink;
-//   }
-//
-//   public static EventChannel.EventSink getDailyEventSink() {
-//     return dailySink;
-//   }
-//
-//   // ================== SCAN ==================
-//
-//   public static void startScan() {
-//
-//     Log.i(TAG, "🔍 Starting scan...");
-//
-//     ClingSdk.stopScan();
-//     ClingSdk.setUserId(USER_ID);
-//     ClingSdk.setClingDeviceType(ClingSdk.CLING_DEVICE_TYPE_TRONL);
-//
-//     ClingSdk.startScan(60 * 1000,
-//         new OnBleListener.OnScanDeviceListener() {
-//
-//         @Override
-//         public void onBleScanUpdated(Object o) {
-//
-//         if (o == null) return;
-//
-//         ArrayList<BluetoothDeviceInfo> devices =
-//         (ArrayList<BluetoothDeviceInfo>) o;
-//
-//         List<Map<String, Object>> result = new ArrayList<>();
-//
-//         for (BluetoothDeviceInfo d : devices) {
-//
-//         BluetoothDevice device = d.getmBleDevice();
-//         if (device == null) continue;
-//
-//         String mac = device.getAddress();
-//         String name = device.getName();
-//
-//         deviceMap.put(name, device);
-//
-//         Map<String, Object> map = new HashMap<>();
-//         map.put("name", name);
-//         map.put("mac", mac);
-//         map.put("rssi", d.getmRssi());
-//
-//         result.add(map);
-//         }
-//
-//         if (scanSink != null) {
-//         mainHandler.post(() -> scanSink.success(result));
-//         }
-//         }
-//         });
-//   }
-//
-//   public static void stopScan() {
-//     ClingSdk.stopScan();
-//   }
-//
-//   // ================== CONNECT ==================
-//
-//
-//
-// //    public static void connect(String name) {
-// //
-// //        Log.e(TAG, "==============================");
-// //        Log.e(TAG, "🔗 CONNECT CALLED with name → " + name);
-// //
-// //        ClingSdk.stopScan();
-// //        ClingSdk.setUserId(USER_ID);
-// //
-// //        BluetoothDevice device = deviceMap.get(name);
-// //
-// //        if (device == null) {
-// //            Log.e(TAG, "❌ Device not found in deviceMap");
-// //            return;
-// //        }
-// //
-// //        if (ClingSdk.isAccountBondWithCling()) {
-// //
-// //            Log.e(TAG, "⚠ Device already bonded → forcing clean reset");
-// //
-// //            ClingSdk.deregisterDevice(new OnBleListener.OnDeregisterDeviceListener() {
-// //
-// //                @Override
-// //                public void onDeregisterDeviceSucceed() {
-// //
-// //                    Log.e(TAG, "✅ Deregister success → registering again");
-// //
-// //                    new Handler(Looper.getMainLooper()).postDelayed(() -> {
-// //
-// //                        ClingSdk.registerDevice(
-// //                                USER_ID,
-// //                                device,
-// //                                new OnBleListener.OnRegisterDeviceListener() {
-// //
-// //                                    @Override
-// //                                    public void onRegisterDeviceSucceed() {
-// //                                        Log.e(TAG, "✅ Re-register success");
-// //                                    }
-// //
-// //                                    @Override
-// //                                    public void onRegisterDeviceFailed(int code, String msg) {
-// //                                        Log.e(TAG, "❌ Re-register failed: " + msg);
-// //                                    }
-// //                                }
-// //                        );
-// //
-// //                    }, 1000); // small delay to let SDK reset fully
-// //                }
-// //
-// //                @Override
-// //                public void onDeregisterDeviceFailed(int code, String msg) {
-// //                    Log.e(TAG, "❌ Deregister failed: " + msg);
-// //                }
-// //            });
-// //
-// //            return;
-// //        }
-// //
-// //        Log.e(TAG, "🆕 No bonded device → calling registerDevice()");
-// //
-// //        ClingSdk.registerDevice(
-// //                USER_ID,
-// //                device,
-// //                new OnBleListener.OnRegisterDeviceListener() {
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceSucceed() {
-// //                        Log.e(TAG, "✅ Register success");
-// //                    }
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceFailed(int code, String msg) {
-// //                        Log.e(TAG, "❌ Register failed: " + code + " " + msg);
-// //                    }
-// //                }
-// //        );
-// //    }
-//
-// //    public static void connect(String name) {
-// //
-// //        Log.e(TAG, "🔗 CONNECT CALLED with name → " + name);
-// //
-// //        ClingSdk.stopScan();
-// //        ClingSdk.setUserId(USER_ID);
-// //
-// //        BluetoothDevice device = deviceMap.get(name);
-// //
-// //        if (device == null) {
-// //            Log.e(TAG, "❌ Device not found");
-// //            return;
-// //        }
-// //
-// //        boolean bonded = ClingSdk.isAccountBondWithCling();
-// //        Log.e(TAG, "Bonded status → " + bonded);
-// //
-// //        if (bonded) {
-// //
-// //            Log.e(TAG, "⚠ Bond exists → FIRST TAP → Only Deregister");
-// //
-// //            ClingSdk.deregisterDevice(new OnBleListener.OnDeregisterDeviceListener() {
-// //
-// //                @Override
-// //                public void onDeregisterDeviceSucceed() {
-// //                    Log.e(TAG, "✅ Deregister success. Tap again to connect.");
-// //                }
-// //
-// //                @Override
-// //                public void onDeregisterDeviceFailed(int code, String msg) {
-// //                    Log.e(TAG, "❌ Deregister failed: " + msg);
-// //                }
-// //            });
-// //
-// //            return; // 🔥 STOP HERE
-// //        }
-// //
-// //        // SECOND TAP FLOW
-// //        Log.e(TAG, "🆕 No bond → SECOND TAP → Registering");
-// //
-// //        ClingSdk.registerDevice(
-// //                USER_ID,
-// //                device,
-// //                new OnBleListener.OnRegisterDeviceListener() {
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceSucceed() {
-// //                        Log.e(TAG, "✅ Register success");
-// //                    }
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceFailed(int code, String msg) {
-// //                        Log.e(TAG, "❌ Register failed: " + msg);
-// //                    }
-// //                }
-// //        );
-// //    }
-//
-// //    public static void connect(String name, Context context) {
-// //
-// //        Log.e(TAG, "🔗 CONNECT CALLED with name → " + name);
-// //
-// //        ClingSdk.stopScan();
-// //        ClingSdk.setUserId(USER_ID);
-// //
-// //        BluetoothDevice device = deviceMap.get(name);
-// //
-// //        if (device == null) {
-// //            Log.e(TAG, "❌ Device not found");
-// //            return;
-// //        }
-// //
-// //        // 🔥 CHECK SAVED CLING ID INSTEAD OF SDK BOND
-// //        String savedClingId = context
-// //                .getSharedPreferences("CLING_PREF", Context.MODE_PRIVATE)
-// //                .getString("CLING_ID", null);
-// //
-// //        Log.e(TAG, "Saved ClingId → " + savedClingId);
-// //
-// //        if (savedClingId != null) {
-// //
-// //            // FIRST TAP → ONLY DEREGISTER
-// //            Log.e(TAG, "⚠ First Tap → Deregistering old device");
-// //
-// //            ClingSdk.deregisterDevice(new OnBleListener.OnDeregisterDeviceListener() {
-// //
-// //                @Override
-// //                public void onDeregisterDeviceSucceed() {
-// //
-// //                    Log.e(TAG, "✅ Deregister success");
-// //
-// //                    // 🔥 CLEAR SAVED CLING ID
-// //                    context.getSharedPreferences("CLING_PREF", Context.MODE_PRIVATE)
-// //                            .edit()
-// //                            .remove("CLING_ID")
-// //                            .apply();
-// //                }
-// //
-// //                @Override
-// //                public void onDeregisterDeviceFailed(int code, String msg) {
-// //                    Log.e(TAG, "❌ Deregister failed: " + msg);
-// //                }
-// //            });
-// //
-// //            return; // STOP HERE
-// //        }
-// //
-// //        // SECOND TAP → REGISTER + CONNECT
-// //        Log.e(TAG, "🆕 Second Tap → Registering device");
-// //
-// //        ClingSdk.registerDevice(
-// //                USER_ID,
-// //                device,
-// //                new OnBleListener.OnRegisterDeviceListener() {
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceSucceed() {
-// //                        Log.e(TAG, "✅ Register success");
-// //                    }
-// //
-// //                    @Override
-// //                    public void onRegisterDeviceFailed(int code, String msg) {
-// //                        Log.e(TAG, "❌ Register failed: " + msg);
-// //                    }
-// //                }
-// //        );
-// //    }
-//
-//   public static void connect(String name, Context context) {
-//
-//     Log.e(TAG, "🔗 CONNECT CALLED → " + name);
-//
-//     ClingSdk.stopScan();
-//     ClingSdk.setUserId(USER_ID);
-//
-//     BluetoothDevice device = deviceMap.get(name);
-//
-//     if (device == null) {
-//       Log.e(TAG, "❌ Device not found");
-//       return;
-//     }
-//
-//     String savedClingId = context
-//         .getSharedPreferences("CLING_PREF", Context.MODE_PRIVATE)
-//         .getString("CLING_ID", null);
-//
-//     String sdkBondClingId = ClingSdk.getBondClingDeviceName();
-//
-//     Log.e(TAG, "Saved ClingId → " + savedClingId);
-//     Log.e(TAG, "SDK Bond ClingId → " + sdkBondClingId);
-//
-//     // ================================
-//     // 🎯 SCENARIO 3 DETECTION
-//     // ================================
-//     if (savedClingId == null && sdkBondClingId != null) {
-//
-//       Log.e(TAG, "⚠ Reinstall detected → First tap deregister only");
-//
-//       ClingSdk.deregisterDevice(new OnBleListener.OnDeregisterDeviceListener() {
-//
-//       @Override
-//       public void onDeregisterDeviceSucceed() {
-//       Log.e(TAG, "✅ Deregister success. Tap again to connect.");
-//       }
-//
-//       @Override
-//       public void onDeregisterDeviceFailed(int code, String msg) {
-//       Log.e(TAG, "❌ Deregister failed: " + msg);
-//       }
-//       });
-//
-//       return;
-//     }
-//
-//     // ================================
-//     // NORMAL FLOW
-//     // ================================
-//     Log.e(TAG, "🆕 Registering device");
-//
-//     ClingSdk.registerDevice(
-//         USER_ID,
-//         device,
-//         new OnBleListener.OnRegisterDeviceListener() {
-//
-//     @Override
-//     public void onRegisterDeviceSucceed() {
-//     Log.e(TAG, "✅ Register success");
-//     }
-//
-//     @Override
-//     public void onRegisterDeviceFailed(int code, String msg) {
-//     Log.e(TAG, "❌ Register failed: " + msg);
-//     }
-//     }
-//     );
-//   }
-//
-//   // ================== PAIR EVENT ==================
-//
-//   public static void notifyPaired(String clingId) {
-//
-//     if (clingId == null || clingId.isEmpty()) return;
-//
-//     Log.i(TAG, "🔥 Pair success → " + clingId);
-//
-//     if (pairStatusSink != null) {
-//       mainHandler.post(() -> pairStatusSink.success(clingId));
-//     } else {
-//     Log.w(TAG, "PairStatusSink is NULL");
-//     }
-//   }
-//
-//   // ================== DEREGISTER ==================
-//
-//   public static void deregisterDevice() {
-//
-//     //ClingSdk.disconnectDevice(true);
-//
-//     ClingSdk.deregisterDevice(
-//         new OnBleListener.OnDeregisterDeviceListener() {
-//
-//
-//     @Override
-//     public void onDeregisterDeviceSucceed() {
-//
-//     Log.i(TAG, "Device deregistered");
-//     //ClingSdk.disconnectDevice(true);
-//     //deviceMap.clear();
-//     ClingSdk.stopScan();
-//     }
-//
-//     @Override
-//     public void onDeregisterDeviceFailed(int code, String msg) {
-//     Log.e(TAG, "Deregister failed: " + code + " " + msg);
-//     }
-//     }
-//     );
-//   }
-// }
-
-
-
-
-
-
-
-
-
-
-
-// class MyApp extends StatelessWidget {
-//   @override
-//   Widget build(BuildContext context) {
-//     return GetMaterialApp(
-//       title: 'Aspire Healthspan',
-//       debugShowCheckedModeBanner: false,
-//       // home: kIsWeb
-//       //     ? (LoginScreen())
-//       //     : SplashPage(),
-//       home:  SplashPage(),
-//     );
-//   }
-// }
-//
-// class SplashPage extends StatefulWidget {
-//   @override
-//   _SplashPageState createState() => _SplashPageState();
-// }
-//
-// class _SplashPageState extends State<SplashPage> {
-//   bool isLoggedIn = false;
-//   bool isLoading = true;
-//   static const MethodChannel iosChannel =
-//   MethodChannel('cling_sdk');
-//
-//   static const MethodChannel androidChannel =
-//   MethodChannel('cling/methods');
-//
-//   String? _registeredDevice;
-//   String? _lastdeviceId;
-//   final FirebaseMessaging messaging = FirebaseMessaging.instance;
+// import 'dart:async';
+// import 'dart:convert';
+// import 'dart:io';
+// import 'package:azpire_new/Cling%20Connections/clingchannelHandler.dart';
+// import 'package:azpire_new/View/bluetoothscreen.dart';
+// import 'package:azpire_new/cling_ble_service.dart';
+// import 'package:azpire_new/root/root.dart';
+// import 'package:azpire_new/utils/appimages.dart';
+// import 'package:azpire_new/utils/apptext.dart';
+// import 'package:azpire_new/utils/apptextstyle.dart';
+// import 'package:flutter/material.dart';
+// import 'package:flutter/services.dart';
+// import 'package:get/get.dart';
+// import 'package:http/http.dart' as http;
+// import 'package:intl/intl.dart';
+// import 'package:percent_indicator/flutter_percent_indicator.dart';
+// import 'package:shared_preferences/shared_preferences.dart';
+// import '../View/Dashboard_screen.dart';
+// import '../utils/app_color.dart';
+//
+//
+// class SyncDataScreen extends StatefulWidget {
+//   final String deviceID;
+//
+//   SyncDataScreen({required this.deviceID});
 //
 //   @override
-//   void initState() {
-//     super.initState();
-//     initializeNotifications();
-//
-//     if (!kIsWeb && isIOS) {
-//       Future.delayed(const Duration(seconds: 1), () async {
-//         if (!mounted) return;
-//         final status = await AppTrackingTransparency.trackingAuthorizationStatus;
-//         print("Current ATT status: $status");
-//
-//         if (status == TrackingStatus.notDetermined) {
-//           if (!mounted) return;
-//           final newStatus = await AppTrackingTransparency.requestTrackingAuthorization();
-//           print("ATT prompt shown. New status: $newStatus");
-//         } else {
-//           print("ATT already determined: $status");
-//         }
-//       });
-//     }
-//
-//     // Future.delayed(const Duration(seconds: 2), () {
-//     //   Get.offAll(() => BluetoothPair());
-//     // });
-//
-//     //checkSession();
-//
-//     _registerdevice();
-//   }
-//
-//   Future<void>_registerdevice()async{
-//
-//     if (Platform.isAndroid) {
-//       try {
-//
-//         final String? clingId =
-//         await androidChannel.invokeMethod("getSavedClingId");
-//
-//         print("🔥 Android Saved clingId → $clingId");
-//
-//         if (clingId != null && clingId.isNotEmpty) {
-//
-//
-//           Get.offAll(() =>
-//               SyncDataScreen(deviceID: clingId));
-//           // Get.offAll(() =>
-//           //     DashboardScreen(deviceID: clingId));
-//
-//         } else {
-//
-//           Get.offAll(() => BluetoothPair());
-//         }
-//
-//       } catch (e) {
-//         print("Android session error: $e");
-//         //Get.offAll(() => BluetoothPair());
-//       }
-//     }
-//
-//     if (Platform.isIOS) {
-//       try {
-//
-//         final String? lastDeviceID =
-//         await iosChannel.invokeMethod('getLastActiveDevice');
-//
-//         print("🍎 iOS Last Device → $lastDeviceID");
-//
-//         if (lastDeviceID != null && lastDeviceID.isNotEmpty) {
-//
-//           _registeredDevice = lastDeviceID;
-//
-//           Get.offAll(() =>
-//               DashboardScreen(deviceID: lastDeviceID));
-//
-//         } else {
-//
-//           Get.offAll(() => BluetoothPair());
-//         }
-//
-//       } catch (e) {
-//         print("iOS session error: $e");
-//         Get.offAll(() => BluetoothPair());
-//       }
-//     }
-//   }
-//
-//
-//
-//   Future<void> initializeNotifications() async {
-//     NotificationSettings settings = await messaging.requestPermission();
-//     print('Permission status: ${settings.authorizationStatus}');
-//
-//     if (settings.authorizationStatus == AuthorizationStatus.authorized) {
-//       print("✅ Notification permission granted");
-//
-//       final prefs = await SharedPreferences.getInstance();
-//
-//       if (kIsWeb) {
-//         final token = await messaging.getToken(
-//           vapidKey: "BBDchPDDIaVe_9T10UA-yxAzZfhWN68KuYExqsvwdOwZxcKItXJhj93VYGgyoaAaoafelKRzcfJWggC2ftMRXuA",
-//         );
-//         print("Web FCM Token: $token");
-//         await prefs.setString('token', token ?? "");
-//       } else {
-//         final token = await messaging.getToken();
-//         print("FCM Token: ${token ?? 'null'}");
-//         await prefs.setString('token', token ?? "");
-//
-//         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-//           print("Foreground Notification Received");
-//           showNotification(message.notification?.title, message.notification?.body);
-//         });
-//       }
-//     } else {
-//       print("Notification permission denied");
-//     }
-//   }
-//
-//
-//
-//   Future<void> checkSession() async {
-//     final prefs = await SharedPreferences.getInstance();
-//     bool loggedIn = prefs.getBool('isLoggedIn') ?? false;
-//
-//     if (!mounted) return;
-//
-//     setState(() {
-//       isLoggedIn = loggedIn;
-//       isLoading = false;
-//     });
-//
-//     if (!loggedIn || kIsWeb) return;
-//
-//     if (Platform.isAndroid) {
-//       try {
-//
-//         final String? clingId =
-//         await androidChannel.invokeMethod("getSavedClingId");
-//
-//         print("🔥 Android Saved clingId → $clingId");
-//
-//         if (clingId != null && clingId.isNotEmpty) {
-//
-//
-//           Get.offAll(() =>
-//               SyncDataScreen(deviceID: clingId));
-//           // Get.offAll(() =>
-//           //     DashboardScreen(deviceID: clingId));
-//
-//         } else {
-//
-//           Get.offAll(() => BluetoothPair());
-//         }
-//
-//       } catch (e) {
-//         print("Android session error: $e");
-//         //Get.offAll(() => BluetoothPair());
-//       }
-//     }
-//
-//     if (Platform.isIOS) {
-//       try {
-//
-//         final String? lastDeviceID =
-//         await iosChannel.invokeMethod('getLastActiveDevice');
-//
-//         print("🍎 iOS Last Device → $lastDeviceID");
-//
-//         if (lastDeviceID != null && lastDeviceID.isNotEmpty) {
-//
-//           _registeredDevice = lastDeviceID;
-//
-//           Get.offAll(() =>
-//               DashboardScreen(deviceID: lastDeviceID));
-//
-//         } else {
-//
-//           Get.offAll(() => BluetoothPair());
-//         }
-//
-//       } catch (e) {
-//         print("iOS session error: $e");
-//         Get.offAll(() => BluetoothPair());
-//       }
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     precacheImage(const AssetImage("assets/gif/logo.gif"), context);
-//     return Scaffold(
-//       body: Center(
-//         child: CircularProgressIndicator(),
-//       ),
-//     );
-//     // if (isLoading) {
-//     //   return Scaffold(
-//     //     body: Center(child: CircularProgressIndicator()),
-//     //   );
-//     // }
-//
-//     return EasySplashScreen(
-//       logo: Image.asset(Appimages.applogo),
-//       title: Text(
-//         AppText.splashAppname,
-//         style: Apptextstyle.s16wbcothers,
-//       ),
-//       logoWidth: 75,
-//       backgroundColor: Colors.white,
-//       showLoader: true,
-//       navigator: BluetoothPair(),
-//       // navigator: isLoggedIn
-//       //     ? (kIsWeb
-//       //     ? BluetoothPair()
-//       //     : (_registeredDevice != null &&
-//       //     _registeredDevice!.isNotEmpty
-//       //     ? (Platform.isIOS
-//       //     ? DashboardScreen(deviceID: _registeredDevice!)
-//       //     : SyncDataScreen(deviceID: _registeredDevice!))
-//       //     : BluetoothPair()))
-//       //     : LoginScreen(),
-//     );
-//   }
+//   _SyncDataScreenState createState() => _SyncDataScreenState();
 // }
-
-
-
-
-
-
-
-//bluetoothscreen
-
-// class _BluetoothPairState extends State<BluetoothPair>  with WidgetsBindingObserver {
-//   //static const platform = MethodChannel('cling_sdk');
-//   //final String METHOD_CHANNEL = "cling/methods";
-//   final GlobalKey<ScaffoldMessengerState> _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
 //
-//   //List<String> _devices = [];
-//   //List<Map<String, String>> _devices = [];
-//   List<dynamic> _devices = [];
-//   String? _registeredDevice;
-//   String? _pairingDevice;
-//   Map<String, String> _pairingStatus = {}; // Map to store pairing status
-//   StreamSubscription? _scanSub;
-//   StreamSubscription? _pairSub;
-//   StreamSubscription? _minuteSub;
-//   StreamSubscription? _syncSub;
-//   bool _hasNavigated = false;
-//   bool isLoading = false;
-//   bool _isDialogOpen = false;
+// class _SyncDataScreenState extends State<SyncDataScreen> {
+//
 //   late final MethodChannel platform;
-//   Timer? _btStateTimer;
-//   bool _lastBtState = true;
+//   static const _minuteChannel = EventChannel('cling/minute_data');
+//   static const _dailyChannel = EventChannel('cling/daily_total');
+//   static const _syncStatusChannel = EventChannel('cling/sync_status');
+//   String notificationMessage = "Syncing Data";
+//   double _syncProgress = 0.0;
+//   int _syncPercentage = 0;
+//   Map<String, dynamic>? dailyData;
+//   Map<String, dynamic>? minuteDataList;
+//   List<Map<String, dynamic>> _bulkMinuteBuffer = [];
+//   Timer? _bulkSendTimer;
+//   Timer? _syncTimer;
+//   Timer? _syncProgressTimer;
+//   bool _hasNavigatedToDashboard = false; // Flag to track navigation
+//   static const MethodChannel androidChannel = MethodChannel('cling/methods');
+//   StreamSubscription? _minuteSub;
+//   StreamSubscription? _dailySub;
+//   StreamSubscription? _syncStatusSub;
+//   static const _pairStatusChannel = EventChannel('cling/pair_status');
+//   StreamSubscription? _pairSub;
+//   bool _isSyncCompleted = false;
+//   bool _isSyncStarted = false;
+//
+//
+//   // @override
+//   // void initState() {
+//   //   super.initState();
+//   //
+//   //   if (Platform.isAndroid) {
+//   //     platform = const MethodChannel('cling/methods');
+//   //   } else if (Platform.isIOS) {
+//   //     platform = const MethodChannel('cling_sdk');
+//   //   }
+//   //
+//   //   print("🟢 Active MethodChannel: ${platform.name}");
+//   //
+//   //   WidgetsBinding.instance.addPostFrameCallback((_) {
+//   //
+//   //     if (Platform.isAndroid) {
+//   //
+//   //       ClingChannelHandler().initialize();
+//   //
+//   //       // 1️⃣ First attach listeners
+//   //       _setupAndroidListeners();
+//   //
+//   //       // 2️⃣ Then call reconnect ONCE
+//   //       _syncDeviceData();
+//   //
+//   //     }
+//   //
+//   //     else if (Platform.isIOS) {
+//   //
+//   //       // ✅ Set up listener FIRST before any sync attempt.
+//   //       // The listener handles onDeviceConnected from native, which fires
+//   //       // inside serviceChange() after downloadPhoneSettingFinished() unlocks
+//   //       // the SDK data pipeline.
+//   //       _setupMethodChannelListener();
+//   //
+//   //       // ✅ Fallback: if onDeviceConnected is never received within 6s
+//   //       // (e.g. device was already connected before screen opened),
+//   //       // trigger sync manually.
+//   //       _syncTimer = Timer(const Duration(seconds: 6), () {
+//   //         if (!_hasNavigatedToDashboard && mounted) {
+//   //           print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
+//   //           _syncDeviceData();
+//   //         }
+//   //       });
+//   //     }
+//   //   });
+//   // }
+//
+//   // void _startSyncProgressTimer() {
+//   //   _syncProgressTimer?.cancel();
+//   //   if (mounted) {
+//   //     setState(() {
+//   //       _syncProgress = 0.0;
+//   //       _syncPercentage = 0;
+//   //       notificationMessage = "Syncing Data";
+//   //     });
+//   //   }
+//   //
+//   //   _syncProgressTimer = Timer.periodic(const Duration(milliseconds: 500), (timer) {
+//   //     if (!mounted) {
+//   //       timer.cancel();
+//   //       return;
+//   //     }
+//   //     if (_syncPercentage < 90) {
+//   //       setState(() {
+//   //         _syncPercentage = (_syncPercentage + 10).clamp(0, 90);
+//   //         _syncProgress = _syncPercentage / 100.0;
+//   //       });
+//   //     } else {
+//   //       timer.cancel();
+//   //     }
+//   //   });
+//   // }
+//
+//   void _startSyncProgressTimer() {
+//     // Already completed → NEVER reset to 0%
+//     if (_isSyncCompleted) {
+//       print("✅ Sync completed - ignoring progress restart");
+//       return;
+//     }
+//
+//     // Already started → don't restart/reset it
+//     if (_isSyncStarted) {
+//       print("⚠️ Sync already started - ignoring duplicate start");
+//       return;
+//     }
+//
+//     _isSyncStarted = true;
+//
+//     _syncProgressTimer?.cancel();
+//
+//     if (mounted) {
+//       setState(() {
+//         _syncPercentage = 0;
+//         _syncProgress = 0.0;
+//         notificationMessage = "Syncing Data";
+//       });
+//     }
+//
+//     _syncProgressTimer =
+//         Timer.periodic(const Duration(milliseconds: 850), (timer) {
+//           if (!mounted || _isSyncCompleted) {
+//             timer.cancel();
+//             return;
+//           }
+//
+//           if (_syncPercentage < 90) {
+//             setState(() {
+//               _syncPercentage =
+//                   (_syncPercentage + 10).clamp(0, 90);
+//
+//               _syncProgress =
+//                   _syncPercentage / 100.0;
+//             });
+//           } else {
+//             timer.cancel();
+//           }
+//         });
+//   }
+//   //
+//   // void _completeSyncProgress() {
+//   //   _syncProgressTimer?.cancel();
+//   //   _syncProgressTimer = null;
+//   //   if (mounted) {
+//   //     setState(() {
+//   //       _syncPercentage = 100;
+//   //       _syncProgress = 1.0;
+//   //       notificationMessage = "Sync completed";
+//   //     });
+//   //   }
+//   // }
+//
+//   // void _completeSyncProgress() {
+//   //   _isSyncCompleted = true;
+//   //
+//   //   _syncProgressTimer?.cancel();
+//   //   _syncProgressTimer = null;
+//   //
+//   //   if (mounted) {
+//   //     setState(() {
+//   //       _syncPercentage = 100;
+//   //       _syncProgress = 1.0;
+//   //       notificationMessage = "Sync completed";
+//   //     });
+//   //   }
+//   //
+//   //   print("✅ Sync completed — progress locked at 100%");
+//   // }
+//
+//   void _completeSyncProgress() {
+//     if (_isSyncCompleted) {
+//       return;
+//     }
+//
+//     // IMPORTANT: set this FIRST
+//     _isSyncCompleted = true;
+//
+//     // Stop progress timer immediately
+//     _syncProgressTimer?.cancel();
+//     _syncProgressTimer = null;
+//
+//     if (mounted) {
+//       setState(() {
+//         _syncPercentage = 100;
+//         _syncProgress = 1.0;
+//         notificationMessage = "Sync completed";
+//       });
+//     }
+//
+//     print("✅ SYNC COMPLETE → 100%");
+//   }
+//
+//   void _handleProgressUpdate(Map<String, dynamic> map) {
+//     final String status = map['status']?.toString() ?? 'syncing';
+//
+//     double progress = 0.0;
+//     if (map.containsKey('progress') && map['progress'] != null) {
+//       progress = (map['progress'] as num).toDouble();
+//     } else if (map.containsKey('current') && map.containsKey('total') && (map['total'] as num) > 0) {
+//       progress = ((map['current'] as num).toDouble() / (map['total'] as num).toDouble()).clamp(0.0, 1.0);
+//     }
+//
+//     int percentage = (progress * 100).round();
+//     if (map.containsKey('percentage') && map['percentage'] != null) {
+//       percentage = (map['percentage'] as num).toInt();
+//     }
+//
+//     if (mounted) {
+//       if (status == 'completed' || percentage >= 100) {
+//         _completeSyncProgress();
+//       } else if (status == 'error') {
+//         setState(() {
+//           notificationMessage = map['message']?.toString() ?? "Sync failed";
+//         });
+//       } else if (percentage > _syncPercentage && percentage < 90) {
+//         setState(() {
+//           _syncPercentage = percentage;
+//           _syncProgress = percentage / 100.0;
+//           notificationMessage = "Syncing Data";
+//         });
+//       }
+//     }
+//   }
 //
 //   @override
 //   void initState() {
 //     super.initState();
+//     print("🔥 Sync Screen DeviceID = ${widget.deviceID}");
 //     if (Platform.isAndroid) {
 //       platform = const MethodChannel('cling/methods');
-//
 //     } else if (Platform.isIOS) {
 //       platform = const MethodChannel('cling_sdk');
 //     }
-//     _hasNavigated = false;
-//     platform.setMethodCallHandler(_methodCallHandler);
-//     _listenForPairEvents();
-//     _checkBluetoothOnEntry();
-//     _startBluetoothMonitoring();
-//     // Future.delayed(const Duration(milliseconds: 1200), () {
-//     //   //_startScanning();
-//     // });
-//     WidgetsBinding.instance.addObserver(this);
-//     // Android: listen to scan results and update _devices list
-//     _scanSub?.cancel();
-//     if (Platform.isAndroid) {
-//       _scanSub = ClingBleService.scanResults().listen((results) {
-//
-//         final devices = results.map((d) {
-//           return {
-//             "name": d['name'].toString(),
-//             "mac": d['mac'].toString(),
-//           };
-//         }).toList();
-//
-//         setState(() {
-//           _devices = devices;
-//         });
-//       });
-//     }
-//
-//   }
-//
-//
-//
-//   void _startBluetoothMonitoring() {
-//     _btStateTimer?.cancel();
-//
-//     _btStateTimer = Timer.periodic(const Duration(seconds: 2), (timer) async {
-//       final isOn = await platform.invokeMethod("isBluetoothOn");
-//
-//       // 🔴 Bluetooth turned OFF
-//       if (_lastBtState == true && isOn == false) {
-//         await ClingBleService.stopScan();
-//
-//         if (mounted) {
-//           setState(() {
-//             _devices.clear();
-//           });
-//         }
-//
-//         _showBluetoothPopup();
-//       }
-//
-//       // 🟢 Bluetooth turned ON
-//       if (_lastBtState == false && isOn == true) {
-//
-//         // ✅ CLOSE POPUP
-//         if (_isDialogOpen && mounted) {
-//           Navigator.of(context, rootNavigator: true).pop();
-//           _isDialogOpen = false;
-//         }
-//
-//         // ✅ Start scanning again
-//         await Future.delayed(const Duration(milliseconds: 300));
-//         _startScanning();
-//       }
-//
-//       _lastBtState = isOn;
-//     });
-//   }
-//
-//   @override
-//   void didChangeAppLifecycleState(AppLifecycleState state) {
-//     if (state == AppLifecycleState.resumed) {
-//       _onReturnFromSettings();
-//     }
-//   }
-//
-//   Future<void> _onReturnFromSettings() async {
-//     // On iOS the CBCentralManager state is asynchronous.
-//     // Give it a moment to settle before querying.
-//     if (Platform.isIOS) {
-//       await Future.delayed(const Duration(milliseconds: 600));
-//     }
-//
-//     final isOn = await platform.invokeMethod("isBluetoothOn");
-//
-//     if (isOn == true) {
-//       // Sync state tracker so the periodic timer doesn't get confused.
-//       _lastBtState = true;
-//
-//       // Dismiss the popup if it is showing.
-//       if (_isDialogOpen && mounted) {
-//         Navigator.of(context, rootNavigator: true).pop();
-//         _isDialogOpen = false;
-//       }
-//
-//       // Start scanning here in case the native bluetoothOn event was fired
-//       // while the app was in the background and was never received by Flutter.
-//       await Future.delayed(const Duration(milliseconds: 300));
-//       _startScanning();
-//     } else {
-//       _lastBtState = false;
-//       _showBluetoothPopup();
-//     }
-//   }
-//
-//   Future<void> _checkBluetoothOnEntry() async {
-//     try {
-//       // On iOS, CBCentralManager initializes asynchronously and starts in
-//       // .unknown state for ~300-800ms. Querying too early returns false even
-//       // when Bluetooth is actually ON, which causes a false-positive popup.
-//       if (Platform.isIOS) {
-//         await Future.delayed(const Duration(milliseconds: 800));
-//       }
-//
-//       final isOn = await platform.invokeMethod("isBluetoothOn");
-//
-//       _lastBtState = isOn; // 👈 track initial state
-//
-//       if (isOn == false) {
-//         _showBluetoothPopup();
-//       } else {
-//         _startScanning();
-//       }
-//     } catch (e) {
-//       print("BT check error: $e");
-//     }
-//   }
-//
-//   void _showBluetoothPopup() {
-//     if (!mounted) return;
-//     if (_isDialogOpen) return;
-//
-//     _isDialogOpen = true;
-//
-//     showDialog(
-//       context: context,
-//       barrierDismissible: false,
-//       builder: (_) {
-//         return AlertDialog(
-//           backgroundColor: Colors.white,
-//           title: const Text("Turn on Bluetooth"),
-//           content: const Text(
-//               "Bluetooth is required to scan for and connect to nearby devices. Please enable Bluetooth to continue"
-//           ),
-//           actionsAlignment: MainAxisAlignment.center,
-//           actions: [
-//             Center(
-//               child: TextButton(
-//                 onPressed: () async {
-//                   Navigator.pop(context);
-//                   _isDialogOpen = false;
-//
-//                   if (Platform.isAndroid) {
-//                     try {
-//                       await const MethodChannel('cling/methods')
-//                           .invokeMethod("openBluetoothSettings");
-//                     } catch (e) {
-//                       print("Error opening Bluetooth: $e");
-//                     }
-//                   } else if (Platform.isIOS) {
-//                     try {
-//                       await platform.invokeMethod("openBluetoothSettings");
-//                     } catch (e) {
-//                       print("Error opening Bluetooth settings: $e");
-//                     }
-//                   }
-//                 },
-//                 child: Container(
-//                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-//                   decoration: BoxDecoration(
-//                     color: AppColors.others,
-//                     borderRadius: BorderRadius.circular(5.0),
-//                   ),
-//                   child: const Text(
-//                     "OK",
-//                     style: Apptextstyle.s15wbcW,
-//                   ),
-//                 ),
-//               ),
-//             ),
-//           ],
-//         );
-//       },
-//     ).then((_) {
-//       // ✅ Ensures state resets even if dialog dismissed unexpectedly
-//       _isDialogOpen = false;
-//     });
-//   }
-//
-//   Future<void> _listenForPairEvents() async {
-//     print("print9");
-//     if (!Platform.isAndroid) return;
-//     print("print10");
-//
-//     final SharedPreferences prefs = await SharedPreferences.getInstance();
-//     var user_id = prefs.getString('user_id') ?? "";
-//     print("user_id:$user_id");
-//
-//     _pairSub = ClingBleService.pairStatusStream().listen((connectedId) {
-//
-//       if (!mounted) return;
-//
-//       // ✅ ALWAYS use the tapped device (UI key)
-//       // final deviceName = _pairingDevice;
-//       //
-//       // if (deviceName == null) return;
-//
-//       final deviceName = _pairingDevice ?? connectedId;
-//
-//
-//       setState(() {
-//         _pairingStatus[deviceName] = AppText.paired; // ✅ correct key
-//         _registeredDevice = deviceName;
-//       });
-//
-//       // show paired UI briefly
-//       Future.delayed(const Duration(milliseconds: 800), () {
-//         if (!mounted) return;
-//
-//         setState(() {
-//           isLoading = false;
-//           _pairingDevice = null;
-//         });
-//
-//         _navigateToSyncScreen();
-//       });
-//     });
-//
-//   }
-//
-//
-//   void onDeviceConnected() async {
-//     try {
-//       await platform.invokeMethod("setDeviceConfig");
-//       print("Device config updated successfully.");
-//     } catch (e) {
-//       print("Error setting device config: $e");
-//     }
-//   }
-//
-//   Future<void> _methodCallHandler(MethodCall call) async {
-//     if (call.method == "onDevicesDiscovered") {
-//       setState(() {
-//         _devices = List<String>.from(call.arguments);
-//       });
-//     } else if (call.method == "bluetoothOff") {
+//     print("🟢 Active MethodChannel: ${platform.name}");
+//     WidgetsBinding.instance.addPostFrameCallback((_) {
+//       ClingChannelHandler().onSyncProgress = (data) {
+//         print("🔥 ClingChannelHandler onSyncProgress: $data");
+//         _handleProgressUpdate(data);
+//       };
 //       if (Platform.isAndroid) {
-//         await ClingBleService.stopScan();
-//       }
-//       if (mounted) {
-//         setState(() {
-//           _devices.clear();
+//         ClingChannelHandler().initialize();
+//         _setupMethodChannelListener();
+//         _setupAndroidListeners();
+//         _syncDeviceData();
+//       } else if (Platform.isIOS) {
+//         // ✅ Set up listener FIRST, BEFORE any sync call
+//         _setupMethodChannelListener();
+//         // ✅ Wait for native "onDeviceConnected" signal.
+//         // If it doesn't arrive within 6 seconds, retry sync manually.
+//         // _syncTimer = Timer(const Duration(seconds: 6), () {
+//         //   print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
+//         //   _syncDeviceData();
+//         // });
+//         _syncTimer = Timer(const Duration(seconds: 6), () {
+//           if (!_isSyncCompleted && mounted) {
+//             print("⏱️ Fallback: triggering syncDeviceData after 6s timeout");
+//             _syncDeviceData();
+//           } else {
+//             print("✅ Sync already completed. Skipping fallback sync.");
+//           }
 //         });
 //       }
-//       _showBluetoothPopup();
-//     } else if (call.method == "bluetoothOn") {
-//       if (_isDialogOpen && mounted) {
-//         Navigator.of(context, rootNavigator: true).pop();
-//         _isDialogOpen = false;
-//       }
-//       await Future.delayed(const Duration(milliseconds: 300));
-//       _startScanning();
-//     }
-//   }
-//
-//   Future<void> _startScanning() async {
-//     // if (Platform.isAndroid) {
-//     //   ClingBleService.startScan();
-//     // }
-//     if (Platform.isAndroid) {
-//
-//       final isOn = await platform.invokeMethod("isBluetoothOn");
-//
-//       if (isOn == false) {
-//         _showBluetoothPopup();
-//         return;
-//       }
-//
-//
-//       await ClingBleService.stopScan(); // 🔥 IMPORTANT
-//       await Future.delayed(Duration(milliseconds: 300));
-//
-//       // setState(() {
-//       //   _devices.clear(); // 🔥 clear old devices
-//       // });
-//
-//       try {
-//         await ClingBleService.startScan();
-//       } on PlatformException catch (e) {
-//         if (e.code == "NO_PERMISSION") {
-//           _scaffoldMessengerKey.currentState?.showSnackBar(
-//             SnackBar(content: Text("Bluetooth/Location permission is required to scan.")),
-//           );
-//         } else if (e.code == "LOCATION_DISABLED") {
-//           _scaffoldMessengerKey.currentState?.showSnackBar(
-//             SnackBar(content: Text("Please turn on your phone's Location (GPS) to find nearby devices.")),
-//           );
-//         }
-//       }
-//     }
-//     else if (Platform.isIOS) {
-//       // iOS scan
-//       try {
-//         await platform.invokeMethod('startScanning');
-//       } on PlatformException catch (e) {
-//         print("Failed to start scanning: ${e.message}");
-//       }
-//     } else {
-//       print("Scanning not supported on this platform");
-//     }
-//   }
-//
-//   Future<void> _registerDevice(String deviceID) async {
-//     print("print1");
-//
-//
-//     if (Platform.isAndroid) {
-//       try {
-//         setState(() {
-//           _pairingDevice = deviceID;
-//           _pairingStatus[deviceID] = "Pairing...";
-//           isLoading = true;
-//         });
-//
-//         final prefs = await SharedPreferences.getInstance();
-//         var user_id = prefs.getString('user_id') ?? "";
-//         await prefs.setString('DeviceId', deviceID);
-//         print("DEVICE_ID:$deviceID");
-//
-//         final response = await pairDevice(user_id, deviceID);
-//
-//         if (response == null) {
-//           throw Exception("No response from API");
-//         }
-//
-//         int statusCode = response['statusCode'] ?? 0;
-//         String status = response['status'] ?? "";
-//         String message = response['message'] ?? "";
-//         String apiDeviceId =
-//         (response['device_id'] ?? "").toString().trim();
-//
-//         // ✅ ADDED (user_id from API)
-//         String apiUserId =
-//         (response['user_id'] ?? "").toString().trim();
-//
-//         print("HTTP: $statusCode | API: $status | Msg: $message");
-//         print("Local Device: $deviceID | API Device: $apiDeviceId");
-//
-//         // ❌ FAILED (HTTP fail OR API fail OR Device mismatch)
-//         if (statusCode != 200 ||
-//             status != "SUCCESS" ||
-//             apiDeviceId != deviceID.trim()) {
-//
-//           // _scaffoldMessengerKey.currentState?.showSnackBar(
-//           //   SnackBar(content: Text(message)),
-//           // );
-//           showCustomToast(message);
-//
-//
-//           setState(() {
-//             _pairingStatus[deviceID] = AppText.failed;
-//             _pairingDevice = null;
-//             isLoading = false;
-//           });
-//
-//           return;
-//         }
-//
-//         // _scaffoldMessengerKey.currentState?.showSnackBar(
-//         //   SnackBar(content: Text(message)),
-//         // );
-//         showCustomToast(message);
-//
-//         setState(() {
-//           _pairingStatus[deviceID] = AppText.paired;
-//         });
-//
-//         // 🔥 Connect only on TRUE success
-//         // await ClingBleService.connectToDevice(deviceID);
-//         await ClingBleService.connectToDevice(deviceID);
-//
-// // wait for BLE readiness
-//         await Future.delayed(const Duration(seconds: 2));
-//
-//         _registeredDevice = deviceID;
-//
-//         if (!_hasNavigated && mounted) {
-//           _hasNavigated = true;
-//           _navigateToSyncScreen();
-//         }
-//
-//         if (mounted) {
-//           setState(() {
-//             _pairingDevice = null;
-//             isLoading = false;
-//           });
-//         }
-//
-//       } catch (e) {
-//         print("Error: $e");
-//
-//         setState(() {
-//           _pairingStatus[deviceID] = AppText.failed;
-//           _pairingDevice = null;
-//           isLoading = false;
-//         });
-//
-//         // _scaffoldMessengerKey.currentState?.showSnackBar(
-//         //   const SnackBar(content: Text("Something went wrong")),
-//         // );
-//         showCustomToast("Something went wrong");
-//       }
-//     }
-//
-//     else if (Platform.isIOS) {
-//       try {
-//         setState(() {
-//           _pairingDevice = deviceID;
-//           _pairingStatus[deviceID] = "Pairing...";
-//           isLoading = true;
-//         });
-//
-//         print("Ble_DeviceId:$deviceID");
-//
-//         //🔥 Call native method
-//         await platform.invokeMethod('registerDevice', {
-//           "deviceID": deviceID
-//         });
-//
-//         // if (_registeredDevice == deviceID) {
-//         //   // 🔥 Already paired → just connect
-//         //   await platform.invokeMethod('connectDevice', {
-//         //     "deviceID": deviceID
-//         //   });
-//         // } else {
-//         //   // 🔥 First time → register
-//         //   await platform.invokeMethod('registerDevice', {
-//         //     "deviceID": deviceID
-//         //   });
-//         // }
-//
-//         await Future.delayed(const Duration(seconds: 2));
-//
-//         final prefs = await SharedPreferences.getInstance();
-//         var user_id = prefs.getString('user_id') ?? "";
-//         await prefs.setString('DeviceId', deviceID);
-//
-//         print("DEVICE_ID (iOS): $deviceID");
-//
-//         // ✅ CALL API FIRST
-//         final response = await pairDevice(user_id, deviceID);
-//
-//         if (response == null) {
-//           throw Exception("No response from API");
-//         }
-//
-//         int statusCode = response['statusCode'] ?? 0;
-//         String status = response['status'] ?? "";
-//         String message = response['message'] ?? "";
-//         String apiDeviceId =
-//         (response['device_id'] ?? "").toString().trim();
-//
-//         // ❌ FAIL CASE
-//         if (statusCode != 200 ||
-//             status != "SUCCESS" ||
-//             apiDeviceId != deviceID.trim()) {
-//
-//           // _scaffoldMessengerKey.currentState?.showSnackBar(
-//           //   SnackBar(content: Text(message)),
-//           // );
-//           showCustomToast(message);
-//
-//
-//           setState(() {
-//             _pairingStatus[deviceID] = AppText.failed;
-//             _pairingDevice = null;
-//             isLoading = false;
-//           });
-//
-//           return; // 🚫 STOP HERE (NO NAVIGATION)
-//         }
-//
-//         // ✅ SUCCESS CASE
-//         // _scaffoldMessengerKey.currentState?.showSnackBar(
-//         //   SnackBar(content: Text(message)),
-//         // );
-//         showCustomToast(message);
-//
-//         setState(() {
-//           _pairingStatus[deviceID] = AppText.paired;
-//           _registeredDevice = deviceID;
-//           _pairingDevice = null;
-//           isLoading = false;
-//         });
-//
-//         // 🚀 NAVIGATE ONLY AFTER SUCCESS
-//         if (!_hasNavigated && mounted) {
-//           _hasNavigated = true;
-//           await Future.delayed(const Duration(milliseconds: 800));
-//           _navigateToSyncScreen();
-//         }
-//
-//       } catch (e) {
-//         print("iOS Error: $e");
-//
-//         setState(() {
-//           _pairingStatus[deviceID] = AppText.failed;
-//           _pairingDevice = null;
-//           isLoading = false;
-//         });
-//
-//         // _scaffoldMessengerKey.currentState?.showSnackBar(
-//         //   const SnackBar(content: Text("Something went wrong")),
-//         // );
-//         showCustomToast("Something went wrong");
-//       }
-//     }
-//
-//   }
-//
-//   void _navigateToSyncScreen() {
-//     if (_registeredDevice != null) {
-//       print("print12");
-//       Navigator.pushReplacement(context,
-//           MaterialPageRoute(builder: (context) => SyncDataScreen(deviceID: _registeredDevice!,)));
-//     }
-//   }
-//
-//   void _navigateToSkip() {
-//     Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => DashboardScreen(deviceID: '')));
-//
+//     });
 //   }
 //
 //   @override
 //   void dispose() {
-//     _scanSub?.cancel();
+//     _syncProgressTimer?.cancel();
+//     _syncProgressTimer = null;
+//     _syncTimer?.cancel();
+//     _bulkSendTimer?.cancel();
 //     _pairSub?.cancel();
 //     _minuteSub?.cancel();
-//     _syncSub?.cancel();
-//     _btStateTimer?.cancel();
-//     WidgetsBinding.instance.removeObserver(this);
+//     _dailySub?.cancel();
+//     _syncStatusSub?.cancel();
+//
 //     super.dispose();
 //   }
 //
+//   Future<void> _syncDeviceData() async {
+//     // 🔒 Don't start/reset progress if sync is already completed
+//     if (_isSyncCompleted) {
+//       print("✅ Sync already completed");
+//       return;
+//     }
+//
+//     _startSyncProgressTimer();
+//
+//     try {
+//       //_startSyncProgressTimer();
+//       if (Platform.isAndroid) {
+//         print("🔁 Connecting by clingId (Two-part process via Native)");
+//
+//         await androidChannel.invokeMethod("autoReconnect", {
+//           "clingId": widget.deviceID
+//         });
+//       }
+//
+//       if (Platform.isIOS) {
+//         print("🍎 iOS calling syncDeviceData()");
+//         await platform.invokeMethod('syncDeviceData');
+//       }
+//     } on PlatformException catch (e) {
+//       // setState(() {
+//       //   notificationMessage = "Failed to sync data: ${e.message}";
+//       // });
+//       if (mounted) {
+//         setState(() {
+//           notificationMessage = "Failed to sync data: ${e.message}";
+//         });
+//       }
+//     } catch (e) {
+//       if (mounted) {
+//         setState(() {
+//           notificationMessage = "Sync error: $e";
+//         });
+//       }
+//       // setState(() {
+//       //   notificationMessage = "Sync error: $e";
+//       // });
+//     }
+//   }
+//
+//   void _setupAndroidListeners() {
+//
+//     // 1️⃣ Listen for pair success
+//     _pairSub = _pairStatusChannel
+//         .receiveBroadcastStream()
+//         .listen((event) async {
+//
+//       print("🔥 Pair success received from native: $event");
+//
+//       try {
+//         print("🔥 Calling loadDeviceData after pair success");
+//
+//         await androidChannel.invokeMethod("loadDeviceData");
+//
+//       } catch (e) {
+//         print("⚠️ Error calling loadDeviceData: $e");
+//       }
+//     });
+//
+//     // 2️⃣ Listen for daily data
+//     _dailySub = _dailyChannel
+//         .receiveBroadcastStream()
+//         .listen((event) async {
+//
+//       print("🟢 ANDROID DAILY TOTAL DATA RECEIVED");
+//       print(event);
+//
+//       if (event is! Map) {
+//         print("⚠️ Invalid daily data format");
+//         return;
+//       }
+//
+//       final map = Map<String, dynamic>.from(event);
+//
+//       _completeSyncProgress();
+//
+//       setState(() {
+//         dailyData = map;
+//       });
+//
+//       try {
+//         // ✅ Extract values safely
+//         int heartRate = (map['heartRate'] ?? 0).toInt();
+//         int totalSteps = (map['totalSteps'] ?? 0).toInt();
+//         int systolicBP = (map['iBPHigh'] ?? 0).toInt();
+//         int diastolicBP = (map['iBPLow'] ?? 0).toInt();
+//         int totalSleep = (map['totalSleep'] ?? 0).toInt();
+//         int totalspo2 = (map['spo2']?? 0).toInt();
+//
+//         print("🔥 CALLING API FROM EVENT CHANNEL");
+//         print("HR: $heartRate, Steps: $totalSteps, SYS: $systolicBP, DIA: $diastolicBP, Sleep: $totalSleep, spo2:$totalspo2", );
+//
+//         // ✅ Call API (MAIN FIX)
+//         await _sendHeartRateToAPI(
+//             heartRate,
+//             totalSteps,
+//             systolicBP,
+//             diastolicBP,
+//             totalSleep,
+//             totalspo2
+//         );
+//
+//       } catch (e) {
+//         print("⚠️ Error while sending daily data to API: $e");
+//       }
+//
+//       // ✅ Navigate only once
+//       if (!_hasNavigatedToDashboard) {
+//         _hasNavigatedToDashboard = true;
+//         _navigateToDashboard();
+//       }
+//     }, onError: (error) {
+//       print("❌ Daily channel error: $error");
+//     });
+//
+//     // 3️⃣ Listen for sync status completion
+//     _syncStatusSub = _syncStatusChannel
+//         .receiveBroadcastStream()
+//         .listen((event) {
+//       print("🟢 Android sync status event: $event");
+//       if (event != null && event.toString().contains("SYNC_COMPLETED")) {
+//         if (mounted) {
+//           setState(() {
+//             _syncProgress = 1.0;
+//             _syncPercentage = 100;
+//             notificationMessage = "Sync completed";
+//           });
+//         }
+//       }
+//     });
+//   }
+//
+//   void _setupMethodChannelListener() {
+//     platform.setMethodCallHandler((call) async {
+//       print("Method call received: ${call.method}");
+//
+//       // ✅ Handle real dynamic sync progress updates from Native Watch SDK
+//       if (call.method == "onSyncProgress") {
+//         print("📊 onSyncProgress received: ${call.arguments}");
+//         if (call.arguments is Map) {
+//           _handleProgressUpdate(Map<String, dynamic>.from(call.arguments));
+//         }
+//         return;
+//       }
+//
+//       // ✅ Native confirms BLE service is stable and data pipeline is unlocked
+//       if (call.method == "onDeviceConnected") {
+//         print("✅ onDeviceConnected received — triggering sync now");
+//         _syncTimer?.cancel(); // Cancel the fallback timer
+//         await _syncDeviceData();
+//         return;
+//       }
+//
+//       bool dataHandled = false;
+//
+//       if (call.method == "onDailyTotalReceived") {
+//         print("Method call received1: ${call.method}");
+//         if (!mounted) return;
+//         setState(() {
+//           notificationMessage = "Sync completed";
+//           _syncProgress = 1.0;
+//           _syncPercentage = 100;
+//           dailyData = Map<String, dynamic>.from(call.arguments);
+//         });
+//
+//         print("Daily Data Map: $dailyData");
+//         print("Daily Data Keys: ${dailyData!.keys}");
+//
+//         print("Raw heart rate value: ${dailyData!['heartRate']}");
+//         print("Raw totalSteps value: ${dailyData!['totalSteps']}");
+//         print("Raw systolicBP value: ${dailyData!['iBPHigh']}");
+//         print("Raw diastolicBP value: ${dailyData!['iBPLow']}");
+//         print("Raw totalSleep value: ${dailyData!['totalSleep']}");
+//         print("Raw totalSpo2 value: ${dailyData!['spo2']}");
+//
+//         if (dailyData != null) {
+//           int heartRate = dailyData?['heartRate']?.toInt() ?? 0;
+//           int totalSteps = dailyData?['totalSteps']?.toInt() ?? 0;
+//           int systolicBP = dailyData?['iBPHigh']?.toInt() ?? 0;
+//           int diastolicBP = dailyData?['iBPLow']?.toInt() ?? 0;
+//           int totalSleep = dailyData?['totalSleep']?.toInt() ?? 0;
+//           int totalspo2 = dailyData?['spo2']?.toInt() ?? 0;
+//
+//           await _sendHeartRateToAPI(heartRate, totalSteps, systolicBP, diastolicBP, totalSleep, totalspo2);
+//           if (!_hasNavigatedToDashboard) {
+//             _hasNavigatedToDashboard = true;
+//             _navigateToDashboard();
+//           }
+//
+//         } else {
+//           print("Heart rate key not found in dailyData!");
+//         }
+//
+//       } else if (call.method == "onSyncDataReceived") {
+//         print("Method call received: ${call.method}");
+//
+//         // if (mounted && _syncProgress < 0.90) {
+//         //   setState(() {
+//         //     _syncProgress = (_syncProgress + 0.15).clamp(0.15, 0.90);
+//         //     _syncPercentage = (_syncProgress * 100).round();
+//         //     notificationMessage = "Syncing Data";
+//         //   });
+//         // }
+//         if (mounted &&
+//             !_isSyncCompleted &&
+//             _syncProgress < 0.90) {
+//           setState(() {
+//             _syncProgress =
+//                 (_syncProgress + 0.15).clamp(0.15, 0.90);
+//             _syncPercentage =
+//                 (_syncProgress * 100).round();
+//             notificationMessage = "Syncing Data";
+//           });
+//         }
+//
+//         try {
+//           var response = call.arguments;
+//           print("📦 Full onSyncDataReceived response: $response");
+//
+//           List<Map<String, dynamic>> parsedDataList = [];
+//
+//           if (response is List) {
+//             // Case: List of maps
+//             parsedDataList = response
+//                 .map((item) => Map<String, dynamic>.from(item))
+//                 .toList();
+//           } else if (response is Map) {
+//             Map<String, dynamic> entry = Map<String, dynamic>.from(response);
+//             _bulkMinuteBuffer.add(entry);
+//
+//             // Delay sending to allow buffering multiple records
+//             _bulkSendTimer?.cancel();
+//             _bulkSendTimer = Timer(Duration(seconds: 3), () async {
+//               if (_bulkMinuteBuffer.isNotEmpty) {
+//                 print("📤 Sending ${_bulkMinuteBuffer.length} minute records in bulk");
+//                 await sendBulkMinuteDataToApi(_bulkMinuteBuffer);
+//                 _bulkMinuteBuffer.clear();
+//
+//                 if (!_hasNavigatedToDashboard) {
+//                   _hasNavigatedToDashboard = true;
+//                   _navigateToDashboard();
+//                 }
+//               }
+//             });
+//           }
+//           else {
+//             print("⚠️ Unknown response format in minute sync data.");
+//             return;
+//           }
+//
+//           for (var entry in parsedDataList) {
+//             print("🕒 Minute Entry: $entry");
+//           }
+//
+//           await sendBulkMinuteDataToApi(parsedDataList);
+//
+//           if (!_hasNavigatedToDashboard) {
+//             _hasNavigatedToDashboard = true;
+//             _navigateToDashboard();
+//           }
+//
+//         } catch (e) {
+//           print("⚠️ Error handling minute sync data: $e");
+//         }
+//       }
+//
+//     });
+//   }
+//
+//
+//
+//
+//   Future<void> sendBulkMinuteDataToApi(List<Map<String, dynamic>> dataList) async {
+//     final url = Uri.parse('$root/minute_health_variable/add');
+//
+//     print("📤 Sending raw bulk minute data to API");
+//     final SharedPreferences prefs = await SharedPreferences.getInstance();
+//     var user_id = prefs.getString('user_id') ?? "";
+//     try {
+//       final response = await http.post(
+//         url,
+//         headers: {
+//           "Content-Type": "application/json",
+//         },
+//         body: jsonEncode({
+//           "user_id": user_id,
+//           "data": dataList,
+//         }),
+//       );
+//
+//       print("dataList: ${dataList}");
+//       print("📨 Raw Response Body: ${response.body}");
+//       print("📨 Status Code: ${response.statusCode}");
+//     } catch (e) {
+//       print("⚠️ Error sending bulk minute data: $e");
+//     }
+//   }
+//
+//   Future<void> _sendHeartRateToAPI(int heartRate, int totalSteps, int systolicBP, int diastolicBP, int totalSleep,  int totalspo2,) async {
+//     String formattedDate = DateFormat('yyyy-MM-dd hh:mm:ss a').format(DateTime.now());
+//     String formattedDate1 = DateFormat('yyyy-MM-dd').format(DateTime.now());
+//     print("Helooo123");
+//     print("heartRate${heartRate.toString()}");
+//     print("systolicBP${systolicBP.toString()}");
+//     print("diastolicBP${diastolicBP.toString()}");
+//     print("totalSteps${totalSteps.toString()}");
+//     print("totalSleep${totalSleep.toString()}");
+//     print("formattedDate1${formattedDate1}");
+//     print("formattedDate${formattedDate}");
+//     print("total_spo2${totalspo2.toString()}");
+//     final url = Uri.parse("$root/health_variable/add");
+//     final SharedPreferences prefs = await SharedPreferences.getInstance();
+//     var user_id = prefs.getString('user_id') ?? "";
+//
+//     final body = {
+//       "heart_rate": heartRate.toString(),
+//       "user_id":user_id,
+//       "datetime": formattedDate,
+//       "blood_pressure_systolic": systolicBP.toString(),
+//       "blood_pressure_diastolic": diastolicBP.toString(),
+//       "no_of_steps": totalSteps.toString(),
+//       "sleep": totalSleep.toString(),
+//       "oxygen": totalspo2,
+//       "weight": "50",
+//       "datetime_now": formattedDate1,
+//     };
+//
+//     print("health_data:$body");
+//
+//     try {
+//       final response = await http.post(
+//         url,
+//         headers: {
+//           "Content-Type": "application/json"
+//         },
+//         body: jsonEncode(body),// Send as form-data
+//       );
+//
+//       final responseData = jsonDecode(response.body);
+//       print("status code: ${response.statusCode}");
+//       print("daily_response_data $responseData");
+//
+//       if (response.statusCode == 201 && responseData['status'] == 'SUCCESS') {
+//         print("DailyData sent successfully: $responseData");
+//       } else {
+//         print("API error: ${responseData['message']}");
+//       }
+//     } catch (e) {
+//       print("Error sending DailyData: $e");
+//     }
+//   }
+//
+//
+//
+//   void _navigateToDashboard() {
+//     if (mounted) {
+//       Get.off(() => DashboardScreen(deviceID: widget.deviceID));
+//     }
+//   }
 //
 //   @override
 //   Widget build(BuildContext context) {
-//     return MaterialApp(
-//       debugShowCheckedModeBanner: false,
-//       scaffoldMessengerKey: _scaffoldMessengerKey,
-//       home: WillPopScope(
-//         onWillPop: () async {
-//           bool shouldExit = await showExitConfirmationDialog(context);
-//           return shouldExit;
-//         },
-//         child: Scaffold(
-//           backgroundColor: Colors.white,
-//           appBar: AppBar(
-//             centerTitle: true,
-//             title: Text(AppText.SDK_headings,
-//               style:Apptextstyle.s18wbap,),
-//             backgroundColor:Colors.white,
-//             leading: IconButton(
-//               onPressed: () {
-//                 SystemNavigator.pop();
-//               },
-//               icon: Icon(Icons.arrow_back_ios),
-//             ),
+//     Size size = MediaQuery.of(context).size;
+//     return WillPopScope(
+//       onWillPop: () async {
+//         bool shouldExit = await showExitConfirmationDialog(context);
+//         return shouldExit;
+//       },
+//       child: Scaffold(
+//         backgroundColor: AppColors.updatedcolor,
+//         appBar: AppBar(
+//           backgroundColor: AppColors.updatedcolor,
+//           title: Text(
+//             AppText.sync_headings,
+//             style: Apptextstyle.s18wbaw,
 //           ),
-//           body: Stack(
-//             children: [
+//           leading: IconButton(
+//             onPressed: () {
+//               Navigator.push(
+//                 context,
+//                 MaterialPageRoute(
+//                   builder: (context) => BluetoothPair(),
+//                 ),
+//               );
+//             },
+//             icon:  Icon(Icons.arrow_back_ios, color: AppColors.White),
+//           ),
+//         ),
+//         body: Padding(
+//           padding: const EdgeInsets.all(16.0),
+//           child: Center(
+//             child: Container(
+//               width: size.width,
+//               decoration: BoxDecoration(
+//                 color: AppColors.White,
+//                 borderRadius: BorderRadius.circular(10),
+//               ),
+//               child: Padding(
+//                 padding: const EdgeInsets.all(8.0),
+//                 child: Column(
+//                   mainAxisSize: MainAxisSize.min,
+//                   mainAxisAlignment: MainAxisAlignment.start,
+//                   children: [
 //
-//               // 🔹 YOUR ORIGINAL UI
-//               Column(
-//                 children: [
-//                   SizedBox(height: 10,),
-//                   ElevatedButton(
-//                     onPressed: _startScanning,
-//                     style: ElevatedButton.styleFrom(
-//                       backgroundColor: AppColors.others,
-//                       foregroundColor: Colors.white,
-//                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-//                       shape: RoundedRectangleBorder(
-//                         borderRadius: BorderRadius.circular(10),
+//                     // Syncing title
+//                     Text(
+//                       (notificationMessage == "Waiting for data..." || notificationMessage == "Waiting for Data")
+//                           ? "Syncing Data"
+//                           : notificationMessage,
+//                       style: const TextStyle(
+//                         fontSize: 20,
+//                         fontWeight: FontWeight.bold,
 //                       ),
 //                     ),
-//                     child: const Text(AppText.scandevice),
-//                   ),
-//                   SizedBox(height: 20,),
-//                   ElevatedButton(
-//                     onPressed: _navigateToSkip,
-//                     style: ElevatedButton.styleFrom(
-//                       backgroundColor: AppColors.others,
-//                       foregroundColor: Colors.white,
-//                       padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 12),
-//                       shape: RoundedRectangleBorder(
-//                         borderRadius: BorderRadius.circular(10),
-//                       ),
-//                     ),
-//                     child: const Text(AppText.demo_mode),
-//                   ),
-//                   SizedBox(height: 20),
-//
-//                   Expanded(
-//                     child: _devices.isEmpty
-//                         ? Center(child: Text(AppText.nodevices))
-//                         : ListView.builder(
-//                       itemCount: _devices.length,
-//                       itemBuilder: (context, index) {
-//
-//                         String deviceName;
-//                         String deviceMac = "";
-//
-//                         final device = _devices[index];
-//
-//                         if (Platform.isAndroid && device is Map<String, String>) {
-//                           deviceName = device['name'] ?? "";
-//                           deviceMac = device['mac'] ?? "";
-//                         } else if (Platform.isIOS && device is String) {
-//                           deviceName = device;
-//                         } else {
-//                           deviceName = "";
-//                         }
-//
-//                         return Column(
-//                           children: [
-//                             ListTile(
-//                               title: Text(deviceName),
-//                               subtitle: Text(
-//                                 _pairingStatus[deviceName] ?? AppText.notpaired,
-//                                 style: _pairingStatus[deviceName] == AppText.paired
-//                                     ? Apptextstyle.s16wncGreen
-//                                     : _pairingStatus[deviceName] == AppText.failed
-//                                     ? Apptextstyle.s16wncR
-//                                     : Apptextstyle.s16wncB,
+//                     const SizedBox(height: 35),
+//                     // Watch sync progress UI pattern matching Dashboard_screen
+//                     // Stack(
+//                     //   alignment: Alignment.center,
+//                     //   children: [
+//                     //     // SizedBox(
+//                     //     //   width: 58,
+//                     //     //   height: 58,
+//                     //     //   child: CircularProgressIndicator(
+//                     //     //     value: _syncPercentage > 0 ? _syncPercentage / 100.0 : null,
+//                     //     //     strokeWidth: 6.0,
+//                     //     //     valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6C5CE7)),
+//                     //     //     backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.15),
+//                     //     //   ),
+//                     //     // ),
+//                     //     // Image.asset(
+//                     //     //   Appimages.watch_icon,
+//                     //     //   width: 26,
+//                     //     //   height: 26,
+//                     //     //   fit: BoxFit.contain,
+//                     //     // ),
+//                     //     // Positioned(
+//                     //     //   bottom: -2,
+//                     //     //   left: 0,
+//                     //     //   right: 0,
+//                     //     //   child: Container(
+//                     //     //     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+//                     //     //     decoration: BoxDecoration(
+//                     //     //       color: Colors.white,
+//                     //     //       borderRadius: BorderRadius.circular(12),
+//                     //     //       border: Border.all(color: const Color(0xFF6C5CE7), width: 1.5),
+//                     //     //     ),
+//                     //     //     child: Text(
+//                     //     //       "$_syncPercentage%",
+//                     //     //       style: const TextStyle(
+//                     //     //         fontSize: 13,
+//                     //     //         fontWeight: FontWeight.bold,
+//                     //     //         color: Color(0xFF6C5CE7),
+//                     //     //       ),
+//                     //     //     ),
+//                     //     //   ),
+//                     //     // ),
+//                     //
+//                     //   ],
+//                     // ),
+//                     SizedBox(
+//                       width: 62,
+//                       height: 62,
+//                       child: Stack(
+//                         alignment: Alignment.center,
+//                         clipBehavior: Clip.none,
+//                         children: [
+//                           Positioned.fill(
+//                             child: CircularProgressIndicator(
+//                               value: _syncPercentage > 0 ? _syncPercentage / 100.0 : null,
+//                               strokeWidth: 3.0,
+//                               backgroundColor: const Color(0xFF6C5CE7).withOpacity(0.15),
+//                               valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF6C5CE7)),
+//                             ),
+//                           ),
+//                           Center(
+//                             child: Image.asset(
+//                               Appimages.watch_icon,
+//                               width: 26,
+//                               height: 26,
+//                               fit: BoxFit.contain,
+//                               color: const Color(0xFF6C5CE7),
+//                             ),
+//                           ),
+//                           Positioned(
+//                             bottom: -2,
+//                             child: Container(
+//                               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+//                               decoration: BoxDecoration(
+//                                 color: Colors.white,
+//                                 borderRadius: BorderRadius.circular(10),
+//                                 border: Border.all(color: const Color(0xFF6C5CE7), width: 1.2),
+//                                 boxShadow: [
+//                                   BoxShadow(
+//                                     color: Colors.black.withOpacity(0.06),
+//                                     blurRadius: 3,
+//                                     offset: const Offset(0, 1),
+//                                   ),
+//                                 ],
 //                               ),
-//                               onTap: isLoading
-//                                   ? null
-//                                   : () => _registerDevice(deviceName),
-//                               trailing: Icon(
-//                                 Icons.bluetooth,
-//                                 color: _pairingStatus[deviceName] == AppText.paired
-//                                     ? AppColors.others
-//                                     : _pairingStatus[deviceName] == AppText.failed
-//                                     ? AppColors.Red
-//                                     : AppColors.Grey,
+//                               child: Text(
+//                                 "$_syncPercentage%",
+//                                 style: const TextStyle(
+//                                   fontSize: 10,
+//                                   fontWeight: FontWeight.bold,
+//                                   color: Color(0xFF6C5CE7),
+//                                   height: 1.1,
+//                                 ),
 //                               ),
 //                             ),
-//                             const Divider(height: 0.5, thickness: 0.5),
-//                           ],
-//                         );
-//                       },
-//                     ),
-//                   ),
-//                 ],
-//               ),
-//
-//               // 🔥 FULL SCREEN CENTER LOADER
-//               if (isLoading)
-//                 Positioned.fill(
-//                   child: IgnorePointer(
-//                     child: Container(// optional dim
-//                       child: Center(
-//                         child: CircularProgressIndicator(
-//                           color: AppColors.others,
-//                           strokeWidth: 3,
-//                         ),
+//                           ),
+//                         ],
 //                       ),
 //                     ),
-//                   ),
+//                     const SizedBox(height: 25),
+//                     Text(
+//                       _syncPercentage == 100 || dailyData != null
+//                           ? "Sync completed"
+//                           : "Syncing...",
+//                       style: TextStyle(
+//                         fontSize: 15,
+//                         color: Colors.black,
+//                       ),
+//                       textAlign: TextAlign.center,
+//                     ),
+//
+//                     const SizedBox(height: 30),
+//
+//                     // Existing data UI remains unchanged
+//                     if (dailyData != null)
+//                       Column(
+//                         children: dailyData!.entries.map((entry) {
+//                           return Text(
+//                             "${entry.key}: ${entry.value}",
+//                             style: const TextStyle(fontSize: 16),
+//                           );
+//                         }).toList(),
+//                       ),
+//                   ],
 //                 ),
-//             ],
+//               ),
+//             ),
 //           ),
 //         ),
 //       ),
 //     );
 //   }
+// // @override
+// // Widget build(BuildContext context) {
+// //   return WillPopScope(
+// //     onWillPop: () async {
+// //       bool shouldExit = await showExitConfirmationDialog(context);
+// //       return shouldExit;
+// //     },
+// //     child: Scaffold(
+// //       backgroundColor: Colors.white,
+// //       appBar: AppBar(
+// //         backgroundColor:Colors.white,
+// //         title: Text(AppText.sync_headings,
+// //           style: Apptextstyle.s18wbap,),
+// //         leading: IconButton(
+// //           onPressed: () {
+// //             Navigator.push(context, MaterialPageRoute(builder: (context) => BluetoothPair()));
+// //           },
+// //           icon: Icon(Icons.arrow_back_ios),
+// //         ),
+// //       ),
+// //       body: Padding(
+// //         padding: const EdgeInsets.all(16.0),
+// //         child: Center(
+// //           child: Column(
+// //             mainAxisAlignment: MainAxisAlignment.center,
+// //             children: [
+// //               ElevatedButton(
+// //                 onPressed: _syncDeviceData,
+// //                 style: ElevatedButton.styleFrom(
+// //                   backgroundColor: AppColors.others, // Button background color
+// //                   foregroundColor: Colors.white, // Text (and icon) color
+// //                   padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+// //                   shape: RoundedRectangleBorder(
+// //                     borderRadius: BorderRadius.circular(10), // Rounded corners
+// //                   ),
+// //                 ),
+// //                 child: const Text("Sync Data"),
+// //               ),
+// //               SizedBox(height: 20),
+// //               Text(notificationMessage,
+// //                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+// //               SizedBox(height: 20),
+// //               dailyData != null
+// //                   ? Column(
+// //                 children: dailyData!.entries.map((entry) {
+// //                   return Text("${entry.key}: ${entry.value}",
+// //                       style: TextStyle(fontSize: 16));
+// //                 }).toList(),
+// //               )
+// //                   : CircularProgressIndicator(color: AppColors.others,strokeWidth: 2,),
+// //             ],
+// //           ),
+// //         ),
+// //       ),
+// //     ),
+// //   );
+// // }
+//
+//
+// }
+//
+// Future<bool> showExitConfirmationDialog(BuildContext context) async {
+//   bool exit = false;
+//   await showDialog(
+//     context: context,
+//     builder: (BuildContext context) {
+//       return AlertDialog(
+//         backgroundColor: Colors.white,
+//         title: Text(AppText.exitapp, style: Apptextstyle.s15wbcothers,),
+//         content: Text(AppText.sure_exit, style: Apptextstyle.s13wbcgrey,),
+//         actions: [
+//           Row(
+//             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+//             children: [
+//               InkWell(
+//                 onTap: () {
+//                   Navigator.of(context).pop(); // Dismiss dialog
+//                 },
+//                 child: Container(
+//                   decoration: BoxDecoration(
+//                     color: Colors.red,
+//                     borderRadius: BorderRadius.circular(5.0),
+//                   ),
+//                   child: Padding(
+//                     padding: const EdgeInsets.fromLTRB(20, 4, 20, 4),
+//                     child: Row(
+//                       children: [
+//                         Text(
+//                             AppText.cancel,
+//                             style: Apptextstyle.s15wbcW
+//                         ),
+//                         SizedBox(width: 5,),
+//                         Icon(Icons.logout,color: Colors.white,)
+//                       ],
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               InkWell(
+//                 onTap: () {
+//                   exit = true;
+//                   SystemNavigator.pop();
+//                   //Navigator.of(context).pop(); // Dismiss dialog
+//                 },
+//                 child: Container(
+//                   decoration: BoxDecoration(
+//                     color: Colors.red,
+//                     borderRadius: BorderRadius.circular(5.0),
+//                   ),
+//                   child: const Padding(
+//                     padding: EdgeInsets.fromLTRB(25, 4, 20, 4),
+//                     child: Center(
+//                       child: Row(
+//                         mainAxisAlignment: MainAxisAlignment.center,
+//                         crossAxisAlignment: CrossAxisAlignment.center,// 👈 THIS is required
+//                         mainAxisSize: MainAxisSize.max,
+//                         children: [
+//                           Center(
+//                             child: Text(
+//                               AppText.exit,
+//                               style: Apptextstyle.s15wbcW,
+//                             ),
+//                           ),
+//                           const SizedBox(width: 5),
+//                           const Icon(
+//                             Icons.arrow_right_alt_sharp,
+//                             color: Colors.white,
+//                           ),
+//                         ],
+//                       ),
+//
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           )
+//         ],
+//       );
+//     },
+//   );
+//   return exit;
 // }

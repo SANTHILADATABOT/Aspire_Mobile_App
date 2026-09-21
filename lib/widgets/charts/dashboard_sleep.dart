@@ -19,11 +19,13 @@ import '../../root/root.dart';
 
 
 class SleepChart extends StatefulWidget {
+  const SleepChart({super.key});
+
   @override
-  State<SleepChart> createState() => _SleepChartState();
+  State<SleepChart> createState() => SleepChartState();
 }
 
-class _SleepChartState extends State<SleepChart> {
+class SleepChartState extends State<SleepChart> {
 
   final List<String> daysOfWeek = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
   final SleepController _sleepcontroller = Get.put(SleepController());
@@ -37,20 +39,28 @@ class _SleepChartState extends State<SleepChart> {
   String? deepPercentage;
   String? lightPercentage;
   String? remPercentage;
+  String? middlePercentage;
   String? totalPercentage;
+  String? deepsleep; // Variable to store the systolic value
+  String? lightsleep;
+  String? remsleep;
+  String? totalsleep;
+  String? awake;
+  String? day_target_sleep;
+  double? targetSleepValue;
+  String? mainDate;
+  bool target_visible = false;
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
-    Week_Chart();
+    Day_Chart();
+    mainDate = DateFormat('MMMM dd, yyyy').format(DateTime.now());
+    selectedDate = DateTime.now(); // To show today's date initially
   }
-
-
 
   Color _getColor(int value) {
     switch (value) {
-      //case 1: return Color(0xFFffd000); // Awake
       case 2: return Color(0xFFa4bce7); // Light
       case 3: return Color(0xFFb5e78c);
       case 4: return Color(0xFFef989e);
@@ -70,81 +80,58 @@ class _SleepChartState extends State<SleepChart> {
     return null;
   }
 
-
-
-
-  Future<void> Week_Chart() async {
-
-
-
-    setState(() => _isLoading = true);
+  Future<void> Day_Chart({bool isSilent = false}) async {
+    if (mounted && !isSilent && _daySleepBars.isEmpty) setState(() => _isLoading = true);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
     try {
-      final result = await _sleepcontroller.Week_Chart(
+      final result = await _sleepcontroller.Day_Chart(
         userId: user_id,
         date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
-        type: 'weekly',
+        type: 'daily',
       );
 
-      // final String? recentRaw = result['recent_datetime'];
-      // final String formattedDate = recentRaw != null
-      //     ? formatDateTime(recentRaw)
-      //     : result['mainDate'] ?? DateFormat('yyyy-MM-dd').format(DateTime.now());
+      if (mounted) {
+        setState(() {
+          _daySleepBars = result['chartData'];
+          _sleepsData = result['summaryData'];
+          mainDate = result['mainDate'];
+          deepsleep = result['recent_deep'];
+          lightsleep = result['recent_light'];
+          remsleep = result['recent_rem'];
+          deepPercentage = _formatPercentage(result['recent_deep_percent']);
+          lightPercentage = _formatPercentage(result['recent_light_percent']);
+          middlePercentage = _formatPercentage(result['recent_rem_percent']);
+          yAxisMax = result['y_axis_max'];
+          totalsleep = result['recent_total'];
+          totalPercentage = result['recent_total_percent'];
+          day_target_sleep = result['target_sleep']; // Original String
+          targetSleepValue =
+              parseTargetSleep(day_target_sleep!);
+          // targetSleepValue = parseTargetSleep(
+          //   day_target_sleep ?? '0 hr 0 mins',
+          // );
+          target_visible = true;
+        });
+      }
 
-      setState(() {
-        _weekSleepBars = result['chartData'];
-        _sleepsData = result['summaryData'];
-        yAxisMax = (result['y_axis_max'] as num).toDouble();
-        deepPercentage = _formatPercentage(result['recent_deep_percent']);
-        lightPercentage = _formatPercentage(result['recent_light_percent']);
-        remPercentage = _formatPercentage(result['recent_rem_percent']);
-        //totalsleep = result['recent_total'];
-        totalPercentage = result['recent_total_percent'];
-
-        //mainDate = formattedDate;
-
-        final recentSleepList = result['sleep_sessions'];
-        if (recentSleepList != null && recentSleepList is List && recentSleepList.isNotEmpty) {
-          for (var item in recentSleepList) {
-            final int state = item['sleep_value'];
-            final String time = item['datetime'];
-
-            String stateLabel;
-            switch (state) {
-              case 1:
-                stateLabel = 'Awake';
-                break;
-              case 2:
-                stateLabel = 'Light Sleep';
-                break;
-              case 3:
-                stateLabel = 'Deep Sleep';
-                break;
-              case 4:
-                stateLabel = 'REM Sleep';
-                break;
-              case 5:
-                stateLabel = 'Middle Sleep';
-                break;
-              default:
-                stateLabel = 'Unknown';
-            }
-
-            print("Sleep State: $stateLabel, Time: $time");
-          }
-
-        }
-
-
-      });
-
-      print("✅ Weekly Sleep Chart Data Loaded");
+      print("✅ Sleep Chart Data Loaded");
     } catch (e) {
-      print('❌ Error loading weekly sleep chart: $e');
+      print('❌ Error loading sleep chart: $e');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted && !isSilent) setState(() => _isLoading = false);
     }
+  }
+
+  double parseTargetSleep(String targetSleepString) {
+    final regex = RegExp(r'(\d+)\s*h(?:rs?)?\s*(\d+)?\s*m(?:ins?)?', caseSensitive: false);
+    final match = regex.firstMatch(targetSleepString);
+    if (match != null) {
+      final hours = double.tryParse(match.group(1) ?? '0') ?? 0;
+      final minutes = double.tryParse(match.group(2) ?? '0') ?? 0;
+      return hours + (minutes / 60.0);
+    }
+    return 0;
   }
 
 
@@ -202,16 +189,34 @@ class _SleepChartState extends State<SleepChart> {
                 plotAreaBorderWidth: 0.0,
                 plotAreaBorderColor: AppColors.greyshaded100,
                 backgroundColor: Colors.white,
-                primaryXAxis: CategoryAxis(
-                  majorGridLines: const MajorGridLines(width: 0),
+                // primaryXAxis: CategoryAxis(
+                //   majorGridLines: const MajorGridLines(width: 0),
+                //   majorTickLines: MajorTickLines(width: 0),
+                //   axisLine: const AxisLine(width: 1, color: AppColors.Grey),
+                //   title: AxisTitle(text: ''),
+                //   labelStyle: TextStyle(
+                //     fontSize: 9,
+                //     fontWeight: FontWeight.bold,
+                //     color: Colors.black
+                //   ),
+                // ),
+                primaryXAxis:CategoryAxis(
+                  majorGridLines: MajorGridLines(width: 0),
                   majorTickLines: MajorTickLines(width: 0),
-                  axisLine: const AxisLine(width: 1, color: AppColors.Grey),
-                  title: AxisTitle(text: ''),
-                  labelStyle: TextStyle(
+                  axisLine: AxisLine(width: 1, color: AppColors.Grey),
+                  labelStyle: const TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black
+                    color: Colors.black,
                   ),
+                  title: AxisTitle(
+                      text:selectedDate != null
+                          ? DateFormat('MMM dd, yyyy').format(selectedDate!)
+                          : '',
+                  ),
+                  // labelIntersectAction: AxisLabelIntersectAction.none, // ✅ Prevents skipping
+                  // maximumLabels: 12,
+                  interval: 1,
                 ),
                 primaryYAxis: NumericAxis(
                   majorGridLines: const MajorGridLines(width: 0),
@@ -229,10 +234,23 @@ class _SleepChartState extends State<SleepChart> {
                     text: '',
                     textStyle: TextStyle(color: AppColors.contentColorBlack),
                   ),
+                  plotBands: [
+                    if (targetSleepValue != null && targetSleepValue! > 0)
+                      PlotBand(
+                        isVisible: true,
+                        start: targetSleepValue,
+                        end: targetSleepValue,
+                        borderColor:AppColors.target_color,
+                        borderWidth: 2,
+                        text: '',
+                        horizontalTextAlignment: TextAnchor.end,
+                        verticalTextAlignment: TextAnchor.middle,
+                      ),
+                  ],
                 ),
                 series: <CartesianSeries>[
                   RangeColumnSeries<SleepBarData, String>(
-                    dataSource: _weekSleepBars,
+                    dataSource: _daySleepBars,
                     xValueMapper: (SleepBarData data, _) => data.label,
                     lowValueMapper: (SleepBarData data, _) => data.startHour,
                     highValueMapper: (SleepBarData data, _) => data.endHour,

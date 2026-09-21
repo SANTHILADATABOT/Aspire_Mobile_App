@@ -3,6 +3,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 
 import '../web_app/platform_utils_io.dart';
 
@@ -24,11 +25,15 @@ class ClingChannelHandler {
   //static const MethodChannel _dailyChannel = MethodChannel('cling/daily_total');
   static const  _dailyChannel = EventChannel('cling/daily_total');
 
+  int lastKnownConnectionState = 0;
+
   StreamSubscription? _minuteSub;
   StreamSubscription? _dailySub;
 
   Function(Map<String, dynamic>)? onDailyData;
   Function(List<Map<String, dynamic>>)? onMinuteData;
+  Function(int)? onConnectionStateChanged;
+  Function(Map<String, dynamic>)? onSyncProgress;
 
   // =================================================
   // INIT (handles BOTH platforms automatically)
@@ -51,11 +56,43 @@ class ClingChannelHandler {
     platform.setMethodCallHandler((call) async {
       print("📡 iOS Method: ${call.method}");
 
+      if (call.method == "onDeviceConnecting") {
+        lastKnownConnectionState = 1;
+        onConnectionStateChanged?.call(1);
+      }
+      if (call.method == "onDeviceConnected") {
+        lastKnownConnectionState = 3;
+        onConnectionStateChanged?.call(3);
+      }
+      if (call.method == "bluetoothOff" || call.method == "onDeviceDisconnected") {
+        lastKnownConnectionState = 0;
+        onConnectionStateChanged?.call(0);
+      }
+
       if (call.method == "onDailyTotalReceived") {
         final data = Map<String, dynamic>.from(call.arguments);
         onDailyData?.call(data);
       }
 
+      if (call.method == "onSyncProgress") {
+        final data = Map<String, dynamic>.from(call.arguments);
+        print("📥 Flutter MethodChannel received onSyncProgress: $data");
+        onSyncProgress?.call(data);
+      }
+
+      // if (call.method == "onSyncDataReceived") {
+      //   final args = call.arguments;
+      //
+      //   List<Map<String, dynamic>> list = [];
+      //
+      //   if (args is Map) {
+      //     list.add(Map<String, dynamic>.from(args));
+      //   } else if (args is List) {
+      //     list = args.map((e) => Map<String, dynamic>.from(e)).toList();
+      //   }
+      //
+      //   onMinuteData?.call(list);
+      // }
       if (call.method == "onSyncDataReceived") {
         final args = call.arguments;
 
@@ -65,6 +102,32 @@ class ClingChannelHandler {
           list.add(Map<String, dynamic>.from(args));
         } else if (args is List) {
           list = args.map((e) => Map<String, dynamic>.from(e)).toList();
+        }
+
+        // ✅ Convert timestamp to local formattedIST
+        for (final data in list) {
+          if (data['timestamp'] != null) {
+            final int ts = data['timestamp'];
+
+            final utcTime = DateTime.fromMillisecondsSinceEpoch(
+              ts * 1000,
+              isUtc: true,
+            );
+
+            final localTime = utcTime.toLocal();
+
+            data['formattedIST'] =
+                DateFormat('yyyy-MM-dd HH:mm:ss').format(localTime);
+
+            print("========== MINUTE DATA ==========");
+            print("Raw Timestamp   : $ts");
+            print("formattedIST    : ${data['formattedIST']}");
+            print("UTC Time        : $utcTime");
+            print("Local Time      : $localTime");
+            print("Timezone Name   : ${localTime.timeZoneName}");
+            print("Timezone Offset : ${localTime.timeZoneOffset}");
+            print("=================================");
+          }
         }
 
         onMinuteData?.call(list);
@@ -78,8 +141,49 @@ class ClingChannelHandler {
   void _setupAndroid() {
     print("📡 Android channels attached");
 
+    const androidMethods = MethodChannel('cling/methods');
+    androidMethods.setMethodCallHandler((call) async {
+      print("📡 Android Method: ${call.method}");
+      if (call.method == "onDeviceConnecting") {
+        lastKnownConnectionState = 1;
+        onConnectionStateChanged?.call(1);
+      }
+      if (call.method == "onDeviceConnected") {
+        lastKnownConnectionState = 3;
+        onConnectionStateChanged?.call(3);
+      }
+      if (call.method == "bluetoothOff" || call.method == "onDeviceDisconnected") {
+        lastKnownConnectionState = 0;
+        onConnectionStateChanged?.call(0);
+      }
+      if (call.method == "onSyncProgress") {
+        final data = Map<String, dynamic>.from(call.arguments);
+        print("📥 ANDROID Flutter MethodChannel received onSyncProgress: $data");
+        onSyncProgress?.call(data);
+      }
+    });
+
     _minuteSub =
         _minuteChannel.receiveBroadcastStream().listen((event) {
+
+          // final ts = event['formattedIST'];
+          //
+          // print('Raw Timestamp : $ts');
+          //
+          // final utc = DateTime.fromMillisecondsSinceEpoch(
+          //   ts * 1000,
+          //   isUtc: true,
+          // );
+          //
+          // final local = utc.toLocal();
+          //
+          // print('UTC Time      : $utc');
+          // print('Local Time    : $local');
+          // print('Timezone Name : ${DateTime.now().timeZoneName}');
+          // print('Timezone Offset : ${DateTime.now().timeZoneOffset}');
+
+
+
 
           print("📥 MINUTE_EVENT: $event");
           print("📥 EVENT TYPE: ${event.runtimeType}");
@@ -95,6 +199,26 @@ class ClingChannelHandler {
           });
 
           print("✅ Total fields received: ${data.length}");
+
+          //++final data = Map<String, dynamic>.from(event);
+
+          final int ts = data['timestamp'];
+
+          final localTime = DateTime.fromMillisecondsSinceEpoch(
+            ts * 1000,
+            isUtc: true,
+          ).toLocal();
+
+          final local = localTime.toLocal();
+
+          data['formattedIST'] =
+              DateFormat('yyyy-MM-dd HH:mm:ss').format(localTime);
+
+          print("formattedIST: ${data['formattedIST']}");
+          print('UTC Time      : $localTime');
+          print('Local Time    : $local');
+          print('Timezone Name : ${DateTime.now().timeZoneName}');
+          print('Timezone Offset : ${DateTime.now().timeZoneOffset}');
           // Forward to callback
           onMinuteData?.call([data]); // SAME AS iOS
         });
@@ -112,98 +236,6 @@ class ClingChannelHandler {
     });
   }
 
-  // void _setupAndroid() {
-  //   print("📡 Android channels attached");
-  //
-  //   // 🔄 Cancel existing subscriptions (avoid duplicate streams)
-  //   _minuteSub?.cancel();
-  //   _dailySub?.cancel();
-  //
-  //   /// ==============================
-  //   /// 🕒 MINUTE DATA LISTENER
-  //   /// ==============================
-  //   _minuteSub = _minuteChannel
-  //       .receiveBroadcastStream()
-  //       .listen(
-  //
-  //         (event) {
-  //
-  //       print("📥 MINUTE_EVENT: $event");
-  //
-  //       if (event == null) {
-  //         print("❌ Minute event is NULL");
-  //         return;
-  //       }
-  //
-  //       if (event is! Map) {
-  //         print("❌ Minute event is not a Map → ${event.runtimeType}");
-  //         return;
-  //       }
-  //
-  //       final Map<String, dynamic> data =
-  //       Map<String, dynamic>.from(event);
-  //
-  //       print("🟢 Parsed Minute Data (${data.length} fields)");
-  //
-  //       data.forEach((key, value) {
-  //         print("🔹 $key = $value (${value.runtimeType})");
-  //       });
-  //
-  //       // ✅ Forward exactly like iOS (List wrapper)
-  //       onMinuteData?.call([data]);
-  //     },
-  //
-  //     onError: (error) {
-  //       print("❌ Minute stream error: $error");
-  //     },
-  //
-  //     onDone: () {
-  //       print("⚠️ Minute stream closed");
-  //     },
-  //
-  //     cancelOnError: false,
-  //   );
-  //
-  //   /// ==============================
-  //   /// 📊 DAILY DATA LISTENER
-  //   /// ==============================
-  //   _dailySub = _dailyChannel
-  //       .receiveBroadcastStream()
-  //       .listen(
-  //
-  //         (event) {
-  //
-  //       print("📊 DAILY_EVENT: $event");
-  //
-  //       if (event == null) {
-  //         print("❌ Daily event is NULL");
-  //         return;
-  //       }
-  //
-  //       if (event is! Map) {
-  //         print("❌ Daily event is not a Map → ${event.runtimeType}");
-  //         return;
-  //       }
-  //
-  //       final Map<String, dynamic> data =
-  //       Map<String, dynamic>.from(event);
-  //
-  //       print("🟢 Parsed Daily Data (${data.length} fields)");
-  //
-  //       onDailyData?.call(data);
-  //     },
-  //
-  //     onError: (error) {
-  //       print("❌ Daily stream error: $error");
-  //     },
-  //
-  //     onDone: () {
-  //       print("⚠️ Daily stream closed");
-  //     },
-  //
-  //     cancelOnError: false,
-  //   );
-  // }
 
   void dispose() {
     _minuteSub?.cancel();

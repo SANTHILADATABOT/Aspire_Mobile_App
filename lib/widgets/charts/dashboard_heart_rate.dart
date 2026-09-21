@@ -15,11 +15,13 @@ import 'package:http/http.dart' as http;
 import '../../root/root.dart';
 
 class HeartRateChartPage extends StatefulWidget {
+  const HeartRateChartPage({super.key});
+
   @override
-  State<HeartRateChartPage> createState() => _HeartRateChartPageState();
+  State<HeartRateChartPage> createState() => HeartRateChartPageState();
 }
 
-class _HeartRateChartPageState extends State<HeartRateChartPage>
+class HeartRateChartPageState extends State<HeartRateChartPage>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   List<HeartRateData> chartData = [];
@@ -32,29 +34,38 @@ class _HeartRateChartPageState extends State<HeartRateChartPage>
   double? heartrate_sd_high;
   double? heartrate_sd_low;
   String? mainDate;
+  int? hearrtrate; // Variable to store the systolic value
+  int? heartrateValue;
   final HeartRatecontroller _Heartratecontroller = Get.put(HeartRatecontroller());
-  Future<void> Week_Chart() async {
-    setState(() => _isLoading = true);
+
+  Future<void> Day_Chart({bool isSilent = false}) async {
+    if (mounted && !isSilent && chartData.isEmpty) setState(() => _isLoading = true);
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     var user_id = prefs.getString('user_id') ?? "";
     try {
-      final result = await _Heartratecontroller.Week_Chart(
-          user_id,
-          DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now())
+      final result = await _Heartratecontroller.Day_Chart(
+        userId: user_id,
+        date: DateFormat('yyyy-MM-dd').format(selectedDate ?? DateTime.now()),
       );
 
-      setState(() {
-        chartData = result['chartData'];
-        //HeartateValue = result['weekBpSystolic'];
-        target_HR = result['target_heart_rate'];
-        mainDate = result['mainDate'];
-        heartrate_sd_high = result['heartrate_sd_high'];
-        heartrate_sd_low = result['heartrate_sd_low'];
-      });
+      print('✅ Day Chart API result: $result');
+
+      if (mounted) {
+        setState(() {
+          heartrateValue = result['targetHeartRate'];
+          hearrtrate = result['recent_heart_rate'];
+          chartData = result['chartData'];
+          sd_low = result['sd_low'];
+          sd_high = result['sd_high'];
+        });
+      }
+      print("sd_low${sd_low.toString()} sd_high ${sd_high.toString()}");
+      print('✅ mainDate: $mainDate');
+      print('✅ Day_hear_rate: $hearrtrate');
     } catch (e) {
-      print('Error loading weekly heartRate data: $e');
+      print('❌ Error fetching HR Day Chart: $e');
     } finally {
-      setState(() => _isLoading = false);
+      if (mounted && !isSilent) setState(() => _isLoading = false);
     }
   }
 
@@ -64,7 +75,7 @@ class _HeartRateChartPageState extends State<HeartRateChartPage>
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    Week_Chart(); // Fetch data on init
+    Day_Chart(); // Fetch data on init
   }
 
   @override
@@ -107,104 +118,200 @@ class _HeartRateChartPageState extends State<HeartRateChartPage>
       ),
     );
   }
+
   Widget buildWeeklyHeartRateChart({
     required List<HeartRateData> chartData,
     required int targetHR,
   }) {
     final screenSize = MediaQuery.of(context).size;
-    final double portraitHeight = screenSize.height > screenSize.width
+
+    final double portraitHeight =
+    screenSize.height > screenSize.width
         ? screenSize.height
         : screenSize.width;
+
+    int getDayHour(HeartRateData data) {
+      if (data.day.contains(':')) {
+        final parsed = int.tryParse(data.day.split(':').first);
+        if (parsed != null) return parsed;
+      }
+      return (data.date.hour == 0 && data.day.startsWith('24')) ? 24 : data.date.hour;
+    }
+
+    // -------------------------------------------------------
+    // ACTUAL HEART RATE DATA
+    // -------------------------------------------------------
+    final List<HeartRateData> actualHeartRateData = (chartData
+        .where((data) => data.heartrate != 0)
+        .toList()
+      ..sort((a, b) => getDayHour(a).compareTo(getDayHour(b))));
+
+    // -------------------------------------------------------
+    // FIND LATEST ACTUAL HEART RATE HOUR
+    // -------------------------------------------------------
+    final int? latestHeartRateHour =
+    actualHeartRateData.isNotEmpty
+        ? actualHeartRateData
+        .map((data) => getDayHour(data))
+        .reduce((a, b) => a > b ? a : b)
+        : null;
+
+    // -------------------------------------------------------
+    // SD DATA
+    // SHOW ONLY UPTO LATEST ACTUAL HR VALUE
+    // -------------------------------------------------------
+    final List<HeartRateData> sdChartData =
+    latestHeartRateHour != null
+        ? (chartData
+        .where(
+          (data) =>
+      getDayHour(data) <= latestHeartRateHour,
+    )
+        .toList()
+      ..sort((a, b) => getDayHour(a).compareTo(getDayHour(b))))
+        : [];
+
     return Container(
       width: double.infinity,
       height: portraitHeight * 0.28,
-      // padding: EdgeInsets.all(8),
+
       child: SfCartesianChart(
         plotAreaBorderWidth: 0.0,
-        backgroundColor: Color(0xFFffffff),
+
+        backgroundColor: const Color(0xFFffffff),
+
         tooltipBehavior: TooltipBehavior(
-            enable: true,
-           textStyle: TextStyle(
-               color: Colors.white,
-             fontWeight: FontWeight.bold
-           )
+          enable: true,
+          textStyle: const TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        primaryXAxis: CategoryAxis(
-          edgeLabelPlacement: EdgeLabelPlacement.shift,
-          majorTickLines: MajorTickLines(width: 0),
-          majorGridLines: const MajorGridLines(width: 0),
-          labelPlacement: LabelPlacement.onTicks,
-          interval: 1,
-          maximumLabels: 7,
-          labelIntersectAction: AxisLabelIntersectAction.none,
+
+        // -------------------------------------------------------
+        // X AXIS
+        // -------------------------------------------------------
+        primaryXAxis: NumericAxis(
+          minimum: 0,
+          maximum: 24,
+          interval: 2,
+
           title: const AxisTitle(
             text: '',
-            textStyle: TextStyle(color: AppColors.contentColorBlack),
+            textStyle: TextStyle(
+              color: AppColors.contentColorBlack,
+            ),
           ),
-          labelStyle: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black
+
+          labelStyle: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
+
+          majorTickLines: const MajorTickLines(
+            width: 0,
+          ),
+
+          majorGridLines: const MajorGridLines(
+            width: 0,
+          ),
+
+          edgeLabelPlacement:
+          EdgeLabelPlacement.shift,
         ),
+
+        // -------------------------------------------------------
+        // Y AXIS
+        // -------------------------------------------------------
         primaryYAxis: NumericAxis(
           maximum: 170,
           interval: 20,
           minimum: 40,
-          labelStyle: TextStyle(
-              fontSize: 9,
-              fontWeight: FontWeight.bold,
-              color: Colors.black
+
+          labelStyle: const TextStyle(
+            fontSize: 9,
+            fontWeight: FontWeight.bold,
+            color: Colors.black,
           ),
-          majorGridLines: const MajorGridLines(width: 0),
-          minorGridLines: const MinorGridLines(width: 0),
-          majorTickLines: MajorTickLines(width: 0),
-          // plotBands: <PlotBand>[
-          //   PlotBand(
-          //     isVisible: true,
-          //     start: targetHR.toDouble(),
-          //     end: targetHR.toDouble(),
-          //     borderWidth: 2,
-          //     borderColor: Colors.green,
-          //     text: '',
-          //     textStyle: TextStyle(color: Colors.green),
-          //     horizontalTextAlignment: TextAnchor.end,
-          //   ),
-          // ],
-        ),
-        series: <CartesianSeries>[
-          SplineRangeAreaSeries<HeartRateData, String>(
-            //dataSource: chartData.where((d) => d.date.isBefore(DateTime.now().add(Duration(days: 0)))).toList(),
-            dataSource: chartData,
-            xValueMapper: (data, _) => data.day,
-            highValueMapper: (data, _) => heartrate_sd_high,
-            lowValueMapper: (data, _) => heartrate_sd_low,
-            color: Colors.red.withOpacity(0.2),
-            name: '',
-            enableTooltip: false,
-          ),
-          LineSeries<HeartRateData, String>(
-            name: 'Target Diastolic',
-            dataSource: chartData,
-            xValueMapper: (data, _) => data.day,
-            yValueMapper: (data, _) => targetHR,
-            color: Colors.green,
-            width: 2,
-            enableTooltip: false,
-            markerSettings: MarkerSettings(
-                isVisible: false
+
+          majorGridLines:
+          const MajorGridLines(width: 0),
+
+          minorGridLines:
+          const MinorGridLines(width: 0),
+
+          majorTickLines:
+          const MajorTickLines(width: 0),
+
+          plotBands: [
+            PlotBand(
+              isVisible: true,
+              start: targetHR.toDouble(),
+              end: targetHR.toDouble(),
+              borderWidth: 2,
+              borderColor: Colors.green,
+              text: '',
             ),
-          ),
-          SplineSeries<HeartRateData, String>(
+          ],
+        ),
+
+        // -------------------------------------------------------
+        // SERIES
+        // -------------------------------------------------------
+        series: <CartesianSeries>[
+
+          // -----------------------------------------------------
+          // STANDARD DEVIATION
+          // -----------------------------------------------------
+          if (sd_low != null &&
+              sd_high != null &&
+              sdChartData.isNotEmpty)
+            SplineRangeAreaSeries<HeartRateData, num>(
+              dataSource: sdChartData,
+
+              xValueMapper: (data, _) =>
+              getDayHour(data),
+
+              highValueMapper: (data, _) =>
+              sd_high,
+
+              lowValueMapper: (data, _) =>
+              sd_low,
+
+              color: Colors.red.withOpacity(0.2),
+
+              name: '',
+
+              enableTooltip: false,
+            ),
+
+          // -----------------------------------------------------
+          // HEART RATE
+          // -----------------------------------------------------
+          SplineSeries<HeartRateData, num>(
             name: 'Heart Rate',
-            dataSource: chartData,
-            xValueMapper: (data, _) => data.day,
-            yValueMapper: (data, _) => data.heartrate == 0 ? null:data.heartrate,
+
+            dataSource: actualHeartRateData,
+
+            xValueMapper: (data, _) =>
+            getDayHour(data),
+
+            yValueMapper: (data, _) =>
+            data.heartrate == 0
+                ? null
+                : data.heartrate.toDouble(),
+
+            emptyPointSettings: const EmptyPointSettings(
+              mode: EmptyPointMode.gap,
+            ),
+
             color: Colors.red,
+
             markerSettings: const MarkerSettings(
-                isVisible: true,
-                //color: Color(0xffFF0000),
-                height: 12,width: 12
+              isVisible: true,
+              height: 12,
+              width: 12,
             ),
           ),
         ],

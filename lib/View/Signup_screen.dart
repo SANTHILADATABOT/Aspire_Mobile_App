@@ -34,7 +34,8 @@ class _SignupScreenState extends State<SignupScreen> {
   bool isLoading = false;
   String? completePhoneNumber = '';
   bool _isPhoneValid = true;
-  bool isAdmin = true; // change to false for User
+  bool isAdmin = true;
+  // change to false for User
 
   // Future<void> registerUser() async {
   //   print("usernameController: ${_usernameController.text}");
@@ -116,7 +117,7 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget build(BuildContext context) {
     Size size = MediaQuery.of(context).size;
     return Scaffold(
-      backgroundColor: AppColors.White,
+      backgroundColor: AppColors.updatedcolor,
       body: Padding(
           padding:  EdgeInsets.symmetric(horizontal: 24.0),
           child: Center(
@@ -128,121 +129,137 @@ class _SignupScreenState extends State<SignupScreen> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         SizedBox(height: 120,),
-                        Image.asset(
-                          Appimages.applogo,
-                          height:size.height * 0.15,
-                          fit: BoxFit.contain,
-                        ),
-                        SizedBox(height: 22,),
-                        Text(AppText.aspireTitle,style: Apptextstyle.s18wbcothers),
-                        SizedBox(height: 45,),
-                        Text(AppText.signUp,style: Apptextstyle.s20wbcothers,),
-                        SizedBox(height: 10,),
-                        Text(AppText.createAccount,style:Apptextstyle.s15wbcothers,),
-                        SizedBox(height: 30,),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 40),
-                          child: Column(
-                            children: [
-                              CustomTextfield(
-                                inputType: TextInputType.name,
-                                hinttext: AppText.user_name,
-                                icon: Icons.person,
-                                controller: _usernameController,
-                                validator: (value){
-                                  if (value == null || value.isEmpty) {
-                                    return AppText.valid_username;
-                                  }
-                                },),
-                              SizedBox(height: 10,),
-                              // IntlPhoneField(
-                              //   flagsButtonPadding: const EdgeInsets.all(0),
-                              //   dropdownIconPosition: IconPosition.trailing,
-                              //   dropdownIcon: Icon(
-                              //     Icons.arrow_drop_down,
-                              //     size: 15.0,
-                              //     color: Colors.black,
-                              //   ),
-                              //   decoration: InputDecoration(
-                              //     hintText: AppText.Phone_number,
-                              //     border: UnderlineInputBorder(),
-                              //     counterText: '',
-                              //     errorText: _isPhoneValid ? null : AppText.valid_phoneno, // Show error message
-                              //   ),
-                              //   initialCountryCode: AppText.country,
-                              //   autovalidateMode: AutovalidateMode.disabled,
-                              //   onChanged: (phone) {
-                              //     setState(() {
-                              //       completePhoneNumber = phone.completeNumber;
-                              //       _isPhoneValid = phone.completeNumber.length >= 10;  // Example validation
-                              //     });
-                              //   },
-                              //   inputFormatters: [
-                              //     FilteringTextInputFormatter.digitsOnly, // Allow only digits
-                              //   ],
-                              // ),
-                              CustomPhoneField(
-                                initialCountryCode: AppText.country,
-                                isPhoneValid: _isPhoneValid,
-                                onChanged: (number, isValid) {
-                                  setState(() {
-                                    completePhoneNumber = number;
-                                    _isPhoneValid = isValid;
-                                  });
-                                }, onEnterPressed: () {
-                                registerUser();
-                              },
-                              ),
-                              SizedBox(height: 10,),
-                              CustomTextfield(
-                                inputType: TextInputType.emailAddress,
-                                hinttext: AppText.email_id,
-                                icon: Icons.email,
-                                controller: _emailController,
-                                validator: (value) {
-                                  if (value == null || value.isEmpty) {
-                                    return AppText.email_address;
-                                  } else if (!RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$').hasMatch(value)) {
-                                    return AppText.valid_email;
-                                  }
-                                  return null;
-                                },)
-                            ],
+                        Container(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+
+                          child: Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Image.asset(
+                              Appimages.applogo,
+                              height:size.height * 0.15,
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 50,),
-                        Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 50),
-                          child: isLoading == false ?
-                          MyButton(
-                            press: () {
-                              // Validate all fields and phone number separately
-                              final isFormValid = _formkey.currentState!.validate();
-                              if (completePhoneNumber == null || completePhoneNumber!.length < 10) {
-                                setState(() {
-                                  _isPhoneValid = false; // Show phone number validation message
-                                });
-                              }
-                              if (isFormValid && _isPhoneValid) {
-                                registerUser();
-                              }
-                            },
-                            text: AppText.generateotp,
-                          ):
-                          Center(child: Image.asset(
-                            Appimages.applogo,
-                            height: size.height*0.07,
-                            fit: BoxFit.contain,
-                          ),),
-                        ),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(AppText.alreadyHaveAccount,style: Apptextstyle.s13wbcgrey),
-                            TextButton(onPressed: (){
-                              Get.to(() => LoginScreen());
-                            }, child: Text(AppText.LOGIN,style:Apptextstyle.s13wncblue))
-                          ],
+                        SizedBox(height: 22,),
+                        Text(AppText.aspireTitle,style: Apptextstyle.s18wbcothers.copyWith(color: AppColors.White)),
+                        SizedBox(height: 45,),
+                        Container(
+                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10),color: AppColors.White),
+
+                          child: Column(
+                            children: [
+                              SizedBox(height: 20,),
+                              Text(AppText.signUp,style: Apptextstyle.s20wbcothers,),
+                              SizedBox(height: 20,),
+                              Text(AppText.createAccount,style:Apptextstyle.s15wbcothers,),
+                              SizedBox(height: 30,),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 40),
+                                child: Column(
+                                  children: [
+                                    CustomTextfield(
+                                      inputType: TextInputType.name,
+                                      hinttext: AppText.user_name,
+                                      icon: Icons.person,
+                                      controller: _usernameController,
+                                      validator: (value){
+                                        if (value == null || value.isEmpty) {
+                                          return AppText.valid_username;
+                                        }
+                                      },),
+                                    SizedBox(height: 10,),
+                                    // IntlPhoneField(
+                                    //   flagsButtonPadding: const EdgeInsets.all(0),
+                                    //   dropdownIconPosition: IconPosition.trailing,
+                                    //   dropdownIcon: Icon(
+                                    //     Icons.arrow_drop_down,
+                                    //     size: 15.0,
+                                    //     color: Colors.black,
+                                    //   ),
+                                    //   decoration: InputDecoration(
+                                    //     hintText: AppText.Phone_number,
+                                    //     border: UnderlineInputBorder(),
+                                    //     counterText: '',
+                                    //     errorText: _isPhoneValid ? null : AppText.valid_phoneno, // Show error message
+                                    //   ),
+                                    //   initialCountryCode: AppText.country,
+                                    //   autovalidateMode: AutovalidateMode.disabled,
+                                    //   onChanged: (phone) {
+                                    //     setState(() {
+                                    //       completePhoneNumber = phone.completeNumber;
+                                    //       _isPhoneValid = phone.completeNumber.length >= 10;  // Example validation
+                                    //     });
+                                    //   },
+                                    //   inputFormatters: [
+                                    //     FilteringTextInputFormatter.digitsOnly, // Allow only digits
+                                    //   ],
+                                    // ),
+                                    CustomPhoneField(
+                                      initialCountryCode: AppText.country,
+                                      isPhoneValid: _isPhoneValid,
+                                      onChanged: (number, isValid) {
+                                        setState(() {
+                                          completePhoneNumber = number;
+                                          _isPhoneValid = isValid;
+                                        });
+                                      }, onEnterPressed: () {
+                                      registerUser();
+                                    },
+                                    ),
+                                    SizedBox(height: 10,),
+                                    CustomTextfield(
+                                      inputType: TextInputType.emailAddress,
+                                      hinttext: AppText.email_id,
+                                      icon: Icons.email,
+                                      controller: _emailController,
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return AppText.email_address;
+                                        } else if (!RegExp(r'^[\w-]+(\.[\w-]+)*@([\w-]+\.)+[a-zA-Z]{2,7}$').hasMatch(value)) {
+                                          return AppText.valid_email;
+                                        }
+                                        return null;
+                                      },)
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: 50,),
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 50),
+                                child: isLoading == false ?
+                                MyButton(
+                                  press: () {
+                                    // Validate all fields and phone number separately
+                                    final isFormValid = _formkey.currentState!.validate();
+                                    if (completePhoneNumber == null || completePhoneNumber!.length < 10) {
+                                      setState(() {
+                                        _isPhoneValid = false; // Show phone number validation message
+                                      });
+                                    }
+                                    if (isFormValid && _isPhoneValid) {
+                                      registerUser();
+                                    }
+                                  },
+                                  text: AppText.generateotp,
+                                ):
+                                Center(child: Image.asset(
+                                  Appimages.applogo,
+                                  height: size.height*0.07,
+                                  fit: BoxFit.contain,
+                                ),),
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(AppText.alreadyHaveAccount,style: Apptextstyle.s13wbcgrey),
+                                  TextButton(onPressed: (){
+                                    Get.to(() => LoginScreen());
+                                  }, child: Text(AppText.LOGIN,style:Apptextstyle.s13wncblue))
+                                ],
+                              ),
+                            ],
+                          ),
                         )
                       ],
                     ),

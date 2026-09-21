@@ -152,19 +152,26 @@ class Apptextstyle {
   );
 
 
+  // static const s16wncR = TextStyle(
+  //   fontFamily: "Inter",
+  //   fontWeight: FontWeight.normal,
+  //   fontSize: 16,
+  //   color: Colors.red,
+  //  // color: Color(0xFF275176)
+  // );
   static const s16wncR = TextStyle(
     fontFamily: "Inter",
     fontWeight: FontWeight.normal,
     fontSize: 16,
-    color: Colors.red,
-   // color: Color(0xFF275176)
+    color: Colors.black,
+    // color: Color(0xFF275176)
   );
 
   static const s16wncG = TextStyle(
     fontFamily: "Inter",
     fontWeight: FontWeight.bold,
     fontSize: 16,
-    color: Colors.grey,
+    color: Colors.white,
   );
 
 
@@ -343,13 +350,7 @@ class Apptextstyle {
     color: AppColors.d_appbar,
   );
 
-  //Login Screen
-  // static const s20wbcothers = TextStyle(
-  //   fontFamily: "Inter",
-  //   fontSize: 20,
-  //   fontWeight: FontWeight.bold,
-  //   color: AppColors.others,
-  // );
+
 
   static const s13wncgery = TextStyle(
     fontFamily: "Inter",
@@ -535,8 +536,117 @@ class Apptextstyle {
     fontWeight: FontWeight.normal,
   );
 
+//meds
+  static  const s14wbcothers1= TextStyle(
+    fontFamily: "Inter",
+    color: AppColors.d_appbar,
+    fontSize: 14,
+    fontWeight: FontWeight.bold,
+  );
 
+  static  const s14wbcb= TextStyle(
+    fontFamily: "Inter",
+    color: Colors.black,
+    fontSize: 12,
+    fontWeight: FontWeight.normal,
+  );
 
+  // static const s14w600cothers2 = TextStyle(
+  //   fontFamily: "Inter",
+  //   fontSize: 14,
+  //   color: Color(0xFF434653),
+  //   fontWeight: FontWeight.normal,
+  // );
+
+  static  const s14wncothers= TextStyle(
+    fontFamily: "Inter",
+    color: Color(0xFF8A99AD),
+    fontSize: 14,
+    fontWeight: FontWeight.normal,
+  );
+
+  static  const s14w500cothers= TextStyle(
+    fontFamily: "Inter",
+    color: AppColors.d_appbar,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
+
+  static const s18wbctitle = TextStyle(
+  fontFamily: "Inter",
+  fontSize: 18,
+  fontWeight: FontWeight.bold,
+  color: AppColors.d_appbar,
+  );
+
+  static final s14wncBlack = TextStyle(
+    fontFamily: "Inter",
+    fontSize: 14,
+    fontWeight: FontWeight.normal,
+    color: Colors.black,
+  );
+  //Nudges
+  static const s12w700cT = TextStyle(
+  fontFamily: "Inter",
+  fontSize: 12,
+  fontWeight: FontWeight.w700,
+  );
+
+  static const s14w700ctablet = TextStyle(
+    fontFamily: "Inter",
+    fontSize: 14,
+   // fontWeight: FontWeight.w600,
+    color: AppColors.d_appbar,
+  );
+
+  static const s14wbcdosage = TextStyle(
+    fontFamily: "Inter",
+    fontSize: 14,
+    color: Color(0xFF757575),
+  );
+
+  static  const s16wbcothers1= TextStyle(
+    fontFamily: "Inter",
+    color: AppColors.d_appbar,
+    fontSize: 16,
+    fontWeight: FontWeight.bold,
+  );
+
+  static final s16wncBlack = TextStyle(
+    fontFamily: "Inter",
+    fontSize: 16,
+    fontWeight: FontWeight.normal,
+    color: Colors.black,
+  );
+
+  static final Color greyshaded300 = Colors.grey.shade300;
+  static const s20wbcB = TextStyle(
+    fontFamily: "Inter",
+    fontWeight: FontWeight.bold,
+    fontSize: 20,
+    color: Color(0xFF365C7F),
+  );
+
+  static const s16wbcw = TextStyle(
+    fontFamily: "Inter",
+    fontWeight: FontWeight.bold,
+    fontSize: 19,
+    color: AppColors.White,
+  );
+
+  static const s18wbcw = TextStyle(
+    fontFamily: "Inter",
+    fontWeight: FontWeight.bold,
+    fontSize: 18,
+    color: Colors.white,
+  );
+
+  static  const s14w500cw= TextStyle(
+    fontFamily: "Inter",
+    color: AppColors.White,
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+  );
 
 
 
